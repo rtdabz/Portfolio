@@ -1,0 +1,221 @@
+"use client";
+
+import { useCallback, useState, type MouseEvent } from "react";
+import { motion } from "motion/react";
+import { ArrowUpRight, Code2 } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { ProjectRedirectOverlay } from "@/components/sections/Projects/ProjectRedirectOverlay";
+import { ProjectVisual } from "@/components/sections/Projects/ProjectVisual";
+import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
+import {
+  MOTION_EASING,
+  createFadeSlideUpVariants,
+  reducedMotionVariants,
+} from "@/lib/animations";
+import { cn } from "@/lib/cn";
+import type { ProjectItem } from "@/types/portfolio";
+
+interface ProjectCardProps {
+  project: ProjectItem;
+  index: number;
+}
+
+function hasValidUrl(url: string | null | undefined): url is string {
+  return typeof url === "string" && url.trim().length > 0;
+}
+
+export function ProjectCard({ project, index }: ProjectCardProps) {
+  const prefersReducedMotion = useReducedMotionPreference();
+  const [isHovered, setIsHovered] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
+
+  const cardVariants = prefersReducedMotion
+    ? reducedMotionVariants
+    : createFadeSlideUpVariants({
+        distance: 16,
+        duration: 0.48,
+        delay: (index % 4) * 0.06,
+      });
+
+  const liveUrl = hasValidUrl(project.liveUrl) ? project.liveUrl.trim() : null;
+  const repoUrl = hasValidUrl(project.repoUrl) ? project.repoUrl.trim() : null;
+  const redirectUrl = hasValidUrl(project.redirectUrl)
+    ? project.redirectUrl.trim()
+    : null;
+  const hasActions = Boolean(liveUrl || repoUrl);
+
+  const handleRedirectClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      !redirectUrl ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    setIsRedirecting(true);
+  };
+
+  const handleCancelRedirect = useCallback(() => {
+    setIsRedirecting(false);
+  }, []);
+
+  return (
+    <>
+      <motion.article
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.15 }}
+        variants={cardVariants}
+        whileHover={
+          prefersReducedMotion
+            ? undefined
+            : {
+                y: -3,
+                transition: { duration: 0.22, ease: MOTION_EASING },
+              }
+        }
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onFocus={() => setIsHovered(true)}
+        onBlur={() => setIsHovered(false)}
+        className={cn(
+          "group relative flex h-full flex-col rounded-2xl border p-4 transition-[color,background-color,border-color,box-shadow] duration-200 sm:p-5",
+          project.featured
+            ? "border-border-accent/55 bg-surface shadow-[inset_0_1px_0_rgba(167,139,250,0.12)] hover:border-accent/70 hover:bg-surface-elevated/85"
+            : "border-border bg-bg-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] hover:border-border-accent hover:bg-surface/85",
+          redirectUrl &&
+            "cursor-pointer hover:border-accent/80 hover:shadow-[inset_0_1px_0_rgba(167,139,250,0.22),0_16px_36px_rgba(0,0,0,0.4)] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-accent-secondary has-[a:focus-visible]:ring-offset-2 has-[a:focus-visible]:ring-offset-bg",
+        )}
+      >
+        <ProjectVisual project={project} index={index} isHovered={isHovered} />
+
+        <div className="flex flex-1 flex-col justify-between gap-5 px-1 pt-5 pb-1 sm:px-1.5">
+          <div className="space-y-3.5">
+            {/* Category & Status */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-medium uppercase tracking-[0.08em] text-text-muted">
+                {project.category}
+              </span>
+
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-elevated px-2.5 py-0.5 text-xs font-medium text-accent-secondary">
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-accent"
+                  aria-hidden="true"
+                />
+                <span>{project.status}</span>
+              </span>
+            </div>
+
+            {/* Title & Optional Full Name */}
+            <div>
+              <h3 className="text-lg leading-snug font-semibold tracking-[-0.02em] text-text-primary sm:text-xl lg:text-lg xl:text-xl">
+                {redirectUrl ? (
+                  <a
+                    href={redirectUrl}
+                    onClick={handleRedirectClick}
+                    aria-label={`Visit ${project.title} at ${redirectUrl}`}
+                    className="inline-flex items-center gap-1.5 rounded-sm focus:outline-none after:absolute after:inset-0 after:z-10 after:rounded-2xl"
+                  >
+                    <span>{project.title}</span>
+                    <ArrowUpRight
+                      className="h-4 w-4 shrink-0 text-text-muted transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-secondary motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ) : (
+                  project.title
+                )}
+              </h3>
+              {project.fullName && (
+                <p className="mt-1 text-xs font-medium leading-relaxed text-text-muted sm:text-[0.8125rem]">
+                  {project.fullName}
+                </p>
+              )}
+            </div>
+
+            {/* Description */}
+            <p className="text-sm leading-[1.68] text-text-secondary sm:text-[0.9375rem]">
+              {project.description}
+            </p>
+          </div>
+
+          {/* Contribution, Tech Stack & Configurable Actions */}
+          <div className="space-y-4 border-t border-border/80 pt-4">
+            <p className="text-xs leading-relaxed sm:text-[0.8125rem]">
+              <span className="font-medium text-text-muted">Contribution: </span>
+              <span className="font-medium text-text-primary/95">
+                {project.contribution}
+              </span>
+            </p>
+
+            <ul
+              aria-label={`${project.title} technologies`}
+              className="flex flex-wrap gap-2"
+            >
+              {project.technologies.map((tech) => (
+                <li
+                  key={tech}
+                  className="rounded-md border border-border bg-bg px-2.5 py-1 text-xs font-medium text-text-secondary transition-[color,border-color] duration-150 group-hover:border-border/90 group-hover:text-text-primary/90"
+                >
+                  {tech}
+                </li>
+              ))}
+            </ul>
+
+            {hasActions && (
+              <div className="relative z-20 flex flex-wrap items-center gap-3 pt-1">
+                {liveUrl && (
+                  <a
+                    href={liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                      className:
+                        "border-accent/45 bg-accent/10 text-text-primary hover:border-accent-secondary/80 hover:bg-accent/20",
+                    })}
+                  >
+                    <span>View Project</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                )}
+
+                {repoUrl && (
+                  <a
+                    href={repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonVariants({
+                      variant: "ghost",
+                      size: "sm",
+                    })}
+                  >
+                    <Code2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Repository</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </motion.article>
+
+      {redirectUrl && (
+        <ProjectRedirectOverlay
+          isOpen={isRedirecting}
+          title={project.title}
+          targetUrl={redirectUrl}
+          onCancel={handleCancelRedirect}
+        />
+      )}
+    </>
+  );
+}

@@ -1,0 +1,281 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, Download, Mail, MapPin, Phone, Printer } from "lucide-react";
+import { Container } from "@/components/layout/container";
+import { buttonVariants } from "@/components/ui/button";
+import { RESUME_DATA } from "@/data/resume";
+
+export function ResumeView() {
+  const handlePrint = () => {
+    window.print();
+  };
+
+  return (
+    <div className="flex-1 py-8 sm:py-12 lg:py-14 print:p-0">
+      <Container className="max-w-[920px] print:max-w-none print:px-0">
+        {/* Top Action Bar */}
+        <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-border bg-surface/85 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:flex-row sm:items-center sm:justify-between sm:px-5 print:hidden">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/"
+              className="group inline-flex items-center gap-2 rounded-md py-1 text-sm font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary focus-ring"
+            >
+              <ArrowLeft
+                className="h-4 w-4 shrink-0 text-accent-secondary transition-transform duration-200 group-hover:-translate-x-1 motion-reduce:group-hover:translate-x-0"
+                aria-hidden="true"
+              />
+              <span>Back to Portfolio</span>
+            </Link>
+
+            <span
+              aria-hidden="true"
+              className="hidden h-4 w-px bg-border sm:inline-block"
+            />
+
+            <span className="inline-flex items-center rounded-full border border-border-accent/55 bg-accent/10 px-2.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-accent-secondary">
+              Sample Resume
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handlePrint}
+              className={buttonVariants({
+                variant: "secondary",
+                size: "sm",
+              })}
+            >
+              <Printer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Print</span>
+            </button>
+
+            <a
+              href={RESUME_DATA.pdfHref}
+              download={RESUME_DATA.downloadName}
+              className={buttonVariants({
+                variant: "primary",
+                size: "sm",
+              })}
+            >
+              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Download PDF</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Resume Document Sheet */}
+        <article
+          aria-label="Richie Tampoy Dadubo sample resume"
+          className="overflow-hidden rounded-2xl border border-border bg-white text-[#1e293b] shadow-[0_24px_60px_rgba(0,0,0,0.55)] print:rounded-none print:border-none print:shadow-none"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-12 print:grid-cols-12">
+            {/* Left Sidebar Column */}
+            <aside className="bg-[#153953] px-6 py-8 text-[#f8fafc] md:col-span-4 md:px-6 md:py-9 print:col-span-4 print:px-6 print:py-8">
+              <div className="space-y-6">
+                {/* Portrait Avatar */}
+                <div className="flex justify-center pb-1">
+                  <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-white shadow-sm sm:h-36 sm:w-36">
+                    <Image
+                      src={RESUME_DATA.photo.src}
+                      alt={RESUME_DATA.photo.alt}
+                      width={144}
+                      height={144}
+                      priority
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                </div>
+
+                {/* Contact */}
+                <section aria-labelledby="resume-contact-heading">
+                  <h2
+                    id="resume-contact-heading"
+                    className="mb-3 border-b border-white/40 pb-1.5 text-xs font-bold uppercase tracking-[0.12em] text-white"
+                  >
+                    Contact
+                  </h2>
+                  <ul className="space-y-2.5 text-xs leading-relaxed text-[#e2e8f0]">
+                    <li className="flex items-start gap-2.5">
+                      <Phone
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white"
+                        aria-hidden="true"
+                      />
+                      <a
+                        href={`tel:${RESUME_DATA.contact.phone.replace(/\s+/g, "")}`}
+                        className="rounded-sm hover:text-white hover:underline focus-ring"
+                      >
+                        {RESUME_DATA.contact.phone}
+                      </a>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <Mail
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white"
+                        aria-hidden="true"
+                      />
+                      <a
+                        href={`mailto:${RESUME_DATA.contact.email}`}
+                        className="break-all rounded-sm hover:text-white hover:underline focus-ring"
+                      >
+                        {RESUME_DATA.contact.email}
+                      </a>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <MapPin
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white"
+                        aria-hidden="true"
+                      />
+                      <span>{RESUME_DATA.contact.location}</span>
+                    </li>
+                  </ul>
+                </section>
+
+                {/* Education */}
+                <section aria-labelledby="resume-education-heading">
+                  <h2
+                    id="resume-education-heading"
+                    className="mb-3 border-b border-white/40 pb-1.5 text-xs font-bold uppercase tracking-[0.12em] text-white"
+                  >
+                    Education
+                  </h2>
+                  <p className="text-xs font-bold text-white">
+                    {RESUME_DATA.education.period}
+                  </p>
+                  <p className="mt-1 text-xs font-bold uppercase tracking-[0.03em] text-[#f1f5f9]">
+                    {RESUME_DATA.education.institution}
+                  </p>
+                  <ul className="mt-1.5 list-disc pl-4 text-xs leading-relaxed text-[#e2e8f0]">
+                    <li>{RESUME_DATA.education.degree}</li>
+                  </ul>
+                </section>
+
+                {/* Skills */}
+                <section aria-labelledby="resume-skills-heading">
+                  <h2
+                    id="resume-skills-heading"
+                    className="mb-3 border-b border-white/40 pb-1.5 text-xs font-bold uppercase tracking-[0.12em] text-white"
+                  >
+                    Skills
+                  </h2>
+                  <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-[#e2e8f0]">
+                    {RESUME_DATA.skills.map((skill) => (
+                      <li key={skill}>{skill}</li>
+                    ))}
+                  </ul>
+                </section>
+
+                {/* Languages */}
+                <section aria-labelledby="resume-languages-heading">
+                  <h2
+                    id="resume-languages-heading"
+                    className="mb-3 border-b border-white/40 pb-1.5 text-xs font-bold uppercase tracking-[0.12em] text-white"
+                  >
+                    Languages
+                  </h2>
+                  <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-[#e2e8f0]">
+                    {RESUME_DATA.languages.map((language) => (
+                      <li key={language}>{language}</li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
+            </aside>
+
+            {/* Right Main Content Column */}
+            <div className="bg-white px-6 py-8 md:col-span-8 md:px-9 md:py-10 print:col-span-8 print:px-8 print:py-8">
+              <div className="space-y-6">
+                {/* Resume Hero Header */}
+                <header>
+                  <h1 className="text-2xl leading-tight tracking-[0.03em] text-[#334155] uppercase sm:text-[1.75rem]">
+                    <span className="font-extrabold text-[#153953]">
+                      {RESUME_DATA.firstName}{" "}
+                    </span>
+                    <span className="font-normal">{RESUME_DATA.restName}</span>
+                  </h1>
+                  <p className="mt-1.5 text-xs font-medium uppercase tracking-[0.05em] text-[#475569] sm:text-sm">
+                    {RESUME_DATA.headline}
+                  </p>
+                  <div
+                    aria-hidden="true"
+                    className="mt-3 h-0.5 w-14 bg-[#153953]"
+                  />
+                </header>
+
+                {/* Profile */}
+                <section aria-labelledby="resume-profile-heading">
+                  <h2
+                    id="resume-profile-heading"
+                    className="mb-2.5 border-b border-[#cbd5e1] pb-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#153953] sm:text-[0.8125rem]"
+                  >
+                    Profile
+                  </h2>
+                  <p className="text-xs leading-[1.65] text-[#334155] sm:text-[0.8125rem]">
+                    {RESUME_DATA.profile}
+                  </p>
+                </section>
+
+                {/* Academic Projects */}
+                <section aria-labelledby="resume-projects-heading">
+                  <h2
+                    id="resume-projects-heading"
+                    className="mb-3.5 border-b border-[#cbd5e1] pb-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#153953] sm:text-[0.8125rem]"
+                  >
+                    Academic Projects
+                  </h2>
+
+                  <div className="relative space-y-4 pl-4 before:pointer-events-none before:absolute before:top-2 before:bottom-2 before:left-[3px] before:w-[1.5px] before:bg-[#475569]">
+                    {RESUME_DATA.academicProjects.map((project) => (
+                      <div key={project.title} className="relative">
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-1.5 -left-4 h-2 w-2 rounded-full bg-[#153953]"
+                        />
+
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                          <h3 className="text-[0.8125rem] font-bold text-[#1e293b] sm:text-sm">
+                            {project.title}
+                          </h3>
+                          <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.04em] text-[#475569]">
+                            {project.badge}
+                          </span>
+                        </div>
+
+                        <p className="mt-0.5 text-xs font-medium text-[#334155]">
+                          {project.meta}
+                        </p>
+
+                        <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-[1.55] text-[#334155]">
+                          {project.bullets.map((bullet) => (
+                            <li key={bullet}>{bullet}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Involvement & Activities */}
+                <section aria-labelledby="resume-involvement-heading">
+                  <h2
+                    id="resume-involvement-heading"
+                    className="mb-2.5 border-b border-[#cbd5e1] pb-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#153953] sm:text-[0.8125rem]"
+                  >
+                    Involvement &amp; Activities
+                  </h2>
+
+                  <ul className="list-disc space-y-1 pl-4 text-xs leading-[1.55] text-[#334155]">
+                    {RESUME_DATA.involvement.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
+            </div>
+          </div>
+        </article>
+      </Container>
+    </div>
+  );
+}

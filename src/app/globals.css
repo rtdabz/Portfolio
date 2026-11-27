@@ -1,26 +1,178 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    border-color: var(--color-border);
+  }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-selection-bg);
+    color: var(--color-text-primary);
+  }
+
+  a,
+  button,
+  input,
+  textarea,
+  select {
+    transition-property: color, background-color, border-color, opacity;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-secondary);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .surface-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+  }
+
+  .surface-elevated {
+    background-color: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+  }
+
+  .interactive-transition {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: var(--duration-normal);
+    transition-timing-function: var(--ease-standard);
+  }
+
+  .focus-ring {
+    outline: none;
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--color-accent-secondary);
+    outline-offset: 2px;
+  }
+
+  .hero-ambient-lighting {
+    background-color: var(--color-bg);
+    background-image:
+      linear-gradient(
+        180deg,
+        var(--color-bg) 0%,
+        transparent 12%,
+        transparent 86%,
+        var(--color-bg) 100%
+      ),
+      radial-gradient(
+        ellipse 62% 50% at 50% 43%,
+        color-mix(in srgb, var(--color-accent-secondary) 8%, transparent) 0%,
+        color-mix(in srgb, var(--color-accent) 4%, transparent) 46%,
+        transparent 82%
+      ),
+      radial-gradient(
+        ellipse 84% 68% at 50% 45%,
+        color-mix(in srgb, var(--color-accent) 16%, transparent) 0%,
+        color-mix(in srgb, var(--color-accent) 11%, transparent) 38%,
+        color-mix(in srgb, var(--color-accent) 5%, transparent) 66%,
+        var(--color-bg) 92%
+      );
+  }
+
+  .hero-square-grid {
+    background-image:
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--color-accent-secondary) 5.5%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--color-accent-secondary) 5.5%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 32px 32px;
+    background-position: center center;
+    mask-image: radial-gradient(
+      ellipse 78% 68% at 50% 45%,
+      rgba(0, 0, 0, 0.9) 18%,
+      rgba(0, 0, 0, 0.45) 56%,
+      transparent 90%
+    );
+    -webkit-mask-image: radial-gradient(
+      ellipse 78% 68% at 50% 45%,
+      rgba(0, 0, 0, 0.9) 18%,
+      rgba(0, 0, 0, 0.45) 56%,
+      transparent 90%
+    );
+  }
+
+  @media (min-width: 768px) {
+    .hero-ambient-lighting {
+      background-image:
+        linear-gradient(
+          180deg,
+          var(--color-bg) 0%,
+          transparent 12%,
+          transparent 86%,
+          var(--color-bg) 100%
+        ),
+        radial-gradient(
+          ellipse 48% 54% at 50% 47%,
+          color-mix(in srgb, var(--color-accent-secondary) 8%, transparent) 0%,
+          color-mix(in srgb, var(--color-accent) 4%, transparent) 46%,
+          transparent 82%
+        ),
+        radial-gradient(
+          ellipse 68% 72% at 50% 49%,
+          color-mix(in srgb, var(--color-accent) 17%, transparent) 0%,
+          color-mix(in srgb, var(--color-accent) 11.5%, transparent) 40%,
+          color-mix(in srgb, var(--color-accent) 5.5%, transparent) 68%,
+          var(--color-bg) 92%
+        );
+    }
+
+    .hero-square-grid {
+      mask-image: radial-gradient(
+        ellipse 66% 72% at 50% 49%,
+        rgba(0, 0, 0, 0.92) 20%,
+        rgba(0, 0, 0, 0.48) 56%,
+        transparent 90%
+      );
+      -webkit-mask-image: radial-gradient(
+        ellipse 66% 72% at 50% 49%,
+        rgba(0, 0, 0, 0.92) 20%,
+        rgba(0, 0, 0, 0.48) 56%,
+        transparent 90%
+      );
+    }
+  }
 }

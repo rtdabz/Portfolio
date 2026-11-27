@@ -1,0 +1,275 @@
+"use client";
+
+import Image from "next/image";
+import { motion } from "motion/react";
+import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
+import { MOTION_EASING } from "@/lib/animations";
+import type { ProjectItem, ProjectVisualTheme } from "@/types/portfolio";
+
+interface ProjectVisualProps {
+  project: ProjectItem;
+  index: number;
+  isHovered: boolean;
+}
+
+function SchedulingComposition() {
+  return (
+    <svg
+      viewBox="0 0 360 200"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="h-full w-full"
+    >
+      {/* Subtle coordinate schedule grid */}
+      <line x1="48" y1="36" x2="312" y2="36" stroke="#27272F" strokeWidth="1" />
+      <line x1="48" y1="80" x2="312" y2="80" stroke="#27272F" strokeWidth="1" />
+      <line x1="48" y1="124" x2="312" y2="124" stroke="#27272F" strokeWidth="1" />
+      <line x1="48" y1="164" x2="312" y2="164" stroke="#27272F" strokeWidth="1" />
+      <line x1="114" y1="24" x2="114" y2="176" stroke="#27272F" strokeWidth="1" strokeDasharray="3 4" />
+      <line x1="186" y1="24" x2="186" y2="176" stroke="#27272F" strokeWidth="1" strokeDasharray="3 4" />
+      <line x1="258" y1="24" x2="258" y2="176" stroke="#27272F" strokeWidth="1" strokeDasharray="3 4" />
+
+      {/* Neutral schedule blocks */}
+      <rect x="56" y="46" width="52" height="24" rx="5" fill="#17171F" stroke="#27272F" strokeWidth="1.25" />
+      <rect x="194" y="46" width="58" height="24" rx="5" fill="#17171F" stroke="#27272F" strokeWidth="1.25" />
+      <rect x="122" y="134" width="60" height="22" rx="5" fill="#17171F" stroke="#27272F" strokeWidth="1.25" />
+
+      {/* Overlapping conflict detection highlight */}
+      <rect x="92" y="88" width="70" height="24" rx="5" fill="#1D1D26" stroke="#27272F" strokeWidth="1.25" />
+      <rect
+        x="140"
+        y="94"
+        width="68"
+        height="24"
+        rx="5"
+        fill="#8B5CF6"
+        fillOpacity="0.16"
+        stroke="#8B5CF6"
+        strokeWidth="1.5"
+      />
+      <circle cx="150" cy="106" r="3" fill="#A78BFA" />
+
+      {/* Recommendation guide curve to open slot */}
+      <path
+        d="M208 106 C 234 106, 232 145, 256 145"
+        stroke="#A78BFA"
+        strokeOpacity="0.7"
+        strokeWidth="1.5"
+        strokeDasharray="4 3"
+        strokeLinecap="round"
+      />
+      <rect
+        x="258"
+        y="133"
+        width="50"
+        height="24"
+        rx="5"
+        fill="#1D1D26"
+        stroke="#A78BFA"
+        strokeOpacity="0.65"
+        strokeWidth="1.25"
+      />
+      <circle cx="268" cy="145" r="2.5" fill="#8B5CF6" />
+    </svg>
+  );
+}
+
+function DesktopLedgerComposition() {
+  return (
+    <svg
+      viewBox="0 0 360 200"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="h-full w-full"
+    >
+      {/* Layered modular desktop inventory planes */}
+      <rect x="52" y="34" width="256" height="132" rx="10" fill="#111116" stroke="#27272F" strokeWidth="1.25" />
+
+      {/* Left ledger column */}
+      <rect x="68" y="50" width="128" height="100" rx="7" fill="#17171F" stroke="#27272F" strokeWidth="1" />
+      <rect x="82" y="66" width="52" height="6" rx="3" fill="#27272F" />
+      <rect x="82" y="84" width="98" height="12" rx="4" fill="#1D1D26" />
+      <rect x="82" y="104" width="98" height="12" rx="4" fill="#1D1D26" />
+      <rect x="82" y="124" width="76" height="12" rx="4" fill="#1D1D26" />
+
+      {/* Right offline-sync & checkout unit */}
+      <rect x="208" y="50" width="84" height="46" rx="7" fill="#1D1D26" stroke="#8B5CF6" strokeOpacity="0.45" strokeWidth="1.25" />
+      <circle cx="224" cy="67" r="3.5" fill="#8B5CF6" />
+      <rect x="234" y="64" width="42" height="6" rx="3" fill="#A78BFA" fillOpacity="0.45" />
+      <rect x="220" y="79" width="56" height="5" rx="2.5" fill="#27272F" />
+
+      {/* Bottom local storage block */}
+      <rect x="208" y="104" width="84" height="46" rx="7" fill="#17171F" stroke="#27272F" strokeWidth="1" />
+      <rect x="220" y="118" width="38" height="6" rx="3" fill="#27272F" />
+      <rect x="220" y="131" width="58" height="6" rx="3" fill="#8B5CF6" fillOpacity="0.35" />
+    </svg>
+  );
+}
+
+function RecordsSystemComposition() {
+  return (
+    <svg
+      viewBox="0 0 360 200"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="h-full w-full"
+    >
+      {/* Structural spine & hierarchy */}
+      <line x1="88" y1="36" x2="88" y2="164" stroke="#27272F" strokeWidth="1.5" />
+      <circle cx="88" cy="54" r="5" fill="#0B0B0F" stroke="#8B5CF6" strokeWidth="2" />
+      <circle cx="88" cy="100" r="4" fill="#1D1D26" stroke="#A78BFA" strokeWidth="1.5" />
+      <circle cx="88" cy="146" r="4" fill="#1D1D26" stroke="#27272F" strokeWidth="1.5" />
+
+      {/* Branch connectors */}
+      <line x1="93" y1="54" x2="128" y2="54" stroke="#8B5CF6" strokeOpacity="0.6" strokeWidth="1.5" />
+      <line x1="92" y1="100" x2="128" y2="100" stroke="#27272F" strokeWidth="1.25" />
+      <line x1="92" y1="146" x2="128" y2="146" stroke="#27272F" strokeWidth="1.25" />
+
+      {/* Structured directory tiers */}
+      <rect x="128" y="40" width="168" height="28" rx="6" fill="#1D1D26" stroke="#8B5CF6" strokeOpacity="0.45" strokeWidth="1.25" />
+      <rect x="142" y="51" width="76" height="6" rx="3" fill="#A78BFA" fillOpacity="0.65" />
+      <rect x="248" y="51" width="32" height="6" rx="3" fill="#27272F" />
+
+      <rect x="128" y="86" width="168" height="28" rx="6" fill="#17171F" stroke="#27272F" strokeWidth="1" />
+      <rect x="142" y="97" width="92" height="6" rx="3" fill="#27272F" />
+      <rect x="256" y="97" width="24" height="6" rx="3" fill="#27272F" />
+
+      <rect x="128" y="132" width="168" height="28" rx="6" fill="#17171F" stroke="#27272F" strokeWidth="1" />
+      <rect x="142" y="143" width="64" height="6" rx="3" fill="#27272F" />
+      <rect x="236" y="143" width="44" height="6" rx="3" fill="#27272F" />
+    </svg>
+  );
+}
+
+function VoiceAiComposition() {
+  return (
+    <svg
+      viewBox="0 0 360 200"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="h-full w-full"
+    >
+      {/* Concentric acoustic rings */}
+      <circle cx="180" cy="100" r="68" stroke="#27272F" strokeWidth="1" strokeDasharray="3 4" />
+      <circle cx="180" cy="100" r="46" stroke="#8B5CF6" strokeOpacity="0.35" strokeWidth="1.25" />
+      <circle cx="180" cy="100" r="28" fill="#17171F" stroke="#A78BFA" strokeOpacity="0.55" strokeWidth="1.25" />
+
+      {/* Symmetric voice waveform cadence */}
+      <rect x="124" y="92" width="4" height="16" rx="2" fill="#27272F" />
+      <rect x="136" y="82" width="4" height="36" rx="2" fill="#27272F" />
+      <rect x="148" y="72" width="4" height="56" rx="2" fill="#8B5CF6" fillOpacity="0.55" />
+
+      <rect x="166" y="88" width="4" height="24" rx="2" fill="#A78BFA" />
+      <rect x="178" y="80" width="4" height="40" rx="2" fill="#8B5CF6" />
+      <rect x="190" y="88" width="4" height="24" rx="2" fill="#A78BFA" />
+
+      <rect x="208" y="72" width="4" height="56" rx="2" fill="#8B5CF6" fillOpacity="0.55" />
+      <rect x="220" y="82" width="4" height="36" rx="2" fill="#27272F" />
+      <rect x="232" y="92" width="4" height="16" rx="2" fill="#27272F" />
+    </svg>
+  );
+}
+
+function AbstractThemeArtwork({ theme }: { theme: ProjectVisualTheme }) {
+  switch (theme) {
+    case "scheduling":
+      return <SchedulingComposition />;
+    case "desktop-ledger":
+      return <DesktopLedgerComposition />;
+    case "records-system":
+      return <RecordsSystemComposition />;
+    case "voice-ai":
+      return <VoiceAiComposition />;
+  }
+}
+
+export function ProjectVisual({ project, index, isHovered }: ProjectVisualProps) {
+  const prefersReducedMotion = useReducedMotionPreference();
+  const formattedIndex = String(index + 1).padStart(2, "0");
+
+  return (
+    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-bg">
+      {project.image ? (
+        <motion.div
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : isHovered
+                ? { scale: 1.02 }
+                : { scale: 1 }
+          }
+          transition={{ duration: 0.35, ease: MOTION_EASING }}
+          className="relative h-full w-full"
+        >
+          <Image
+            src={project.image.src}
+            alt={project.image.alt}
+            fill
+            sizes="(min-width: 1024px) 25vw, (min-width: 768px) 48vw, 100vw"
+            className="object-cover"
+          />
+        </motion.div>
+      ) : (
+        <>
+          {/* Subtle architectural dot coordinate matrix matching portfolio aesthetic */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                "radial-gradient(rgba(167, 139, 250, 0.11) 1px, transparent 1px)",
+              backgroundSize: "20px 20px",
+              maskImage:
+                "radial-gradient(ellipse 80% 78% at 50% 50%, #000 35%, transparent 100%)",
+              WebkitMaskImage:
+                "radial-gradient(ellipse 80% 78% at 50% 50%, #000 35%, transparent 100%)",
+            }}
+          />
+
+          {/* Subtle atmospheric backdrop matching project domain */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: project.featured
+                ? "radial-gradient(ellipse 74% 68% at 50% 48%, rgba(139, 92, 246, 0.12), transparent 72%)"
+                : "radial-gradient(ellipse 70% 65% at 50% 48%, rgba(139, 92, 246, 0.08), transparent 72%)",
+            }}
+          />
+
+          <motion.div
+            aria-hidden="true"
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : isHovered
+                  ? { scale: 1.025, y: -2 }
+                  : { scale: 1, y: 0 }
+            }
+            transition={{ duration: 0.35, ease: MOTION_EASING }}
+            className="relative flex h-full w-full items-center justify-center p-4 sm:p-5"
+          >
+            <AbstractThemeArtwork theme={project.visualTheme} />
+          </motion.div>
+
+          {/* Subtle index badge & featured flag */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2"
+          >
+            <span className="rounded-md border border-border/80 bg-bg-secondary/90 px-2 py-0.5 font-mono text-[0.6875rem] font-medium tracking-[0.06em] text-text-muted tabular-nums">
+              {formattedIndex}
+            </span>
+
+            {project.featured && (
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-border-accent/65 bg-bg-secondary/95 px-2 py-0.5 text-[0.6875rem] font-medium text-accent-secondary">
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                <span>Featured</span>
+              </span>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
