@@ -1,4 +1,4 @@
-import type { ProjectItem } from "@/types/portfolio";
+import type { ProjectImageItem, ProjectItem } from "@/types/portfolio";
 
 export interface ProjectsSectionHeaderData {
   eyebrow: string;
@@ -26,6 +26,25 @@ export const PROJECTS_NAVIGATION = {
   backLabel: "Back to Portfolio",
   backHref: "/#projects",
 } as const;
+
+export const PROJECTS_PREVIOUS_HEADER = {
+  heading: "Previous Projects",
+  description:
+    "Earlier applications and prototypes preserved from GitHub.",
+} as const;
+
+export type ProjectFilterId = "all" | "current" | "previous";
+
+export interface ProjectFilterOption {
+  id: ProjectFilterId;
+  label: string;
+}
+
+export const PROJECT_FILTERS: readonly ProjectFilterOption[] = [
+  { id: "all", label: "All Projects" },
+  { id: "current", label: "Current Work" },
+  { id: "previous", label: "Previous Projects" },
+] as const;
 
 export const PROJECTS: readonly ProjectItem[] = [
   {
@@ -109,8 +128,82 @@ export const PROJECTS: readonly ProjectItem[] = [
     repoUrl: null,
     redirectUrl: null,
   },
+  {
+    slug: "classtrack",
+    title: "ClassTrack",
+    fullName: null,
+    description:
+      "An academic task management application designed to help students organize courses, manage assignments, track progress, and monitor deadlines through dashboard, Kanban, and calendar views. Includes Google Classroom synchronization.",
+    technologies: ["Next.js", "React", "TypeScript", "Axios", "Tailwind CSS"],
+    category: "Academic Task Management",
+    status: "Archived",
+    group: "previous",
+    contribution: null,
+    visualTheme: "task-kanban",
+    featured: false,
+    image: null,
+    liveUrl: null,
+    repoUrl: null,
+    repoVisibility: "private",
+    redirectUrl: null,
+  },
+  {
+    slug: "point-of-sale",
+    title: "Point of Sale",
+    fullName: null,
+    description:
+      "A retail management prototype featuring a checkout terminal, product and inventory management, barcode search, customer records, sales history, expense tracking, and stock adjustments.",
+    technologies: ["React", "TypeScript", "Vite", "Tailwind CSS", "Recharts"],
+    category: "Retail Management",
+    status: "Archived",
+    group: "previous",
+    contribution: null,
+    visualTheme: "retail-pos",
+    featured: false,
+    image: null,
+    liveUrl: null,
+    repoUrl: "https://github.com/rtdabz/Point-of-Sale",
+    repoVisibility: "public",
+    redirectUrl: null,
+  },
 ] as const;
 
 export function getFeaturedProjects(): ProjectItem[] {
   return PROJECTS.filter((project) => project.featured);
+}
+
+export function getPreviousProjects(): ProjectItem[] {
+  return PROJECTS.filter((project) => project.group === "previous");
+}
+
+export function filterProjects(filter: ProjectFilterId): ProjectItem[] {
+  switch (filter) {
+    case "current":
+      return PROJECTS.filter((project) => project.group !== "previous");
+    case "previous":
+      return getPreviousProjects();
+    case "all":
+      return [...PROJECTS];
+  }
+}
+
+export function getProjectImages(project: ProjectItem): ProjectImageItem[] {
+  const merged: ProjectImageItem[] = [];
+  const seenSrc = new Set<string>();
+
+  if (project.image) {
+    merged.push(project.image);
+    seenSrc.add(project.image.src);
+  }
+
+  if (project.images) {
+    for (const item of project.images) {
+      if (!seenSrc.has(item.src)) {
+        merged.push(item);
+        seenSrc.add(item.src);
+      }
+    }
+  }
+
+  return merged;
 }

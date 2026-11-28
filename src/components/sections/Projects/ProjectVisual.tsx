@@ -1,7 +1,11 @@
 "use client";
 
+import { useCallback, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
+import { Expand, Images } from "lucide-react";
+import { ProjectImageGallery } from "@/components/sections/Projects/ProjectImageGallery";
+import { getProjectImages } from "@/data/projects";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { MOTION_EASING } from "@/lib/animations";
 import type { ProjectItem, ProjectVisualTheme } from "@/types/portfolio";
@@ -170,6 +174,130 @@ function VoiceAiComposition() {
   );
 }
 
+function TaskKanbanComposition() {
+  return (
+    <svg
+      viewBox="0 0 360 200"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="h-full w-full"
+    >
+      {/* Kanban / planner outer surface */}
+      <rect
+        x="48"
+        y="30"
+        width="264"
+        height="140"
+        rx="10"
+        fill="var(--color-bg-secondary)"
+        stroke="var(--color-border)"
+        strokeWidth="1.25"
+      />
+
+      {/* Three workflow columns (Courses / Kanban / Deadlines) */}
+      <rect x="64" y="46" width="72" height="108" rx="7" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1" />
+      <rect x="74" y="58" width="32" height="5" rx="2.5" fill="var(--color-border)" />
+      <rect x="74" y="72" width="52" height="20" rx="4" fill="var(--color-surface-elevated)" />
+      <rect x="74" y="98" width="52" height="20" rx="4" fill="var(--color-surface-elevated)" />
+      <rect x="74" y="124" width="38" height="16" rx="4" fill="var(--color-surface-elevated)" />
+
+      <rect
+        x="144"
+        y="46"
+        width="72"
+        height="108"
+        rx="7"
+        fill="var(--color-surface)"
+        stroke="var(--color-accent)"
+        strokeOpacity="0.45"
+        strokeWidth="1.15"
+      />
+      <rect x="154" y="58" width="36" height="5" rx="2.5" fill="var(--color-accent-secondary)" fillOpacity="0.65" />
+      <rect
+        x="154"
+        y="72"
+        width="52"
+        height="24"
+        rx="4"
+        fill="var(--color-accent)"
+        fillOpacity="0.16"
+        stroke="var(--color-accent)"
+        strokeWidth="1.25"
+      />
+      <circle cx="163" cy="84" r="2.5" fill="var(--color-accent-secondary)" />
+      <rect x="154" y="102" width="52" height="20" rx="4" fill="var(--color-surface-elevated)" />
+
+      <rect x="224" y="46" width="72" height="108" rx="7" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1" />
+      <rect x="234" y="58" width="30" height="5" rx="2.5" fill="var(--color-border)" />
+      <rect x="234" y="72" width="52" height="18" rx="4" fill="var(--color-surface-elevated)" />
+      <rect x="234" y="96" width="52" height="18" rx="4" fill="var(--color-surface-elevated)" />
+      <circle cx="282" cy="134" r="4" fill="var(--color-accent)" fillOpacity="0.45" />
+    </svg>
+  );
+}
+
+function RetailPosComposition() {
+  return (
+    <svg
+      viewBox="0 0 360 200"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="h-full w-full"
+    >
+      {/* Terminal frame */}
+      <rect
+        x="48"
+        y="32"
+        width="264"
+        height="136"
+        rx="10"
+        fill="var(--color-bg-secondary)"
+        stroke="var(--color-border)"
+        strokeWidth="1.25"
+      />
+
+      {/* Left product / barcode grid */}
+      <rect x="64" y="48" width="140" height="18" rx="5" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1" />
+      <circle cx="75" cy="57" r="2.5" fill="var(--color-accent-secondary)" />
+      <rect x="84" y="54.5" width="64" height="5" rx="2.5" fill="var(--color-border)" />
+
+      <rect x="64" y="74" width="66" height="36" rx="6" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1" />
+      <rect x="138" y="74" width="66" height="36" rx="6" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1" />
+      <rect x="64" y="116" width="66" height="36" rx="6" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1" />
+      <rect x="138" y="116" width="66" height="36" rx="6" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1" />
+
+      {/* Right checkout receipt & analytics panel */}
+      <rect
+        x="216"
+        y="48"
+        width="80"
+        height="104"
+        rx="7"
+        fill="var(--color-surface-elevated)"
+        stroke="var(--color-accent)"
+        strokeOpacity="0.45"
+        strokeWidth="1.25"
+      />
+      <rect x="228" y="62" width="42" height="5" rx="2.5" fill="var(--color-border)" />
+      <rect x="228" y="76" width="56" height="6" rx="3" fill="var(--color-surface)" />
+      <rect x="228" y="88" width="48" height="6" rx="3" fill="var(--color-surface)" />
+      <rect x="228" y="100" width="56" height="6" rx="3" fill="var(--color-surface)" />
+      <line x1="228" y1="116" x2="284" y2="116" stroke="var(--color-border)" strokeWidth="1" strokeDasharray="3 3" />
+      <rect
+        x="228"
+        y="125"
+        width="56"
+        height="15"
+        rx="4"
+        fill="var(--color-accent)"
+        fillOpacity="0.22"
+        stroke="var(--color-accent)"
+        strokeWidth="1.15"
+      />
+    </svg>
+  );
+}
+
 function AbstractThemeArtwork({ theme }: { theme: ProjectVisualTheme }) {
   switch (theme) {
     case "scheduling":
@@ -180,6 +308,10 @@ function AbstractThemeArtwork({ theme }: { theme: ProjectVisualTheme }) {
       return <RecordsSystemComposition />;
     case "voice-ai":
       return <VoiceAiComposition />;
+    case "task-kanban":
+      return <TaskKanbanComposition />;
+    case "retail-pos":
+      return <RetailPosComposition />;
   }
 }
 
@@ -217,85 +349,165 @@ function StageBackdrop({ featured }: { featured?: boolean }) {
 
 export function ProjectVisual({ project, index, isHovered }: ProjectVisualProps) {
   const prefersReducedMotion = useReducedMotionPreference();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [galleryState, setGalleryState] = useState({
+    isOpen: false,
+    index: 0,
+    direction: 0,
+  });
+
   const formattedIndex = String(index + 1).padStart(2, "0");
-  const isContainedImage = project.image?.fit === "contain";
+  const projectImages = getProjectImages(project);
+  const coverImage = projectImages[0] ?? null;
+  const hasMultipleImages = projectImages.length > 1;
+  const isContainedImage = coverImage?.fit === "contain";
+
+  const handleOpenGallery = (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    if (projectImages.length === 0) {
+      return;
+    }
+    setGalleryState({ isOpen: true, index: 0, direction: 0 });
+  };
+
+  const handleNavigateGallery = useCallback(
+    (nextIndex: number, nextDirection: number) => {
+      setGalleryState((previous) => ({
+        ...previous,
+        index: nextIndex,
+        direction: nextDirection,
+      }));
+    },
+    [],
+  );
+
+  const handleCloseGallery = useCallback(() => {
+    setGalleryState((previous) => ({ ...previous, isOpen: false }));
+  }, []);
 
   return (
-    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-bg">
-      {(!project.image || isContainedImage) && (
-        <StageBackdrop featured={project.featured} />
-      )}
+    <>
+      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-bg">
+        {(!coverImage || isContainedImage) && (
+          <StageBackdrop featured={project.featured} />
+        )}
 
-      {project.image ? (
-        <motion.div
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : isHovered
-                ? { scale: 1.02 }
-                : { scale: 1 }
-          }
-          transition={{ duration: 0.35, ease: MOTION_EASING }}
-          className={
-            isContainedImage
-              ? "relative flex h-full w-full items-center justify-center p-2.5 sm:p-3"
-              : "relative h-full w-full"
-          }
-        >
-          {isContainedImage ? (
-            <Image
-              src={project.image.src}
-              alt={project.image.alt}
-              width={project.image.width ?? 1018}
-              height={project.image.height ?? 521}
-              sizes="(min-width: 768px) 48vw, 100vw"
-              className="h-auto max-h-full w-full rounded-lg border border-border/80 object-contain shadow-sm"
-            />
-          ) : (
-            <Image
-              src={project.image.src}
-              alt={project.image.alt}
-              fill
-              sizes="(min-width: 768px) 48vw, 100vw"
-              className="object-cover"
-            />
-          )}
-        </motion.div>
-      ) : (
-        <>
-          <motion.div
-            aria-hidden="true"
-            animate={
-              prefersReducedMotion
-                ? undefined
-                : isHovered
-                  ? { scale: 1.025, y: -2 }
-                  : { scale: 1, y: 0 }
+        {coverImage ? (
+          <button
+            ref={triggerRef}
+            type="button"
+            onClick={handleOpenGallery}
+            aria-label={
+              hasMultipleImages
+                ? `Open ${project.title} image gallery (${projectImages.length} photos)`
+                : `View ${project.title} screenshot`
             }
-            transition={{ duration: 0.35, ease: MOTION_EASING }}
-            className="relative flex h-full w-full items-center justify-center p-4 sm:p-5"
+            className="group/visual relative z-20 block h-full w-full cursor-pointer overflow-hidden rounded-xl text-left focus-ring"
           >
-            <AbstractThemeArtwork theme={project.visualTheme} />
-          </motion.div>
+            <motion.div
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : isHovered
+                    ? { scale: 1.02 }
+                    : { scale: 1 }
+              }
+              transition={{ duration: 0.35, ease: MOTION_EASING }}
+              className={
+                isContainedImage
+                  ? "relative flex h-full w-full items-center justify-center p-2.5 sm:p-3"
+                  : "relative h-full w-full"
+              }
+            >
+              {isContainedImage ? (
+                <Image
+                  src={coverImage.src}
+                  alt={coverImage.alt}
+                  width={coverImage.width ?? 1018}
+                  height={coverImage.height ?? 521}
+                  sizes="(min-width: 768px) 48vw, 100vw"
+                  className="h-auto max-h-full w-full rounded-lg border border-border/80 object-contain shadow-sm"
+                />
+              ) : (
+                <Image
+                  src={coverImage.src}
+                  alt={coverImage.alt}
+                  fill
+                  sizes="(min-width: 768px) 48vw, 100vw"
+                  className="object-cover"
+                />
+              )}
+            </motion.div>
 
-          {/* Subtle index badge & featured flag */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2"
-          >
-            <span className="rounded-md border border-border/80 bg-bg-secondary/90 px-2 py-0.5 font-mono text-[0.6875rem] font-medium tracking-[0.06em] text-text-muted tabular-nums">
-              {formattedIndex}
+            {/* Subtle hover preview affordance */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-2.5 right-2.5 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border border-border-accent/60 bg-bg-secondary/90 text-text-primary opacity-0 shadow-sm backdrop-blur-md transition-opacity duration-200 group-hover/visual:opacity-100 group-focus-visible/visual:opacity-100"
+            >
+              <Expand className="h-3.5 w-3.5 text-accent-secondary" />
             </span>
 
-            {project.featured && (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-border-accent/65 bg-bg-secondary/95 px-2 py-0.5 text-[0.6875rem] font-medium text-accent-secondary">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                <span>Featured</span>
+            {/* Multi-screenshot count indicator (hidden when only 1 image exists) */}
+            {hasMultipleImages && (
+              <span className="pointer-events-none absolute right-2.5 bottom-2.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-border-accent/70 bg-bg-secondary/92 px-2.5 py-1 text-[0.6875rem] font-medium text-text-primary shadow-sm backdrop-blur-md">
+                <Images
+                  className="h-3.5 w-3.5 shrink-0 text-accent-secondary"
+                  aria-hidden="true"
+                />
+                <span className="tabular-nums">{projectImages.length} Photos</span>
               </span>
             )}
-          </div>
-        </>
+          </button>
+        ) : (
+          <>
+            <motion.div
+              aria-hidden="true"
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : isHovered
+                    ? { scale: 1.025, y: -2 }
+                    : { scale: 1, y: 0 }
+              }
+              transition={{ duration: 0.35, ease: MOTION_EASING }}
+              className="relative flex h-full w-full items-center justify-center p-4 sm:p-5"
+            >
+              <AbstractThemeArtwork theme={project.visualTheme} />
+            </motion.div>
+
+            {/* Subtle index badge & featured flag */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2"
+            >
+              <span className="rounded-md border border-border/80 bg-bg-secondary/90 px-2 py-0.5 font-mono text-[0.6875rem] font-medium tracking-[0.06em] text-text-muted tabular-nums">
+                {formattedIndex}
+              </span>
+
+              {project.featured && (
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-border-accent/65 bg-bg-secondary/95 px-2 py-0.5 text-[0.6875rem] font-medium text-accent-secondary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  <span>Featured</span>
+                </span>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+
+      {projectImages.length > 0 && (
+        <ProjectImageGallery
+          isOpen={galleryState.isOpen}
+          title={project.title}
+          category={project.category}
+          images={projectImages}
+          activeIndex={galleryState.index}
+          direction={galleryState.direction}
+          onNavigate={handleNavigateGallery}
+          onClose={handleCloseGallery}
+          returnFocusToRef={triggerRef}
+        />
       )}
-    </div>
+    </>
   );
 }

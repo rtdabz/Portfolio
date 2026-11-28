@@ -2,7 +2,7 @@
 
 import { useCallback, useState, type MouseEvent } from "react";
 import { motion } from "motion/react";
-import { ArrowUpRight, Code2 } from "lucide-react";
+import { ArrowUpRight, Code2, Lock } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { ProjectRedirectOverlay } from "@/components/sections/Projects/ProjectRedirectOverlay";
 import { ProjectVisual } from "@/components/sections/Projects/ProjectVisual";
@@ -42,7 +42,8 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
   const redirectUrl = hasValidUrl(project.redirectUrl)
     ? project.redirectUrl.trim()
     : null;
-  const hasActions = Boolean(liveUrl || repoUrl);
+  const isPrivateRepo = project.repoVisibility === "private" && !repoUrl;
+  const hasActions = Boolean(liveUrl || repoUrl || isPrivateRepo);
 
   const handleRedirectClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (
@@ -147,12 +148,14 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
 
           {/* Contribution, Tech Stack & Configurable Actions */}
           <div className="space-y-4 border-t border-border/80 pt-4">
-            <p className="text-xs leading-relaxed sm:text-[0.8125rem]">
-              <span className="font-medium text-text-muted">Contribution: </span>
-              <span className="font-medium text-text-primary/95">
-                {project.contribution}
-              </span>
-            </p>
+            {project.contribution && (
+              <p className="text-xs leading-relaxed sm:text-[0.8125rem]">
+                <span className="font-medium text-text-muted">Contribution: </span>
+                <span className="font-medium text-text-primary/95">
+                  {project.contribution}
+                </span>
+              </p>
+            )}
 
             <ul
               aria-label={`${project.title} technologies`}
@@ -192,15 +195,25 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
                     href={repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`View ${project.title} on GitHub`}
                     className={buttonVariants({
-                      variant: "ghost",
+                      variant: "outline",
                       size: "sm",
+                      className:
+                        "border-border bg-bg text-text-primary hover:border-accent/60 hover:bg-surface-elevated",
                     })}
                   >
                     <Code2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>Repository</span>
+                    <span>GitHub</span>
                     <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
                   </a>
+                )}
+
+                {isPrivateRepo && (
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-bg px-2.5 py-1.5 text-xs font-medium text-text-muted">
+                    <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Private Repository</span>
+                  </span>
                 )}
               </div>
             )}

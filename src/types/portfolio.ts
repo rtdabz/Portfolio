@@ -44,15 +44,30 @@ export interface SocialLink {
 export type ProjectCategory =
   | "Web Application"
   | "Desktop Application"
-  | "AI / Personal Project";
+  | "AI / Personal Project"
+  | "Academic Task Management"
+  | "Retail Management";
 
 export type ProjectStatus = "In Development" | "Completed" | "Archived";
+
+export type ProjectGroup = "current" | "previous";
 
 export type ProjectVisualTheme =
   | "scheduling"
   | "desktop-ledger"
   | "records-system"
-  | "voice-ai";
+  | "voice-ai"
+  | "task-kanban"
+  | "retail-pos";
+
+export interface ProjectImageItem {
+  src: string;
+  alt: string;
+  fit?: "cover" | "contain";
+  width?: number;
+  height?: number;
+  caption?: string;
+}
 
 export interface ProjectItem {
   slug: string;
@@ -62,18 +77,15 @@ export interface ProjectItem {
   technologies: readonly string[];
   category: ProjectCategory;
   status: ProjectStatus;
-  contribution: string;
+  group?: ProjectGroup;
+  contribution?: string | null;
   visualTheme: ProjectVisualTheme;
   featured?: boolean;
-  image?: {
-    src: string;
-    alt: string;
-    fit?: "cover" | "contain";
-    width?: number;
-    height?: number;
-  } | null;
+  image?: ProjectImageItem | null;
+  images?: readonly ProjectImageItem[];
   liveUrl?: string | null;
   repoUrl?: string | null;
+  repoVisibility?: "public" | "private";
   redirectUrl?: string | null;
 }
 

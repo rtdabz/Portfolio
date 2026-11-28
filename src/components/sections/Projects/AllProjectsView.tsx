@@ -2,10 +2,9 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
-import { ProjectCard } from "@/components/sections/Projects/ProjectCard";
+import { ProjectsArchiveGrid } from "@/components/sections/Projects/ProjectsArchiveGrid";
 import { ProjectsHeader } from "@/components/sections/Projects/ProjectsHeader";
 import {
-  PROJECTS,
   PROJECTS_ARCHIVE_HEADER,
   PROJECTS_NAVIGATION,
 } from "@/data/projects";
@@ -41,15 +40,7 @@ export function AllProjectsView() {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4 xl:gap-6">
-            {PROJECTS.map((project, index) => (
-              <ProjectCard
-                key={project.slug}
-                project={project}
-                index={index}
-              />
-            ))}
-          </div>
+          <ProjectsArchiveGrid />
         </div>
       </Container>
     </Section>
