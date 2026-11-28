@@ -21,17 +21,19 @@ const LEVEL_CLASSES: Record<ContributionLevel, string> = {
   4: "bg-accent border-accent-secondary/75",
 };
 
+const contributionDateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 function formatContributionDate(isoDate: string): string {
   const parsed = new Date(`${isoDate}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime())) {
     return isoDate;
   }
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(parsed);
+  return contributionDateFormatter.format(parsed);
 }
 
 export function GitHubContributionGraph({

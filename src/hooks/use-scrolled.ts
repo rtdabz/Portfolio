@@ -9,8 +9,14 @@ export function useScrolled(threshold = 12): boolean {
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
+    let previous: boolean | undefined;
+
     const updateScrollState = () => {
-      setIsScrolled(window.scrollY > threshold);
+      const next = window.scrollY > threshold;
+      if (next !== previous) {
+        previous = next;
+        setIsScrolled(next);
+      }
     };
 
     updateScrollState();

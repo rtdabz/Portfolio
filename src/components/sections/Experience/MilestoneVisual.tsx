@@ -2,10 +2,14 @@
 
 import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { Expand } from "lucide-react";
-import { ProjectImageGallery } from "@/components/sections/Projects/ProjectImageGallery";
 import { cn } from "@/lib/cn";
 import type { JourneyMilestone } from "@/types/portfolio";
+
+const ProjectImageGallery = dynamic(
+  () => import("../Projects/ProjectImageGallery").then((module) => module.ProjectImageGallery),
+);
 
 interface MilestoneVisualProps {
   milestone: JourneyMilestone;
@@ -82,11 +86,13 @@ export function MilestoneVisual({
 }: MilestoneVisualProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
+  const [hasOpenedGallery, setHasOpenedGallery] = useState(false);
 
   const screenshot = milestone.screenshot ?? null;
   const isContainedImage = screenshot?.fit === "contain";
 
   const handleOpenGallery = useCallback(() => {
+    setHasOpenedGallery(true);
     setIsGalleryOpen(true);
     onGalleryOpenChange?.(true);
   }, [onGalleryOpenChange]);
@@ -172,7 +178,7 @@ export function MilestoneVisual({
         )}
       </div>
 
-      {screenshot && (
+      {hasOpenedGallery && screenshot && (
         <ProjectImageGallery
           isOpen={isGalleryOpen}
           title={milestone.title}

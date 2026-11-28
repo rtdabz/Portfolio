@@ -9,7 +9,6 @@ import {
   useTransform,
 } from "motion/react";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
-import { heroVisualVariants, reducedMotionVariants } from "@/lib/animations";
 import heroPortrait from "../../../public/images/richie-hero-photo.png";
 
 const SPRING_CONFIG = {
@@ -54,9 +53,6 @@ export function HeroVisual({ portraitAlt }: HeroVisualProps) {
 
   return (
     <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={prefersReducedMotion ? reducedMotionVariants : heroVisualVariants}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className="relative mx-auto aspect-square w-full max-w-[300px] select-none sm:max-w-[340px] md:max-w-none lg:max-w-[440px] xl:max-w-[470px]"
@@ -103,7 +99,6 @@ export function HeroVisual({ portraitAlt }: HeroVisualProps) {
             alt={portraitAlt}
             fill
             preload
-            placeholder="blur"
             sizes="(min-width: 1280px) 410px, (min-width: 1024px) 380px, (min-width: 768px) 36vw, (min-width: 640px) 280px, 245px"
             className="object-cover object-top"
           />

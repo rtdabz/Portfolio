@@ -2,7 +2,7 @@ import { ArrowUpRight, Code2 } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeader } from "@/components/layout/section-header";
-import { GitHubActivityClient } from "@/components/sections/GitHub/GitHubActivityClient";
+import { GitHubActivityDeferred } from "@/components/sections/GitHub/GitHubActivityDeferred";
 import { GITHUB_SECTION_CONTENT } from "@/data/github";
 
 const GITHUB_HEADING_ID = "github-activity-heading";
@@ -44,7 +44,7 @@ export function GitHubActivity() {
             </a>
           </div>
 
-          <GitHubActivityClient
+          <GitHubActivityDeferred
             profileUrl={GITHUB_SECTION_CONTENT.profileUrl}
             username={GITHUB_SECTION_CONTENT.username}
           />

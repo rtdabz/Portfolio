@@ -5,12 +5,12 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type KeyboardEvent,
   type ReactNode,
   type TouchEvent,
 } from "react";
-import { AnimatePresence, motion, type Variants } from "motion/react";
+import { AnimatePresence, motion, useInView, type Variants } from "motion/react";
+import { usePageVisible } from "@/hooks/use-page-visible";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import {
   MOTION_EASING,
@@ -40,27 +40,6 @@ const slideVariants: Variants = {
   }),
 };
 
-function subscribeToVisibility(callback: () => void): () => void {
-  if (typeof document === "undefined") {
-    return () => {};
-  }
-
-  document.addEventListener("visibilitychange", callback);
-  return () => document.removeEventListener("visibilitychange", callback);
-}
-
-function getVisibilityHiddenSnapshot(): boolean {
-  if (typeof document === "undefined") {
-    return false;
-  }
-
-  return document.hidden;
-}
-
-function getVisibilityServerSnapshot(): boolean {
-  return false;
-}
-
 export interface SaasCarouselSlideMeta {
   id: string;
   label: string;
@@ -85,7 +64,7 @@ interface SaasCarouselProps<T> {
 
 /**
  * Shared SaaS-style automatic featured carousel used across Journey and Selected Work.
- * Provides 5-second infinite looping, hover/visibility/reduced-motion pause handling,
+ * Provides 5-second looping while visible, pausing for focus, touch and reduced motion,
  * synchronized slide transitions, touch swipe, and minimal clickable pagination pills.
  */
 export function SaasCarousel<T>({
@@ -97,11 +76,9 @@ export function SaasCarousel<T>({
   renderDetails,
 }: SaasCarouselProps<T>) {
   const prefersReducedMotion = useReducedMotionPreference();
-  const isTabHidden = useSyncExternalStore(
-    subscribeToVisibility,
-    getVisibilityHiddenSnapshot,
-    getVisibilityServerSnapshot,
-  );
+  const isPageVisible = usePageVisible();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(containerRef);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const [{ index, direction }, setSlideState] = useState({
@@ -110,6 +87,8 @@ export function SaasCarousel<T>({
   });
   const [resetTick, setResetTick] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isTouching, setIsTouching] = useState(false);
   const [isExternallyPaused, setIsExternallyPaused] = useState(false);
 
   const total = items.length;
@@ -168,7 +147,10 @@ export function SaasCarousel<T>({
       total <= 1 ||
       prefersReducedMotion ||
       isHovered ||
-      isTabHidden ||
+      isFocused ||
+      isTouching ||
+      !isPageVisible ||
+      !isInView ||
       isExternallyPaused
     ) {
       return;
@@ -188,7 +170,10 @@ export function SaasCarousel<T>({
     activeIndex,
     isExternallyPaused,
     isHovered,
-    isTabHidden,
+    isFocused,
+    isTouching,
+    isPageVisible,
+    isInView,
     prefersReducedMotion,
     resetTick,
     total,
@@ -209,16 +194,18 @@ export function SaasCarousel<T>({
   };
 
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    if (total <= 1 || event.touches.length !== 1) {
+    if (total <= 1 || isExternallyPaused || event.touches.length !== 1) {
       touchStartRef.current = null;
       return;
     }
 
+    setIsTouching(true);
     const touch = event.touches[0];
     touchStartRef.current = { x: touch.clientX, y: touch.clientY };
   };
 
   const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    setIsTouching(false);
     if (total <= 1 || !touchStartRef.current || event.changedTouches.length === 0) {
       touchStartRef.current = null;
       return;
@@ -254,6 +241,7 @@ export function SaasCarousel<T>({
 
   return (
     <motion.div
+      ref={containerRef}
       initial="hidden"
       whileInView="visible"
       viewport={VIEWPORT_CONFIG}
@@ -268,6 +256,12 @@ export function SaasCarousel<T>({
         }
       }}
       onMouseLeave={() => setIsHovered(false)}
+      onFocus={() => setIsFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsFocused(false);
+        }
+      }}
       onKeyDown={handleKeyDown}
       className="space-y-4 sm:space-y-5"
     >
@@ -294,9 +288,13 @@ export function SaasCarousel<T>({
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => {
+          touchStartRef.current = null;
+          setIsTouching(false);
+        }}
         className="relative touch-pan-y overflow-hidden rounded-2xl border border-border border-t-border-accent/60 bg-surface [box-shadow:var(--shadow-card-accent-inset)]"
       >
-        <AnimatePresence initial={false} custom={direction} mode="wait">
+        <AnimatePresence initial={false} custom={direction} mode="popLayout">
           <motion.article
             key={activeMeta.id}
             custom={direction}

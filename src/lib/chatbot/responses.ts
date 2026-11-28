@@ -13,6 +13,7 @@ export interface AssistantReplyPayload {
   followUps?: readonly string[];
   links?: readonly SocialLink[];
   offerInquiry?: boolean;
+  offerAppointment?: boolean;
 }
 
 function buildContactResponse(): AssistantReplyPayload {
@@ -53,19 +54,22 @@ function buildContactResponse(): AssistantReplyPayload {
       "You can reach Richie directly through any of the options below:\n\n" +
       "• Send an Email — Open a direct email using the site's configured email integration.\n" +
       `• Call Richie — Reach him directly by phone at ${phoneNumber}.\n` +
-      "• Start Contact Inquiry — Prepare and send a guided inquiry right here in this chat.",
+      "• Start Contact Inquiry — Prepare and send a guided inquiry right here in this chat.\n" +
+      "• Schedule a Meeting — Request an appointment for an Online (Google Meet) or Face-to-Face session.",
     links: actionLinks,
     offerInquiry: true,
+    offerAppointment: true,
     followUps: [
+      "Schedule a meeting with Richie",
       "What projects has Richie worked on?",
       "What technologies does Richie use?",
     ],
   };
 }
 
-const REDUCED_MOTION_REPLY_DELAY_MS = 90;
-const BASE_REPLY_DELAY_MS = 400;
-const MAX_REPLY_DELAY_MS = 900;
+const REDUCED_MOTION_REPLY_DELAY_MS = 0;
+const BASE_REPLY_DELAY_MS = 100;
+const MAX_REPLY_DELAY_MS = 250;
 
 /**
  * Computes a natural, responsive typing duration scaled gently by reply length
@@ -80,7 +84,7 @@ export function computeAssistantReplyDelayMs(
   }
 
   const normalizedLength = content.trim().length;
-  const scaled = BASE_REPLY_DELAY_MS + Math.round(normalizedLength * 1.15);
+  const scaled = BASE_REPLY_DELAY_MS + Math.round(normalizedLength * 0.25);
   return Math.min(MAX_REPLY_DELAY_MS, Math.max(BASE_REPLY_DELAY_MS, scaled));
 }
 
@@ -106,5 +110,6 @@ export function getAssistantResponse(visitorMessage: string): AssistantReplyPayl
     content: entry.response,
     followUps: entry.followUps,
     offerInquiry: entry.offerInquiry,
+    offerAppointment: entry.offerAppointment,
   };
 }

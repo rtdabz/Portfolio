@@ -1,5 +1,7 @@
 import type { ContactInquiryDraft, ContactFlowStep } from "@/types/portfolio";
 
+export type InquiryMode = "contact" | "appointment";
+
 export function createEmptyInquiryDraft(): ContactInquiryDraft {
   return {
     fullName: "",
@@ -90,6 +92,9 @@ export function validateInquiryMessage(input: string): FieldValidationResult {
   return { valid: true, value: trimmed };
 }
 
+export const APPOINTMENT_REQUEST_START_PROMPT =
+  "I'd be happy to help you request an appointment with Richie. I'll collect your name, email address, contact number, inquiry type, preferred meeting purpose, and notes so Richie can review and approve your request via email.\n\nFirst, what is your full name?";
+
 export const CONTACT_FLOW_PROMPTS: Record<
   Exclude<ContactFlowStep, "idle">,
   string
@@ -97,13 +102,41 @@ export const CONTACT_FLOW_PROMPTS: Record<
   collecting_name:
     "I'd be happy to help you prepare an inquiry for Richie. I'll collect only your name, email address, inquiry type, an optional subject, and your message so you can review everything before sending — and you can edit or cancel at any time.\n\nFirst, what is your full name?",
   collecting_email: "Thanks! What is your email address?",
+  collecting_phone: "What contact number can Richie reach you at?",
   collecting_inquiry_type: "What type of inquiry is this? Choose an option below:",
   collecting_subject:
     "Would you like to add a subject for your inquiry? You can type one or skip this step.",
-  collecting_message: "What message would you like to include for Richie?",
+  collecting_purpose:
+    "What is your preferred meeting purpose? Choose a suggestion below or type your own:",
+  collecting_message:
+    "What message or details would you like to include for Richie?",
   reviewing:
-    "Here is a summary of your inquiry. Please review the details and either edit them or confirm to continue.",
+    "Here is a summary of your details. Please review them and either edit a field or confirm to continue.",
   sent: "Your inquiry was delivered to Richie's email address. Thanks for reaching out!",
+  appointment_pending:
+    "Your meeting request has been emailed to Richie with Accept and Decline options. Once he clicks Accept, you'll receive an email link to choose an available time slot and confirm your session here.",
+  appointment_declined:
+    "Richie has declined this meeting request, so the appointment request is now closed. Please feel free to ask other questions or send a general message anytime.",
+  appointment_cancelled:
+    "Your appointment has been cancelled and removed from Google Calendar. Confirmation emails have been sent to both you and Richie.",
+  scheduling_mode:
+    "Great news — Richie approved your meeting request! Would you prefer an Online Session or a Face-to-Face Session?",
+  scheduling_platform:
+    "Which online platform would you like to use? Choose Google Meet (auto-generates a link upon confirmation) or Another Online Platform.",
+  scheduling_slot:
+    "Please choose an open date and time from Richie's available calendar slots below:",
+  scheduling_location:
+    "Where would you like to hold the face-to-face meeting? Please enter your preferred location (city, venue, cafe, or office address):",
+  scheduling_location_confirm:
+    "Please confirm that you agree to the proposed meeting location below before finalizing your appointment:",
+  scheduling_review:
+    "Please review your complete appointment schedule below and click Confirm Appointment to lock it in on Google Calendar:",
+  appointment_confirmed:
+    "Your appointment is confirmed! It has been added to Google Calendar, and confirmation details have been emailed to both you and Richie.",
+  rescheduling_slot:
+    "Please select a new available date and time slot below to reschedule your confirmed appointment:",
+  cancelling_confirm:
+    "Are you sure you want to cancel this confirmed appointment? Confirming will delete the calendar event and notify both you and Richie.",
 };
 
 export const CONTACT_STEP_METADATA: Partial<
@@ -116,30 +149,72 @@ export const CONTACT_STEP_METADATA: Partial<
   collecting_message: { stepNumber: 5, totalSteps: 5, label: "Message" },
 };
 
+const APPOINTMENT_COLLECTION_METADATA: Partial<
+  Record<ContactFlowStep, { stepNumber: number; totalSteps: number; label: string }>
+> = {
+  collecting_name: { stepNumber: 1, totalSteps: 6, label: "Full Name" },
+  collecting_email: { stepNumber: 2, totalSteps: 6, label: "Email Address" },
+  collecting_phone: { stepNumber: 3, totalSteps: 6, label: "Contact Number" },
+  collecting_inquiry_type: { stepNumber: 4, totalSteps: 6, label: "Inquiry Type" },
+  collecting_purpose: { stepNumber: 5, totalSteps: 6, label: "Meeting Purpose" },
+  collecting_message: { stepNumber: 6, totalSteps: 6, label: "Notes / Message" },
+};
+
+export function getContactStepMetadata(
+  step: ContactFlowStep,
+  mode: InquiryMode = "contact",
+): { stepNumber: number; totalSteps: number; label: string } | null {
+  if (mode === "appointment" && APPOINTMENT_COLLECTION_METADATA[step]) {
+    return APPOINTMENT_COLLECTION_METADATA[step] ?? null;
+  }
+  return CONTACT_STEP_METADATA[step] ?? null;
+}
+
 export function getPreviousContactStep(
   step: ContactFlowStep,
+  mode: InquiryMode = "contact",
 ): ContactFlowStep | null {
   switch (step) {
     case "collecting_email":
       return "collecting_name";
-    case "collecting_inquiry_type":
+    case "collecting_phone":
       return "collecting_email";
+    case "collecting_inquiry_type":
+      return mode === "appointment" ? "collecting_phone" : "collecting_email";
     case "collecting_subject":
       return "collecting_inquiry_type";
+    case "collecting_purpose":
+      return "collecting_inquiry_type";
     case "collecting_message":
-      return "collecting_subject";
+      return mode === "appointment"
+        ? "collecting_purpose"
+        : "collecting_subject";
     case "reviewing":
       return "collecting_message";
+    case "scheduling_platform":
+      return "scheduling_mode";
+    case "scheduling_location":
+      return "scheduling_slot";
+    case "scheduling_location_confirm":
+      return "scheduling_location";
+    case "rescheduling_slot":
+    case "cancelling_confirm":
+      return "appointment_confirmed";
     default:
       return null;
   }
 }
 
 const AFFIRMATIVE_PATTERN = /^(yes|yeah|yep|sure|ok|okay|please|go ahead|start|start inquiry|yes please)$/i;
+const APPOINTMENT_AFFIRMATIVE_PATTERN = /^(schedule|schedule meeting|schedule a meeting|book|book meeting|book appointment|appointment|set a meeting)$/i;
 const CANCEL_PATTERN = /^(cancel|stop|nevermind|never mind|exit|quit)$/i;
 
 export function isAffirmativeInquiryOfferReply(input: string): boolean {
   return AFFIRMATIVE_PATTERN.test(input.trim());
+}
+
+export function isAffirmativeAppointmentOfferReply(input: string): boolean {
+  return APPOINTMENT_AFFIRMATIVE_PATTERN.test(input.trim());
 }
 
 export function isCancelContactFlowReply(input: string): boolean {

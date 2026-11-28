@@ -36,6 +36,7 @@ export const INITIAL_SUGGESTED_QUESTIONS: readonly string[] = [
   "What does Richie know about networking?",
   "What tools does Richie use for design?",
   "How can I contact Richie?",
+  "Schedule a meeting with Richie",
 ] as const;
 
 export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
@@ -457,9 +458,51 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
     response: "",
     includeConfiguredLinks: true,
     offerInquiry: true,
+    offerAppointment: true,
     followUps: [
+      "Schedule a meeting with Richie",
       "What projects has Richie worked on?",
       "Who is Richie Dadubo?",
+    ],
+  },
+  {
+    id: "appointment-scheduling",
+    priority: 95,
+    minimumScore: 10,
+    exactPhrases: [
+      "schedule a meeting with richie",
+      "schedule a meeting",
+      "book an appointment",
+      "schedule an appointment",
+      "request an appointment",
+      "request a meeting",
+      "set a meeting",
+      "book a call",
+      "meet with richie",
+    ],
+    keywords: [
+      { term: "appointment", weight: 14 },
+      { term: "schedule", weight: 12 },
+      { term: "meeting", weight: 12 },
+      { term: "book", weight: 10 },
+      { term: "calendar", weight: 10 },
+      { term: "consultation", weight: 10 },
+      { term: "reschedule", weight: 12 },
+      { term: "slot", weight: 9 },
+      { term: "availability", weight: 9 },
+      { term: "google meet", weight: 12 },
+      { term: "face to face", weight: 11 },
+      { term: "call", weight: 7 },
+    ],
+    response:
+      "I can help you request and schedule an appointment with Richie!\n\n" +
+      "Here is how the appointment workflow works:\n" +
+      "1. Share your contact details and preferred meeting purpose so Richie can review and approve your request via email.\n" +
+      "2. Once approved, you'll receive an email link to continue scheduling right here — either an Online Session (with an auto-generated Google Meet link or another platform) or a Face-to-Face Session with an agreed meeting location.",
+    offerAppointment: true,
+    followUps: [
+      "How can I contact Richie?",
+      "What projects has Richie worked on?",
     ],
   },
   {

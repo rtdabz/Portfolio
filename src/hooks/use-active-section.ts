@@ -51,9 +51,15 @@ export function useActiveSection<T extends string>({
     }
 
     const ratios = visibilityRatiosRef.current;
-    let observer: IntersectionObserver | null = null;
-    let observedElements: { id: T; element: HTMLElement }[] = [];
-    let observedKey = "";
+    ratios.clear();
+    // Sections are server rendered; pathname changes resubscribe after navigation.
+    const observedElements = sectionIds
+      .map((id) => ({ id, element: document.getElementById(id) }))
+      .filter((entry): entry is { id: T; element: HTMLElement } => entry.element !== null);
+    if (observedElements.length === 0) {
+      return;
+    }
+    let scrollFrame: number | null = null;
 
     const handleScrollBounds = () => {
       if (Date.now() < manualLockUntilRef.current || observedElements.length === 0) {
@@ -77,87 +83,67 @@ export function useActiveSection<T extends string>({
       }
     };
 
-    const syncObserver = () => {
-      const elements = sectionIds
-        .map((id) => ({ id, element: document.getElementById(id) }))
-        .filter((entry): entry is { id: T; element: HTMLElement } => entry.element !== null);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = entry.target.id as T;
+          ratios.set(id, entry.isIntersecting ? entry.intersectionRatio : 0);
+        }
 
-      const nextKey = elements.map((entry) => entry.id).join("|");
-      if (nextKey === observedKey) {
-        return;
-      }
+        if (Date.now() < manualLockUntilRef.current) {
+          return;
+        }
 
-      observedKey = nextKey;
-      observedElements = elements;
-      observer?.disconnect();
-      ratios.clear();
+        if (
+          window.scrollY < 40 &&
+          observedElements.some((item) => item.id === defaultSection)
+        ) {
+          setActiveSection(defaultSection);
+          return;
+        }
 
-      if (elements.length === 0) {
-        return;
-      }
+        let bestId: T | null = null;
+        let bestRatio = 0;
 
-      observer = new IntersectionObserver(
-        (entries) => {
-          if (Date.now() < manualLockUntilRef.current) {
-            return;
+        for (const id of sectionIds) {
+          const ratio = ratios.get(id) ?? 0;
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestId = id;
           }
+        }
 
-          for (const entry of entries) {
-            const id = entry.target.id as T;
-            ratios.set(id, entry.isIntersecting ? entry.intersectionRatio : 0);
-          }
+        if (bestId) {
+          setActiveSection(bestId);
+        }
+      },
+      {
+        rootMargin: "-20% 0px -55% 0px",
+        threshold: [0, 0.15, 0.35, 0.6],
+      },
+    );
 
-          if (
-            window.scrollY < 40 &&
-            observedElements.some((item) => item.id === defaultSection)
-          ) {
-            setActiveSection(defaultSection);
-            return;
-          }
+    for (const { element } of observedElements) {
+      observer.observe(element);
+    }
 
-          let bestId: T | null = null;
-          let bestRatio = 0;
-
-          for (const id of sectionIds) {
-            const ratio = ratios.get(id) ?? 0;
-            if (ratio > bestRatio) {
-              bestRatio = ratio;
-              bestId = id;
-            }
-          }
-
-          if (bestId) {
-            setActiveSection(bestId);
-          }
-        },
-        {
-          rootMargin: "-20% 0px -55% 0px",
-          threshold: [0, 0.15, 0.35, 0.6],
-        },
-      );
-
-      for (const { element } of elements) {
-        observer.observe(element);
+    const handleScroll = () => {
+      if (scrollFrame === null) {
+        scrollFrame = window.requestAnimationFrame(() => {
+          scrollFrame = null;
+          handleScrollBounds();
+        });
       }
     };
 
-    syncObserver();
-
-    const mutationObserver = new MutationObserver(() => {
-      syncObserver();
-    });
-
-    mutationObserver.observe(document.body, {
-      childList: true,
-      subtree: true,
-    });
-
-    window.addEventListener("scroll", handleScrollBounds, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
-      observer?.disconnect();
-      mutationObserver.disconnect();
-      window.removeEventListener("scroll", handleScrollBounds);
+      observer.disconnect();
+      if (scrollFrame !== null) {
+        window.cancelAnimationFrame(scrollFrame);
+      }
+      window.removeEventListener("scroll", handleScroll);
     };
   }, [defaultSection, enabled, pathname, sectionIds]);
 

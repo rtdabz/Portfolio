@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type MouseEvent } from "react";
+import { useCallback, useState } from "react";
 import {
   ArrowUpRight,
   Code2,
@@ -18,7 +18,6 @@ import {
   type SaasCarouselSlideMeta,
 } from "@/components/ui/saas-carousel";
 import { TechnologiesTicker } from "@/components/ui/technologies-ticker";
-import { ProjectRedirectOverlay } from "@/components/sections/Projects/ProjectRedirectOverlay";
 import { ProjectVisual } from "@/components/sections/Projects/ProjectVisual";
 import type { ProjectItem, ProjectVisualTheme } from "@/types/portfolio";
 
@@ -52,15 +51,11 @@ function ProjectThemeIcon({ theme }: { theme: ProjectVisualTheme }) {
 
 interface ProjectCarouselDetailsProps {
   project: ProjectItem;
-  onPauseChange: (isPaused: boolean) => void;
 }
 
 function ProjectCarouselDetails({
   project,
-  onPauseChange,
 }: ProjectCarouselDetailsProps) {
-  const [isRedirecting, setIsRedirecting] = useState(false);
-
   const liveUrl = hasValidUrl(project.liveUrl) ? project.liveUrl.trim() : null;
   const repoUrl = hasValidUrl(project.repoUrl) ? project.repoUrl.trim() : null;
   const redirectUrl = hasValidUrl(project.redirectUrl)
@@ -68,29 +63,6 @@ function ProjectCarouselDetails({
     : null;
   const isPrivateRepo = project.repoVisibility === "private" && !repoUrl;
   const hasActions = Boolean(redirectUrl || liveUrl || repoUrl || isPrivateRepo);
-
-  const handleRedirectClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (
-      !redirectUrl ||
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-
-    event.preventDefault();
-    setIsRedirecting(true);
-    onPauseChange(true);
-  };
-
-  const handleCancelRedirect = useCallback(() => {
-    setIsRedirecting(false);
-    onPauseChange(false);
-  }, [onPauseChange]);
 
   return (
     <>
@@ -130,7 +102,6 @@ function ProjectCarouselDetails({
             {redirectUrl ? (
               <a
                 href={redirectUrl}
-                onClick={handleRedirectClick}
                 aria-label={`Visit ${project.title} at ${redirectUrl}`}
                 className="group/title inline-flex items-center gap-1.5 rounded-sm transition-colors duration-150 hover:text-accent-secondary focus-ring"
               >
@@ -185,7 +156,6 @@ function ProjectCarouselDetails({
             {redirectUrl && (
               <a
                 href={redirectUrl}
-                onClick={handleRedirectClick}
                 aria-label={`View ${project.title} at ${redirectUrl}`}
                 className={buttonVariants({
                   variant: "outline",
@@ -248,14 +218,6 @@ function ProjectCarouselDetails({
         )}
       </div>
 
-      {redirectUrl && (
-        <ProjectRedirectOverlay
-          isOpen={isRedirecting}
-          title={project.title}
-          targetUrl={redirectUrl}
-          onCancel={handleCancelRedirect}
-        />
-      )}
     </>
   );
 }
@@ -319,8 +281,8 @@ export function ProjectsCarousel({ projects }: ProjectsCarouselProps) {
   );
 
   const renderDetails = useCallback(
-    (project: ProjectItem, { onPauseChange }: SaasCarouselRenderHelpers) => (
-      <ProjectCarouselDetails project={project} onPauseChange={onPauseChange} />
+    (project: ProjectItem) => (
+      <ProjectCarouselDetails project={project} />
     ),
     [],
   );

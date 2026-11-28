@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { LAUNCHER_WELCOME_MESSAGES } from "@/data/chatbot-knowledge";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { usePageVisible } from "@/hooks/use-page-visible";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { MOTION_EASING } from "@/lib/animations";
 import { cn } from "@/lib/cn";
@@ -32,7 +34,6 @@ const PUNCTUATION_PAUSE_MS = 120;
 const DELETE_CHAR_MS = 22;
 const FULL_MESSAGE_PAUSE_MS = 1900;
 const BETWEEN_MESSAGES_PAUSE_MS = 300;
-const REDUCED_MOTION_ROTATE_MS = 3800;
 
 function getNextTypeDelay(
   message: string,
@@ -76,6 +77,9 @@ export function ChatWelcomePopup({
   onOpenChat,
 }: ChatWelcomePopupProps) {
   const prefersReducedMotion = useReducedMotionPreference();
+  const hasFinePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
+  const isPageVisible = usePageVisible();
+  const canAnimateTyping = hasFinePointer && !prefersReducedMotion;
   const [state, setState] = useState<TypewriterState>(INITIAL_TYPEWRITER_STATE);
   const [hasCompletedEntrance, setHasCompletedEntrance] = useState(false);
 
@@ -86,24 +90,8 @@ export function ChatWelcomePopup({
     LAUNCHER_WELCOME_MESSAGES[0];
 
   useEffect(() => {
-    if (!isVisible || totalMessages === 0) {
+    if (!isVisible || !isPageVisible || !canAnimateTyping || totalMessages === 0) {
       return;
-    }
-
-    if (prefersReducedMotion) {
-      if (totalMessages <= 1) {
-        return;
-      }
-
-      const timer = window.setTimeout(() => {
-        setState((prev) => ({
-          messageIndex: (prev.messageIndex + 1) % totalMessages,
-          charCount: 0,
-          phase: "typing",
-        }));
-      }, REDUCED_MOTION_ROTATE_MS);
-
-      return () => window.clearTimeout(timer);
     }
 
     const delay = getNextTypeDelay(activeMessage, state, hasCompletedEntrance);
@@ -162,16 +150,17 @@ export function ChatWelcomePopup({
     activeMessage,
     hasCompletedEntrance,
     isVisible,
-    prefersReducedMotion,
+    isPageVisible,
+    canAnimateTyping,
     state,
     totalMessages,
   ]);
 
-  const displayedText = prefersReducedMotion
-    ? activeMessage
-    : activeMessage.slice(0, state.charCount);
+  const displayedText = canAnimateTyping
+    ? activeMessage.slice(0, state.charCount)
+    : activeMessage;
 
-  const entranceDelay = hasCompletedEntrance || prefersReducedMotion ? 0 : 0.45;
+  const entranceDelay = hasCompletedEntrance || !canAnimateTyping ? 0 : 0.45;
 
   return (
     <AnimatePresence>
@@ -214,7 +203,7 @@ export function ChatWelcomePopup({
             className="min-w-0 text-xs font-medium leading-[1.45] whitespace-pre-wrap break-words text-text-primary sm:text-[0.8125rem]"
           >
             <span>{displayedText}</span>
-            {!prefersReducedMotion && (
+            {canAnimateTyping && (
               <span
                 className={cn(
                   "ml-0.5 inline-block h-[0.95em] w-[1.5px] translate-y-[0.12em] rounded-full bg-accent-secondary align-baseline",

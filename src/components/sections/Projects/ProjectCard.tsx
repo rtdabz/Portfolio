@@ -1,10 +1,9 @@
 "use client";
 
-import { useCallback, useState, type MouseEvent } from "react";
+import { useState } from "react";
 import { motion } from "motion/react";
 import { ArrowUpRight, Code2, Lock } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { ProjectRedirectOverlay } from "@/components/sections/Projects/ProjectRedirectOverlay";
 import { ProjectVisual } from "@/components/sections/Projects/ProjectVisual";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import {
@@ -32,7 +31,6 @@ export function ProjectCard({
 }: ProjectCardProps) {
   const prefersReducedMotion = useReducedMotionPreference();
   const [isHovered, setIsHovered] = useState(false);
-  const [isRedirecting, setIsRedirecting] = useState(false);
 
   const cardVariants = prefersReducedMotion
     ? reducedMotionVariants
@@ -49,27 +47,6 @@ export function ProjectCard({
     : null;
   const isPrivateRepo = project.repoVisibility === "private" && !repoUrl;
   const hasActions = Boolean(liveUrl || repoUrl || isPrivateRepo);
-
-  const handleRedirectClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (
-      !redirectUrl ||
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-
-    event.preventDefault();
-    setIsRedirecting(true);
-  };
-
-  const handleCancelRedirect = useCallback(() => {
-    setIsRedirecting(false);
-  }, []);
 
   return (
     <>
@@ -133,7 +110,6 @@ export function ProjectCard({
               {redirectUrl ? (
                 <a
                   href={redirectUrl}
-                  onClick={handleRedirectClick}
                   aria-label={`Visit ${project.title} at ${redirectUrl}`}
                   className="inline-flex items-start gap-1.5 rounded-sm focus:outline-none after:absolute after:inset-0 after:z-10 after:rounded-2xl"
                 >
@@ -242,14 +218,6 @@ export function ProjectCard({
         </div>
       </motion.article>
 
-      {redirectUrl && (
-        <ProjectRedirectOverlay
-          isOpen={isRedirecting}
-          title={project.title}
-          targetUrl={redirectUrl}
-          onCancel={handleCancelRedirect}
-        />
-      )}
     </>
   );
 }

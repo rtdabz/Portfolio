@@ -102,6 +102,14 @@ html.theme-transitioning :where([class*="[box-shadow:var(--shadow-"]) {
   }
 }
 
+/* Interpolating an inherited palette repaints the whole page on every frame. */
+@media (hover: none), (pointer: coarse) {
+  html.theme-transitioning {
+    --theme-shadow-transition: --theme-idle;
+    transition: none;
+  }
+}
+
 @layer utilities {
   .surface-card {
     background-color: var(--color-surface);
@@ -252,6 +260,7 @@ html.theme-transitioning :where([class*="[box-shadow:var(--shadow-"]) {
 
   .journey-ticker-track {
     animation: journey-ticker-scroll var(--ticker-duration, 16s) linear infinite;
+    animation-play-state: var(--ticker-play-state, paused);
     will-change: transform;
   }
 

@@ -6,6 +6,18 @@ import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preferenc
 import { usePortfolioChat } from "@/components/chatbot/chat-context";
 import { ChatMessage } from "@/components/chatbot/ChatMessage";
 import {
+  AppointmentClosedCard,
+  AvailabilitySlotPicker,
+  CancelConfirmCard,
+  ConfirmedAppointmentCard,
+  LocationAgreementCard,
+  MeetingModeChips,
+  MeetingPurposeChips,
+  OnlinePlatformChips,
+  PendingAppointmentCard,
+  SchedulingReviewCard,
+} from "@/components/chatbot/AppointmentSchedulingControls";
+import {
   InquiryReviewCard,
   InquiryTypeChips,
   SentInquiryCard,
@@ -26,16 +38,33 @@ export function ChatMessages({
   onSelectQuestion,
 }: ChatMessagesProps) {
   const prefersReducedMotion = useReducedMotionPreference();
-  const { contactStep, inquiryValidationError, startContactFlow } = usePortfolioChat();
+  const {
+    availability,
+    contactStep,
+    inquiryValidationError,
+    isLoadingAvailability,
+    schedulingError,
+    startAppointmentFlow,
+    startContactFlow,
+  } = usePortfolioChat();
   const bottomAnchorRef = useRef<HTMLDivElement>(null);
-  const reviewError = contactStep === "reviewing" ? inquiryValidationError : null;
+  const reviewError =
+    contactStep === "reviewing" ? inquiryValidationError : schedulingError;
 
   useEffect(() => {
     bottomAnchorRef.current?.scrollIntoView({
       behavior: prefersReducedMotion ? "auto" : "smooth",
       block: "end",
     });
-  }, [contactStep, isTyping, messages.length, prefersReducedMotion, reviewError]);
+  }, [
+    availability,
+    contactStep,
+    isLoadingAvailability,
+    isTyping,
+    messages.length,
+    prefersReducedMotion,
+    reviewError,
+  ]);
 
   const isIdle = contactStep === "idle";
   const showInitialSuggestions = isIdle && messages.length === 1 && !isTyping;
@@ -67,6 +96,13 @@ export function ChatMessages({
             index === messages.length - 1
           }
           onStartInquiry={startContactFlow}
+          showAppointmentOfferAction={
+            isIdle &&
+            !isTyping &&
+            Boolean(message.offerAppointment) &&
+            index === messages.length - 1
+          }
+          onStartAppointment={startAppointmentFlow}
         />
       ))}
 
@@ -74,9 +110,43 @@ export function ChatMessages({
 
       {contactStep === "collecting_inquiry_type" && <InquiryTypeChips />}
 
+      {contactStep === "collecting_purpose" && <MeetingPurposeChips />}
+
       {contactStep === "reviewing" && <InquiryReviewCard />}
 
       {contactStep === "sent" && <SentInquiryCard />}
+
+      {contactStep === "appointment_pending" && <PendingAppointmentCard />}
+
+      {contactStep === "appointment_declined" && (
+        <AppointmentClosedCard variant="declined" />
+      )}
+
+      {contactStep === "appointment_cancelled" && (
+        <AppointmentClosedCard variant="cancelled" />
+      )}
+
+      {contactStep === "scheduling_mode" && <MeetingModeChips />}
+
+      {contactStep === "scheduling_platform" && <OnlinePlatformChips />}
+
+      {contactStep === "scheduling_slot" && (
+        <AvailabilitySlotPicker key="schedule" mode="schedule" />
+      )}
+
+      {contactStep === "scheduling_location_confirm" && (
+        <LocationAgreementCard />
+      )}
+
+      {contactStep === "scheduling_review" && <SchedulingReviewCard />}
+
+      {contactStep === "appointment_confirmed" && <ConfirmedAppointmentCard />}
+
+      {contactStep === "rescheduling_slot" && (
+        <AvailabilitySlotPicker key="reschedule" mode="reschedule" />
+      )}
+
+      {contactStep === "cancelling_confirm" && <CancelConfirmCard />}
 
       {showInitialSuggestions && (
         <div className="pt-1">

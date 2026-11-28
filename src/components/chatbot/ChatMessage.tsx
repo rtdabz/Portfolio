@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Briefcase,
+  Calendar,
   Code2,
   Globe,
   Mail,
@@ -20,6 +21,8 @@ interface ChatMessageProps {
   message: ChatMessageData;
   showOfferAction?: boolean;
   onStartInquiry?: () => void;
+  showAppointmentOfferAction?: boolean;
+  onStartAppointment?: () => void;
 }
 
 function LinkIcon({ platform }: { platform: SocialLink["platform"] }) {
@@ -43,6 +46,8 @@ export function ChatMessage({
   message,
   showOfferAction = false,
   onStartInquiry,
+  showAppointmentOfferAction = false,
+  onStartAppointment,
 }: ChatMessageProps) {
   const prefersReducedMotion = useReducedMotionPreference();
   const isVisitor = message.sender === "visitor";
@@ -99,22 +104,41 @@ export function ChatMessage({
           </div>
         )}
 
-        {!isVisitor && showOfferAction && onStartInquiry && (
-          <div className="mt-3 border-t border-border/80 pt-2.5">
-            <button
-              type="button"
-              onClick={onStartInquiry}
-              className="group/offer inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-accent/55 bg-accent/15 px-3 py-1.5 text-xs font-semibold text-text-primary transition-[background-color,border-color] duration-150 hover:border-accent-secondary/80 hover:bg-accent/25 focus-ring"
-            >
-              <MessageSquare className="h-3.5 w-3.5 shrink-0 text-accent-secondary" aria-hidden="true" />
-              <span>Start Contact Inquiry</span>
-              <ArrowRight
-                className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover/offer:translate-x-0.5 motion-reduce:group-hover/offer:translate-x-0"
-                aria-hidden="true"
-              />
-            </button>
-          </div>
-        )}
+        {!isVisitor &&
+          ((showOfferAction && onStartInquiry) ||
+            (showAppointmentOfferAction && onStartAppointment)) && (
+            <div className="mt-3 flex flex-wrap gap-2 border-t border-border/80 pt-2.5">
+              {showOfferAction && onStartInquiry && (
+                <button
+                  type="button"
+                  onClick={onStartInquiry}
+                  className="group/offer inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-accent/55 bg-accent/15 px-3 py-1.5 text-xs font-semibold text-text-primary transition-[background-color,border-color] duration-150 hover:border-accent-secondary/80 hover:bg-accent/25 focus-ring"
+                >
+                  <MessageSquare className="h-3.5 w-3.5 shrink-0 text-accent-secondary" aria-hidden="true" />
+                  <span>Start Contact Inquiry</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover/offer:translate-x-0.5 motion-reduce:group-hover/offer:translate-x-0"
+                    aria-hidden="true"
+                  />
+                </button>
+              )}
+
+              {showAppointmentOfferAction && onStartAppointment && (
+                <button
+                  type="button"
+                  onClick={onStartAppointment}
+                  className="group/appt inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-accent bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent [box-shadow:var(--shadow-accent-btn)] transition-[background-color,border-color] duration-150 hover:bg-accent/90 focus-ring"
+                >
+                  <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Schedule a Meeting</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover/appt:translate-x-0.5 motion-reduce:group-hover/appt:translate-x-0"
+                    aria-hidden="true"
+                  />
+                </button>
+              )}
+            </div>
+          )}
       </div>
     </motion.div>
   );

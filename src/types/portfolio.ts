@@ -192,11 +192,25 @@ export type ContactFlowStep =
   | "idle"
   | "collecting_name"
   | "collecting_email"
+  | "collecting_phone"
   | "collecting_inquiry_type"
   | "collecting_subject"
+  | "collecting_purpose"
   | "collecting_message"
   | "reviewing"
-  | "sent";
+  | "sent"
+  | "appointment_pending"
+  | "appointment_declined"
+  | "appointment_cancelled"
+  | "scheduling_mode"
+  | "scheduling_platform"
+  | "scheduling_slot"
+  | "scheduling_location"
+  | "scheduling_location_confirm"
+  | "scheduling_review"
+  | "appointment_confirmed"
+  | "rescheduling_slot"
+  | "cancelling_confirm";
 
 export type InquiryTypeOption =
   | "Project Collaboration"
@@ -220,6 +234,7 @@ export interface ChatMessageData {
   followUps?: readonly string[];
   links?: readonly SocialLink[];
   offerInquiry?: boolean;
+  offerAppointment?: boolean;
 }
 
 export interface ChatbotKeywordWeight {
@@ -237,4 +252,5 @@ export interface ChatbotKnowledgeEntry {
   followUps?: readonly string[];
   includeConfiguredLinks?: boolean;
   offerInquiry?: boolean;
+  offerAppointment?: boolean;
 }

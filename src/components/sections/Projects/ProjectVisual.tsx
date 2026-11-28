@@ -2,13 +2,17 @@
 
 import { useCallback, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { motion } from "motion/react";
 import { Expand, Images } from "lucide-react";
-import { ProjectImageGallery } from "@/components/sections/Projects/ProjectImageGallery";
 import { getProjectImages } from "@/data/projects";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { MOTION_EASING } from "@/lib/animations";
 import type { ProjectItem, ProjectVisualTheme } from "@/types/portfolio";
+
+const ProjectImageGallery = dynamic(
+  () => import("./ProjectImageGallery").then((module) => module.ProjectImageGallery),
+);
 
 interface ProjectVisualProps {
   project: ProjectItem;
@@ -476,6 +480,7 @@ export function ProjectVisual({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [galleryState, setGalleryState] = useState({
     isOpen: false,
+    hasOpened: false,
     index: 0,
     direction: 0,
   });
@@ -491,7 +496,7 @@ export function ProjectVisual({
     if (projectImages.length === 0) {
       return;
     }
-    setGalleryState({ isOpen: true, index: 0, direction: 0 });
+    setGalleryState({ isOpen: true, hasOpened: true, index: 0, direction: 0 });
     onGalleryOpenChange?.(true);
   };
 
@@ -621,7 +626,7 @@ export function ProjectVisual({
         )}
       </div>
 
-      {projectImages.length > 0 && (
+      {galleryState.hasOpened && projectImages.length > 0 && (
         <ProjectImageGallery
           isOpen={galleryState.isOpen}
           title={project.title}
