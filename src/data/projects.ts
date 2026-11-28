@@ -41,7 +41,10 @@ export const PROJECTS: readonly ProjectItem[] = [
     contribution: "Backend Development and System Logic",
     visualTheme: "scheduling",
     featured: true,
-    image: null,
+    image: {
+      src: "/images/tcc-academic-scheduling.png",
+      alt: "TCC Academic Scheduling web platform landing page and VPAA dashboard preview",
+    },
     liveUrl: null,
     repoUrl: null,
     redirectUrl: "https://tccsched.site",

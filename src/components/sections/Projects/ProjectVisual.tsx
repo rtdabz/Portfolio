@@ -205,7 +205,7 @@ export function ProjectVisual({ project, index, isHovered }: ProjectVisualProps)
             src={project.image.src}
             alt={project.image.alt}
             fill
-            sizes="(min-width: 1024px) 25vw, (min-width: 768px) 48vw, 100vw"
+            sizes="(min-width: 768px) 48vw, 100vw"
             className="object-cover"
           />
         </motion.div>
