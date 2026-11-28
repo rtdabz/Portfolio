@@ -8,7 +8,7 @@ import { ChatMessage } from "@/components/chatbot/ChatMessage";
 import {
   InquiryReviewCard,
   InquiryTypeChips,
-  PreparedInquiryCard,
+  SentInquiryCard,
 } from "@/components/chatbot/ContactFlowControls";
 import { SuggestedQuestions } from "@/components/chatbot/SuggestedQuestions";
 import { TypingIndicator } from "@/components/chatbot/TypingIndicator";
@@ -26,15 +26,16 @@ export function ChatMessages({
   onSelectQuestion,
 }: ChatMessagesProps) {
   const prefersReducedMotion = useReducedMotionPreference();
-  const { contactStep, startContactFlow } = usePortfolioChat();
+  const { contactStep, inquiryValidationError, startContactFlow } = usePortfolioChat();
   const bottomAnchorRef = useRef<HTMLDivElement>(null);
+  const reviewError = contactStep === "reviewing" ? inquiryValidationError : null;
 
   useEffect(() => {
     bottomAnchorRef.current?.scrollIntoView({
       behavior: prefersReducedMotion ? "auto" : "smooth",
       block: "end",
     });
-  }, [contactStep, isTyping, messages.length, prefersReducedMotion]);
+  }, [contactStep, isTyping, messages.length, prefersReducedMotion, reviewError]);
 
   const isIdle = contactStep === "idle";
   const showInitialSuggestions = isIdle && messages.length === 1 && !isTyping;
@@ -74,7 +75,7 @@ export function ChatMessages({
 
       {contactStep === "reviewing" && <InquiryReviewCard />}
 
-      {contactStep === "ready_to_send" && <PreparedInquiryCard />}
+      {contactStep === "sent" && <SentInquiryCard />}
 
       {showInitialSuggestions && (
         <div className="pt-1">

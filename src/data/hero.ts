@@ -7,11 +7,16 @@ export interface HeroCtaItem {
   targetSectionId: SectionId;
 }
 
+export interface HeroPortrait {
+  alt: string;
+}
+
 export interface HeroContent {
   eyebrow: string;
   heading: string;
   title: string;
   description: string;
+  portrait: HeroPortrait;
   primaryCta: HeroCtaItem;
   secondaryCta: HeroCtaItem;
 }
@@ -23,6 +28,9 @@ export const HERO_CONTENT: HeroContent = {
   title: "Full-Stack Developer & UI/UX Designer",
   description:
     "I'm passionate about exploring technology and building practical digital solutions. From software development and interface design to system administration and computer networking, I continuously learn and develop skills across different areas of IT.",
+  portrait: {
+    alt: "Richie Dadubo — Full-Stack Developer & UI/UX Designer",
+  },
   primaryCta: {
     label: "Explore Projects",
     href: `/#${SECTION_IDS.projects}`,

@@ -181,9 +181,9 @@ export function HeroSectionClient({
         )}
       </div>
 
-      {/* Right Column — Multi-Domain Technical Architecture Visual */}
+      {/* Right Column — Portrait */}
       <div className="md:col-span-5">
-        <HeroVisual />
+        <HeroVisual portraitAlt={content.portrait.alt} />
       </div>
     </div>
   );

@@ -1,12 +1,6 @@
-import { getConfiguredSocialLinks } from "@/data/social";
-import type {
-  ContactInquiryDraft,
-  ContactInquiryPayload,
-  InquirySubmissionResult,
-  InquiryTypeOption,
-} from "@/types/portfolio";
+import type { ContactInquiryDraft } from "@/types/portfolio";
 
-export function formatInquirySummaryText(payload: ContactInquiryPayload): string {
+export function formatInquirySummaryText(payload: ContactInquiryDraft): string {
   const lines = [
     `Name: ${payload.fullName}`,
     `Email: ${payload.email}`,
@@ -21,52 +15,28 @@ export function formatInquirySummaryText(payload: ContactInquiryPayload): string
   return lines.join("\n");
 }
 
-function getConfiguredEmailAddress(): string | null {
-  const emailChannel = getConfiguredSocialLinks().find(
-    (link) => link.platform === "email",
-  );
-  if (!emailChannel) {
-    return null;
-  }
-  return emailChannel.href.replace(/^mailto:/i, "").trim() || null;
-}
-
-export function buildMailtoHref(payload: ContactInquiryPayload): string | null {
-  const targetEmail = getConfiguredEmailAddress();
-  if (!targetEmail) {
-    return null;
-  }
-
-  const subjectLine = payload.subject
-    ? `[Portfolio Inquiry: ${payload.inquiryType}] ${payload.subject}`
-    : `[Portfolio Inquiry: ${payload.inquiryType}] From ${payload.fullName}`;
-
-  const body = formatInquirySummaryText(payload);
-  return `mailto:${targetEmail}?subject=${encodeURIComponent(subjectLine)}&body=${encodeURIComponent(body)}`;
-}
-
-/**
- * Prepares a structured inquiry payload and returns an honest submission result.
- * Replace the return behavior with an API/email-service call when a backend
- * or email integration is connected.
- */
-export function submitPortfolioInquiry(
+export async function submitPortfolioInquiry(
   draft: ContactInquiryDraft,
-): InquirySubmissionResult {
-  const payload: ContactInquiryPayload = {
-    fullName: draft.fullName.trim(),
-    email: draft.email.trim(),
-    inquiryType: (draft.inquiryType || "General Inquiry") as InquiryTypeOption,
-    ...(draft.subject.trim() ? { subject: draft.subject.trim() } : {}),
-    message: draft.message.trim(),
-    preparedAt: new Date().toISOString(),
-  };
+): Promise<{ delivered: true } | { delivered: false; error: string }> {
+  const fallback =
+    "We couldn't confirm delivery. Please try again to check your inquiry.";
 
-  return {
-    delivered: false,
-    status: "not_configured",
-    payload,
-    mailtoHref: buildMailtoHref(payload),
-    summaryText: formatInquirySummaryText(payload),
-  };
+  try {
+    const response = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(draft),
+      signal: AbortSignal.timeout(20_000),
+    });
+    const result = await response.json();
+    if (response.ok && result?.delivered === true) {
+      return { delivered: true };
+    }
+    return {
+      delivered: false,
+      error: typeof result?.error === "string" ? result.error : fallback,
+    };
+  } catch {
+    return { delivered: false, error: fallback };
+  }
 }

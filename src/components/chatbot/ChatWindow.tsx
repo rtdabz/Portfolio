@@ -16,6 +16,7 @@ export function ChatWindow() {
     isOpen,
     messages,
     isTyping,
+    isSubmittingInquiry,
     contactStep,
     closeChat,
     sendMessage,
@@ -50,7 +51,8 @@ export function ChatWindow() {
     };
   }, [closeChat, contactStep, isOpen]);
 
-  const canClear = messages.length > 1 || isTyping || contactStep !== "idle";
+  const canClear =
+    !isSubmittingInquiry && (messages.length > 1 || isTyping || contactStep !== "idle");
 
   return (
     <AnimatePresence>

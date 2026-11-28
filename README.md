@@ -20,6 +20,18 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Chatbot email delivery
+
+Set these server-side variables in `.env.local` for local testing and in the target Vercel environment before deploying.
+
+| Variable | Value |
+| --- | --- |
+| `CONTACT_EMAIL` | Recipient inbox, `daduborichie.13@gmail.com` for this portfolio. |
+| `RESEND_API_KEY` | A Resend API key with Full access for sending and reading delivery status. |
+| `CONTACT_FROM_EMAIL` | Sender address on a verified Resend domain, such as `Portfolio <contact@example.com>`. If omitted, Resend's test sender can only send to the address associated with the Resend account. |
+
+Redeploy after changing Vercel environment variables. In the chatbot, start an inquiry, fill in the details using a visitor address you control, and select **Confirm & Send**. Check the recipient inbox and use **Reply** to confirm that the visitor address is selected. The chatbot confirms delivery after Resend reports that the recipient's mail server accepted the email. If confirmation is still pending, confirm the same draft again to check its status. Resend deduplicates identical inquiries for 24 hours. The basic submission rate limit runs per Vercel function instance.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

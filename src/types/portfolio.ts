@@ -143,7 +143,7 @@ export type ContactFlowStep =
   | "collecting_subject"
   | "collecting_message"
   | "reviewing"
-  | "ready_to_send";
+  | "sent";
 
 export type InquiryTypeOption =
   | "Project Collaboration"
@@ -158,23 +158,6 @@ export interface ContactInquiryDraft {
   inquiryType: InquiryTypeOption | "";
   subject: string;
   message: string;
-}
-
-export interface ContactInquiryPayload {
-  fullName: string;
-  email: string;
-  inquiryType: InquiryTypeOption;
-  subject?: string;
-  message: string;
-  preparedAt: string;
-}
-
-export interface InquirySubmissionResult {
-  delivered: boolean;
-  status: "not_configured" | "sent" | "error";
-  payload: ContactInquiryPayload;
-  mailtoHref: string | null;
-  summaryText: string;
 }
 
 export interface ChatMessageData {

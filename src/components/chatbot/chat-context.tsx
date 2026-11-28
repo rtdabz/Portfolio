@@ -33,7 +33,6 @@ import type {
   ChatMessageData,
   ContactFlowStep,
   ContactInquiryDraft,
-  InquirySubmissionResult,
   InquiryTypeOption,
 } from "@/types/portfolio";
 
@@ -45,7 +44,7 @@ interface ChatContextValue {
   inquiryDraft: ContactInquiryDraft;
   editingSingleField: ContactFlowStep | null;
   inquiryValidationError: string | null;
-  submissionResult: InquirySubmissionResult | null;
+  isSubmittingInquiry: boolean;
   launcherRef: RefObject<HTMLButtonElement | null>;
   openChat: (triggerElement?: HTMLElement | null) => void;
   closeChat: () => void;
@@ -59,7 +58,7 @@ interface ChatContextValue {
   submitContactStepInput: (rawInput: string) => boolean;
   selectInquiryType: (option: InquiryTypeOption) => void;
   skipInquirySubject: () => void;
-  confirmAndPrepareInquiry: () => void;
+  confirmAndSendInquiry: () => void;
   finishContactFlow: () => void;
   clearValidationError: () => void;
 }
@@ -91,10 +90,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [inquiryValidationError, setInquiryValidationError] = useState<
     string | null
   >(null);
-  const [submissionResult, setSubmissionResult] =
-    useState<InquirySubmissionResult | null>(null);
+  const [isSubmittingInquiry, setIsSubmittingInquiry] = useState(false);
 
   const launcherRef = useRef<HTMLButtonElement>(null);
+  const submittingInquiryRef = useRef(false);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const typingTimerRef = useRef<number | null>(null);
   const messageCounterRef = useRef(0);
@@ -151,7 +150,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setInquiryDraft(createEmptyInquiryDraft());
     setEditingSingleField(null);
     setInquiryValidationError(null);
-    setSubmissionResult(null);
   }, []);
 
   const startContactFlow = useCallback(() => {
@@ -160,7 +158,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setInquiryDraft(createEmptyInquiryDraft());
     setEditingSingleField(null);
     setInquiryValidationError(null);
-    setSubmissionResult(null);
     setContactStep("collecting_name");
     setMessages((prev) => [
       ...prev,
@@ -173,6 +170,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, [clearPendingTimer, nextId]);
 
   const cancelContactFlow = useCallback(() => {
+    if (submittingInquiryRef.current) return;
     clearPendingTimer();
     setIsTyping(false);
     resetContactState();
@@ -230,11 +228,15 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   const editContactField = useCallback(
     (step: ContactFlowStep) => {
-      if (step === "idle" || step === "reviewing" || step === "ready_to_send") {
+      if (
+        submittingInquiryRef.current ||
+        step === "idle" ||
+        step === "reviewing" ||
+        step === "sent"
+      ) {
         return;
       }
       setInquiryValidationError(null);
-      setSubmissionResult(null);
       setEditingSingleField(step);
       setContactStep(step);
       setMessages((prev) => [
@@ -334,6 +336,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
       if (contactStep === "collecting_subject") {
         const result = validateSubject(rawInput);
+        if (!result.valid) {
+          setInquiryValidationError(result.error ?? "Invalid subject.");
+          return false;
+        }
         setInquiryValidationError(null);
         setInquiryDraft((prev) => ({ ...prev, subject: result.value }));
 
@@ -455,26 +461,34 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     }
   }, [editingSingleField, nextId]);
 
-  const confirmAndPrepareInquiry = useCallback(() => {
-    const result = submitPortfolioInquiry(inquiryDraft);
-    setSubmissionResult(result);
+  const confirmAndSendInquiry = useCallback(async () => {
+    if (contactStep !== "reviewing" || submittingInquiryRef.current) return;
+
+    submittingInquiryRef.current = true;
+    setIsSubmittingInquiry(true);
     setInquiryValidationError(null);
-    setEditingSingleField(null);
-    setContactStep("ready_to_send");
 
-    const alternativeNote = result.mailtoHref
-      ? "You can open your prepared inquiry directly in your email app below, or copy the details to send manually."
-      : "No direct email address is configured on the site yet, so please copy your prepared inquiry details below to keep or send them once a contact channel is available.";
+    try {
+      const result = await submitPortfolioInquiry(inquiryDraft);
+      if (!result.delivered) {
+        setInquiryValidationError(result.error);
+        return;
+      }
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: nextId("assistant"),
-        sender: "assistant",
-        content: `${CONTACT_FLOW_PROMPTS.ready_to_send}\n\n${alternativeNote}`,
-      },
-    ]);
-  }, [inquiryDraft, nextId]);
+      setContactStep("sent");
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: nextId("assistant"),
+          sender: "assistant",
+          content: CONTACT_FLOW_PROMPTS.sent,
+        },
+      ]);
+    } finally {
+      submittingInquiryRef.current = false;
+      setIsSubmittingInquiry(false);
+    }
+  }, [contactStep, inquiryDraft, nextId]);
 
   const sendMessage = useCallback(
     (rawInput: string) => {
@@ -540,6 +554,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   );
 
   const clearConversation = useCallback(() => {
+    if (submittingInquiryRef.current) return;
     clearPendingTimer();
     setIsTyping(false);
     resetContactState();
@@ -555,7 +570,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       inquiryDraft,
       editingSingleField,
       inquiryValidationError,
-      submissionResult,
+      isSubmittingInquiry,
       launcherRef,
       openChat,
       closeChat,
@@ -569,7 +584,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       submitContactStepInput,
       selectInquiryType,
       skipInquirySubject,
-      confirmAndPrepareInquiry,
+      confirmAndSendInquiry,
       finishContactFlow,
       clearValidationError,
     }),
@@ -578,7 +593,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       clearConversation,
       clearValidationError,
       closeChat,
-      confirmAndPrepareInquiry,
+      confirmAndSendInquiry,
       contactStep,
       editContactField,
       editingSingleField,
@@ -587,6 +602,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       inquiryDraft,
       inquiryValidationError,
       isOpen,
+      isSubmittingInquiry,
       isTyping,
       messages,
       openChat,
@@ -594,7 +610,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       sendMessage,
       skipInquirySubject,
       startContactFlow,
-      submissionResult,
       submitContactStepInput,
       toggleChat,
     ],

@@ -12,7 +12,6 @@ import {
   ArrowLeft,
   Check,
   Copy,
-  Mail,
   Pencil,
   SendHorizontal,
   SkipForward,
@@ -23,6 +22,7 @@ import { INQUIRY_TYPE_OPTIONS } from "@/data/chatbot-knowledge";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { MOTION_EASING } from "@/lib/animations";
 import { CONTACT_STEP_METADATA } from "@/lib/chatbot/contact-flow";
+import { formatInquirySummaryText } from "@/lib/chatbot/inquiry-submission";
 import type { ContactFlowStep } from "@/types/portfolio";
 
 export function InquiryTypeChips() {
@@ -67,8 +67,10 @@ export function InquiryReviewCard() {
   const prefersReducedMotion = useReducedMotionPreference();
   const {
     inquiryDraft,
+    inquiryValidationError,
+    isSubmittingInquiry,
     editContactField,
-    confirmAndPrepareInquiry,
+    confirmAndSendInquiry,
   } = usePortfolioChat();
   const [showEditChoices, setShowEditChoices] = useState(false);
 
@@ -140,6 +142,7 @@ export function InquiryReviewCard() {
                 key={field.step}
                 type="button"
                 onClick={() => editContactField(field.step)}
+                disabled={isSubmittingInquiry}
                 className="cursor-pointer rounded-md border border-border bg-bg-secondary px-2.5 py-1 text-xs font-medium text-text-secondary transition-[color,border-color,background-color] duration-150 hover:border-border-accent hover:bg-surface-elevated hover:text-text-primary focus-ring"
               >
                 {field.label}
@@ -154,6 +157,7 @@ export function InquiryReviewCard() {
           type="button"
           onClick={() => setShowEditChoices((prev) => !prev)}
           aria-expanded={showEditChoices}
+          disabled={isSubmittingInquiry}
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-bg-secondary px-3 py-2 text-xs font-medium text-text-primary transition-[color,background-color,border-color] duration-150 hover:border-border-accent hover:bg-surface-elevated focus-ring"
         >
           <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -162,30 +166,33 @@ export function InquiryReviewCard() {
 
         <button
           type="button"
-          onClick={confirmAndPrepareInquiry}
+          onClick={confirmAndSendInquiry}
+          disabled={isSubmittingInquiry}
           className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-accent bg-accent px-3.5 py-2 text-xs font-semibold text-text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-[background-color,border-color] duration-150 hover:bg-accent/90 focus-ring"
         >
           <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>Confirm &amp; Send</span>
+          <span>{isSubmittingInquiry ? "Sending…" : "Confirm & Send"}</span>
         </button>
       </div>
+
+      {inquiryValidationError && (
+        <p role="alert" className="mt-3 text-xs font-medium text-accent-secondary">
+          {inquiryValidationError}
+        </p>
+      )}
     </motion.div>
   );
 }
 
-export function PreparedInquiryCard() {
+export function SentInquiryCard() {
   const prefersReducedMotion = useReducedMotionPreference();
-  const { submissionResult, finishContactFlow, editContactField } =
-    usePortfolioChat();
+  const { inquiryDraft, finishContactFlow } = usePortfolioChat();
   const [copied, setCopied] = useState(false);
-
-  if (!submissionResult) {
-    return null;
-  }
+  const summary = formatInquirySummaryText(inquiryDraft);
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(submissionResult.summaryText);
+      await navigator.clipboard.writeText(summary);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -204,27 +211,14 @@ export function PreparedInquiryCard() {
       className="rounded-xl border border-border-accent/50 bg-surface p-4 text-xs shadow-[inset_0_1px_0_rgba(167,139,250,0.1)]"
     >
       <p className="mb-1 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-accent-secondary">
-        Prepared Inquiry (Not Yet Sent)
-      </p>
-      <p className="mb-3 leading-relaxed text-text-secondary">
-        Your inquiry details are preserved below so nothing is lost.
+        Inquiry Sent
       </p>
 
-      <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-bg p-3 font-sans text-xs leading-relaxed text-text-secondary">
-        {submissionResult.summaryText}
+      <pre className="mt-3 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-bg p-3 font-sans text-xs leading-relaxed text-text-secondary">
+        {summary}
       </pre>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {submissionResult.mailtoHref && (
-          <a
-            href={submissionResult.mailtoHref}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-accent bg-accent px-3 py-2 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-accent/90 focus-ring"
-          >
-            <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Open Email App</span>
-          </a>
-        )}
-
         <button
           type="button"
           onClick={handleCopy}
@@ -236,15 +230,6 @@ export function PreparedInquiryCard() {
             <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           )}
           <span>{copied ? "Copied Details" : "Copy Inquiry"}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => editContactField("collecting_message")}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-bg-secondary px-3 py-2 text-xs font-medium text-text-secondary transition-[color,background-color,border-color] duration-150 hover:border-border-accent hover:text-text-primary focus-ring"
-        >
-          <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>Edit</span>
         </button>
 
         <button
@@ -290,6 +275,7 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
     contactStep,
     editingSingleField,
     inquiryValidationError,
+    isSubmittingInquiry,
     cancelContactFlow,
     goToPreviousContactStep,
     submitContactStepInput,
@@ -357,7 +343,7 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
           ) : contactStep === "reviewing" ? (
             <span className="text-accent-secondary">Reviewing Inquiry</span>
           ) : (
-            <span className="text-accent-secondary">Inquiry Prepared</span>
+            <span className="text-accent-secondary">Inquiry Sent</span>
           )}
         </div>
 
@@ -376,14 +362,15 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
           <button
             type="button"
             onClick={
-              contactStep === "ready_to_send"
+              contactStep === "sent"
                 ? finishContactFlow
                 : cancelContactFlow
             }
-            className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 font-medium text-text-muted hover:text-text-primary focus-ring"
+            disabled={isSubmittingInquiry}
+            className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 font-medium text-text-muted hover:text-text-primary focus-ring disabled:opacity-50"
           >
             <X className="h-3 w-3" aria-hidden="true" />
-            <span>{contactStep === "ready_to_send" ? "Done" : "Cancel"}</span>
+            <span>{contactStep === "sent" ? "Done" : "Cancel"}</span>
           </button>
         </div>
       </div>
@@ -504,7 +491,7 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
         </p>
       )}
 
-      {contactStep === "reviewing" && (
+      {contactStep === "reviewing" && !isSubmittingInquiry && (
         <p className="text-xs text-text-muted">
           Use Edit Details or Confirm &amp; Send on the summary above.
         </p>

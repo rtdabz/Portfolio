@@ -16,7 +16,8 @@ export interface FieldValidationResult {
   error?: string;
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EMAIL_PATTERN =
+  /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-z0-9]+(?:[.-][a-z0-9]+)*\.[a-z0-9]{2,}$/i;
 
 export function validateFullName(input: string): FieldValidationResult {
   const trimmed = input.trim();
@@ -30,6 +31,13 @@ export function validateFullName(input: string): FieldValidationResult {
       error: "Please enter at least 2 characters for your name.",
     };
   }
+  if (trimmed.length > 120) {
+    return {
+      valid: false,
+      value: trimmed,
+      error: "Please keep your name to 120 characters or fewer.",
+    };
+  }
   return { valid: true, value: trimmed };
 }
 
@@ -38,7 +46,7 @@ export function validateEmailAddress(input: string): FieldValidationResult {
   if (!trimmed) {
     return { valid: false, value: "", error: "Please enter your email address." };
   }
-  if (!EMAIL_PATTERN.test(trimmed)) {
+  if (trimmed.length > 254 || !EMAIL_PATTERN.test(trimmed)) {
     return {
       valid: false,
       value: trimmed,
@@ -49,7 +57,15 @@ export function validateEmailAddress(input: string): FieldValidationResult {
 }
 
 export function validateSubject(input: string): FieldValidationResult {
-  return { valid: true, value: input.trim() };
+  const trimmed = input.trim();
+  if (trimmed.length > 160 || /[\r\n\0]/.test(trimmed)) {
+    return {
+      valid: false,
+      value: trimmed,
+      error: "Please enter a single-line subject of 160 characters or fewer.",
+    };
+  }
+  return { valid: true, value: trimmed };
 }
 
 export function validateInquiryMessage(input: string): FieldValidationResult {
@@ -62,6 +78,13 @@ export function validateInquiryMessage(input: string): FieldValidationResult {
       valid: false,
       value: trimmed,
       error: "Please share a brief message (at least 5 characters).",
+    };
+  }
+  if (trimmed.length > 4000) {
+    return {
+      valid: false,
+      value: trimmed,
+      error: "Please keep your message to 4,000 characters or fewer.",
     };
   }
   return { valid: true, value: trimmed };
@@ -80,8 +103,7 @@ export const CONTACT_FLOW_PROMPTS: Record<
   collecting_message: "What message would you like to include for Richie?",
   reviewing:
     "Here is a summary of your inquiry. Please review the details and either edit them or confirm to continue.",
-  ready_to_send:
-    "Your inquiry has been prepared, though direct automated submission is not configured yet because this portfolio currently runs without a backend or email service.",
+  sent: "Your inquiry was delivered to Richie's email address. Thanks for reaching out!",
 };
 
 export const CONTACT_STEP_METADATA: Partial<
