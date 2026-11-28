@@ -78,7 +78,10 @@ export const PROJECTS: readonly ProjectItem[] = [
     contribution: "Full-Stack Development and UI/UX Design",
     visualTheme: "records-system",
     featured: false,
-    image: null,
+    image: {
+      src: "/images/barangay-information-system.png",
+      alt: "Barangay Cebole community portal landing page and advisory overview",
+    },
     liveUrl: null,
     repoUrl: null,
     redirectUrl: null,
