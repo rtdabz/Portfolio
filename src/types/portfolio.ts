@@ -68,6 +68,9 @@ export interface ProjectItem {
   image?: {
     src: string;
     alt: string;
+    fit?: "cover" | "contain";
+    width?: number;
+    height?: number;
   } | null;
   liveUrl?: string | null;
   repoUrl?: string | null;

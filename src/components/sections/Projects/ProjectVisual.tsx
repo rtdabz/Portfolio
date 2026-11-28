@@ -183,12 +183,49 @@ function AbstractThemeArtwork({ theme }: { theme: ProjectVisualTheme }) {
   }
 }
 
+function StageBackdrop({ featured }: { featured?: boolean }) {
+  return (
+    <>
+      {/* Subtle architectural dot coordinate matrix matching portfolio aesthetic */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(color-mix(in srgb, var(--color-accent-secondary) 13%, transparent) 1px, transparent 1px)",
+          backgroundSize: "20px 20px",
+          maskImage:
+            "radial-gradient(ellipse 80% 78% at 50% 50%, #000 35%, transparent 100%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 80% 78% at 50% 50%, #000 35%, transparent 100%)",
+        }}
+      />
+
+      {/* Subtle atmospheric backdrop matching project domain */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: featured
+            ? "radial-gradient(ellipse 74% 68% at 50% 48%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 72%)"
+            : "radial-gradient(ellipse 70% 65% at 50% 48%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 72%)",
+        }}
+      />
+    </>
+  );
+}
+
 export function ProjectVisual({ project, index, isHovered }: ProjectVisualProps) {
   const prefersReducedMotion = useReducedMotionPreference();
   const formattedIndex = String(index + 1).padStart(2, "0");
+  const isContainedImage = project.image?.fit === "contain";
 
   return (
     <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-bg">
+      {(!project.image || isContainedImage) && (
+        <StageBackdrop featured={project.featured} />
+      )}
+
       {project.image ? (
         <motion.div
           animate={
@@ -199,44 +236,33 @@ export function ProjectVisual({ project, index, isHovered }: ProjectVisualProps)
                 : { scale: 1 }
           }
           transition={{ duration: 0.35, ease: MOTION_EASING }}
-          className="relative h-full w-full"
+          className={
+            isContainedImage
+              ? "relative flex h-full w-full items-center justify-center p-2.5 sm:p-3"
+              : "relative h-full w-full"
+          }
         >
-          <Image
-            src={project.image.src}
-            alt={project.image.alt}
-            fill
-            sizes="(min-width: 768px) 48vw, 100vw"
-            className="object-cover"
-          />
+          {isContainedImage ? (
+            <Image
+              src={project.image.src}
+              alt={project.image.alt}
+              width={project.image.width ?? 1018}
+              height={project.image.height ?? 521}
+              sizes="(min-width: 768px) 48vw, 100vw"
+              className="h-auto max-h-full w-full rounded-lg border border-border/80 object-contain shadow-sm"
+            />
+          ) : (
+            <Image
+              src={project.image.src}
+              alt={project.image.alt}
+              fill
+              sizes="(min-width: 768px) 48vw, 100vw"
+              className="object-cover"
+            />
+          )}
         </motion.div>
       ) : (
         <>
-          {/* Subtle architectural dot coordinate matrix matching portfolio aesthetic */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundImage:
-                "radial-gradient(color-mix(in srgb, var(--color-accent-secondary) 13%, transparent) 1px, transparent 1px)",
-              backgroundSize: "20px 20px",
-              maskImage:
-                "radial-gradient(ellipse 80% 78% at 50% 50%, #000 35%, transparent 100%)",
-              WebkitMaskImage:
-                "radial-gradient(ellipse 80% 78% at 50% 50%, #000 35%, transparent 100%)",
-            }}
-          />
-
-          {/* Subtle atmospheric backdrop matching project domain */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background: project.featured
-                ? "radial-gradient(ellipse 74% 68% at 50% 48%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 72%)"
-                : "radial-gradient(ellipse 70% 65% at 50% 48%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 72%)",
-            }}
-          />
-
           <motion.div
             aria-hidden="true"
             animate={
