@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { ReplitMark } from "@/components/icons/ReplitMark";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { MOTION_EASING } from "@/lib/animations";
 import type { SkillEntry, SkillLogoKey } from "@/types/portfolio";
@@ -184,6 +185,8 @@ function SkillLogo({ logo }: { logo: SkillLogoKey }) {
           />
         </svg>
       );
+    case "replit":
+      return <ReplitMark {...sharedProps} />;
     case "figma":
       return (
         <svg {...sharedProps}>

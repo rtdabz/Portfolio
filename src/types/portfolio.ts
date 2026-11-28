@@ -91,7 +91,8 @@ export type SkillLogoKey =
   | "tailwind"
   | "laravel"
   | "windows"
-  | "figma";
+  | "figma"
+  | "replit";
 
 export interface SkillEntry {
   name: string;

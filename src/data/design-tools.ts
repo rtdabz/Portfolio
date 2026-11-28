@@ -1,4 +1,4 @@
-export type DesignToolIconKey = "figma" | "autocad" | "sketchup";
+export type DesignToolIconKey = "figma" | "autocad" | "sketchup" | "replit";
 
 export interface DesignToolItem {
   id: DesignToolIconKey;
@@ -20,7 +20,7 @@ export interface DesignToolsData {
 export const DESIGN_TOOLS: DesignToolsData = {
   heading: "Design & Technical Tools",
   description:
-    "Tools I use for interface design, technical drafting, and 3D modeling.",
+    "Tools I use for interface design, technical drafting, 3D modeling, and cloud development.",
   groups: [
     {
       category: "UI/UX Design",
@@ -44,6 +44,16 @@ export const DESIGN_TOOLS: DesignToolsData = {
           id: "sketchup",
           name: "SketchUp",
           focus: "3D Modeling and Visualization",
+        },
+      ],
+    },
+    {
+      category: "Development Tools",
+      tools: [
+        {
+          id: "replit",
+          name: "Replit",
+          focus: "Cloud IDE and Development Environment",
         },
       ],
     },

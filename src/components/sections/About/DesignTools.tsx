@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { Box, DraftingCompass } from "lucide-react";
+import { ReplitMark } from "@/components/icons/ReplitMark";
 import type { DesignToolIconKey, DesignToolsData } from "@/data/design-tools";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import {
@@ -44,6 +45,8 @@ function ToolLogo({ id }: { id: DesignToolIconKey }) {
       return <DraftingCompass className="h-4 w-4 shrink-0" aria-hidden="true" />;
     case "sketchup":
       return <Box className="h-4 w-4 shrink-0" aria-hidden="true" />;
+    case "replit":
+      return <ReplitMark />;
   }
 }
 

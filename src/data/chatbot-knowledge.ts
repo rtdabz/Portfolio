@@ -150,8 +150,10 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
     minimumScore: 6,
     exactPhrases: [
       "what tools does richie use for design",
+      "what tools does richie use",
       "design tools",
       "technical tools",
+      "development tools",
       "3d modeling",
       "technical drafting",
       "computer aided design",
@@ -160,6 +162,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "figma", weight: 12 },
       { term: "autocad", weight: 12 },
       { term: "sketchup", weight: 12 },
+      { term: "replit", weight: 9 },
       { term: "cad", weight: 9 },
       { term: "wireframing", weight: 8 },
       { term: "prototyping", weight: 8 },
@@ -168,7 +171,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "tools", weight: 4 },
     ],
     response:
-      "For design and technical drafting, Richie uses:\n• Figma — Interface Design, Wireframing, and Prototyping\n• AutoCAD — Technical Drafting and Computer-Aided Design\n• SketchUp — 3D Modeling and Visualization",
+      "For design, technical drafting, and cloud development, Richie uses:\n• Figma — Interface Design, Wireframing, and Prototyping\n• AutoCAD — Technical Drafting and Computer-Aided Design\n• SketchUp — 3D Modeling and Visualization\n• Replit — Cloud IDE and Development Environment",
     followUps: [
       "Who is Richie Dadubo?",
       "What technologies does Richie use?",
@@ -372,7 +375,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "toolkit", weight: 8 },
     ],
     response:
-      "Richie's primary toolkit focuses on Full-Stack Development & UI/UX Design, alongside growing skills in systems and networking:\n\n• Full-Stack Development: HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind CSS, PHP, Laravel, MySQL, SQLite, REST API Integration\n• System Administration: Windows & Linux installation/configuration, server setup, application configuration, maintenance, and basic troubleshooting\n• Networking & Infrastructure: Internet/network configuration, Cisco Packet Tracer, topology design, Ethernet & fiber-optic cabling, troubleshooting\n• Design & Technical Tools: Figma, AutoCAD, SketchUp",
+      "Richie's primary toolkit focuses on Full-Stack Development & UI/UX Design, alongside growing skills in systems and networking:\n\n• Full-Stack Development: HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind CSS, PHP, Laravel, MySQL, SQLite, REST API Integration\n• System Administration: Windows & Linux installation/configuration, server setup, application configuration, maintenance, and basic troubleshooting\n• Networking & Infrastructure: Internet/network configuration, Cisco Packet Tracer, topology design, Ethernet & fiber-optic cabling, troubleshooting\n• Design & Technical Tools: Figma, AutoCAD, SketchUp, Replit",
     followUps: [
       "What does Richie know about networking?",
       "Does Richie know Linux?",

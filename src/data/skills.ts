@@ -78,12 +78,13 @@ export const SKILL_CATEGORIES: readonly SkillCategoryItem[] = [
     id: "design-tools",
     title: "Design & Technical Tools",
     description:
-      "Tools used for interface design, technical drafting, and 3D modeling.",
+      "Tools used for interface design, technical drafting, 3D modeling, and cloud development.",
     tier: "secondary",
     skills: [
       { name: "Figma", logo: "figma" },
       { name: "AutoCAD" },
       { name: "SketchUp" },
+      { name: "Replit", logo: "replit" },
     ],
   },
 ] as const;
