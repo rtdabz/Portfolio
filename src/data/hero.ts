@@ -23,13 +23,12 @@ export interface HeroContent {
 
 export const HERO_CONTENT: HeroContent = {
   eyebrow: "HELLO, I'M RICHIE",
-  heading:
-    "Building digital experiences through curiosity, creativity, and technology.",
-  title: "Full-Stack Developer & UI/UX Designer",
+  heading: "Exploring technology. Creating solutions. Designing experiences.",
+  title: "IT Student | Developer | UI/UX Designer",
   description:
-    "I'm passionate about exploring technology and building practical digital solutions. From software development and interface design to system administration and computer networking, I continuously learn and develop skills across different areas of IT.",
+    "Passionate about exploring different areas of IT, from software development and interface design to system administration and computer networking, while continuously learning and building practical solutions.",
   portrait: {
-    alt: "Richie Dadubo — Full-Stack Developer & UI/UX Designer",
+    alt: "Richie Dadubo — IT Student, Developer, and UI/UX Designer",
   },
   primaryCta: {
     label: "Explore Projects",

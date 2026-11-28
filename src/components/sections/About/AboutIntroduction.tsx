@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { AboutEducation } from "@/components/sections/About/AboutEducation";
 import type { AboutContentData } from "@/data/about";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import {
@@ -43,7 +44,7 @@ export function AboutIntroduction({
     ? reducedMotionVariants
     : staggerItemVariants;
 
-  const { eyebrow, heading, paragraphs, story } = content;
+  const { eyebrow, heading, paragraphs, story, education } = content;
   const hasStory = Boolean(
     story && story.paragraphs.some((paragraph) => paragraph.trim().length > 0),
   );
@@ -130,6 +131,10 @@ export function AboutIntroduction({
             </div>
           </motion.div>
         )}
+
+        <div className="pt-1">
+          <AboutEducation education={education} variants={itemVariants} />
+        </div>
       </motion.div>
     </div>
   );
