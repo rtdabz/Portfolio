@@ -10,7 +10,7 @@
   }
 
   html {
-    color-scheme: dark;
+    background-color: var(--color-bg);
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
@@ -56,6 +56,52 @@
   }
 }
 
+html.theme-transitioning {
+  --theme-shadow-transition: box-shadow var(--duration-theme) ease-in-out;
+  transition: --theme-light var(--duration-theme) ease-in-out;
+}
+
+/* Palette colors already interpolate. Keep them from restarting hover transitions on each frame. */
+html.theme-transitioning :where(
+  a, button, input, textarea, select,
+  .interactive-transition, .transition-colors,
+  [class*="transition-[color,"], [class*="transition-[background-color,"],
+  [class*="[box-shadow:var(--shadow-"]
+):not(:where(.transition-transform)) {
+  --interaction-transitions: initial;
+  --shadow-transition: initial;
+  transition: var(--interaction-transitions, --theme-idle), var(--shadow-transition, --theme-idle);
+}
+
+html.theme-transitioning :where(a, button, input, textarea, select):not(:where([class*="transition-"], .interactive-transition)) {
+  --interaction-transitions: opacity var(--duration-fast) var(--ease-standard);
+}
+
+html.theme-transitioning .interactive-transition {
+  --interaction-transitions:
+    opacity var(--duration-normal) var(--ease-standard),
+    transform var(--duration-normal) var(--ease-standard);
+}
+
+html.theme-transitioning :where([class~="transition-[color,background-color,border-color,opacity]"]) {
+  --interaction-transitions: opacity var(--tw-duration, var(--duration-fast)) var(--tw-ease, ease);
+}
+
+html.theme-transitioning :where([class~="transition-[color,transform]"], [class~="transition-[color,background-color,border-color,transform]"]) {
+  --interaction-transitions: transform var(--tw-duration, var(--duration-fast)) var(--tw-ease, ease);
+}
+
+html.theme-transitioning :where([class*="[box-shadow:var(--shadow-"]) {
+  --shadow-transition: var(--theme-shadow-transition);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transitioning {
+    --theme-shadow-transition: --theme-idle;
+    transition: none;
+  }
+}
+
 @layer utilities {
   .surface-card {
     background-color: var(--color-surface);
@@ -94,15 +140,15 @@
       ),
       radial-gradient(
         ellipse 62% 50% at 50% 43%,
-        color-mix(in srgb, var(--color-accent-secondary) 8%, transparent) 0%,
-        color-mix(in srgb, var(--color-accent) 4%, transparent) 46%,
+        color-mix(in srgb, var(--color-accent-secondary) var(--hero-glow-secondary), transparent) 0%,
+        color-mix(in srgb, var(--color-accent) var(--hero-glow-tertiary), transparent) 46%,
         transparent 82%
       ),
       radial-gradient(
         ellipse 84% 68% at 50% 45%,
-        color-mix(in srgb, var(--color-accent) 16%, transparent) 0%,
-        color-mix(in srgb, var(--color-accent) 11%, transparent) 38%,
-        color-mix(in srgb, var(--color-accent) 5%, transparent) 66%,
+        color-mix(in srgb, var(--color-accent) var(--hero-glow-primary), transparent) 0%,
+        color-mix(in srgb, var(--color-accent) calc(var(--hero-glow-primary) * 0.68), transparent) 38%,
+        color-mix(in srgb, var(--color-accent) calc(var(--hero-glow-primary) * 0.3), transparent) 66%,
         var(--color-bg) 92%
       );
   }
@@ -111,12 +157,12 @@
     background-image:
       linear-gradient(
         to right,
-        color-mix(in srgb, var(--color-accent-secondary) 5.5%, transparent) 1px,
+        color-mix(in srgb, var(--color-accent-secondary) var(--hero-grid-opacity), transparent) 1px,
         transparent 1px
       ),
       linear-gradient(
         to bottom,
-        color-mix(in srgb, var(--color-accent-secondary) 5.5%, transparent) 1px,
+        color-mix(in srgb, var(--color-accent-secondary) var(--hero-grid-opacity), transparent) 1px,
         transparent 1px
       );
     background-size: 32px 32px;
@@ -147,15 +193,15 @@
         ),
         radial-gradient(
           ellipse 48% 54% at 50% 47%,
-          color-mix(in srgb, var(--color-accent-secondary) 8%, transparent) 0%,
-          color-mix(in srgb, var(--color-accent) 4%, transparent) 46%,
+          color-mix(in srgb, var(--color-accent-secondary) var(--hero-glow-secondary), transparent) 0%,
+          color-mix(in srgb, var(--color-accent) var(--hero-glow-tertiary), transparent) 46%,
           transparent 82%
         ),
         radial-gradient(
           ellipse 68% 72% at 50% 49%,
-          color-mix(in srgb, var(--color-accent) 17%, transparent) 0%,
-          color-mix(in srgb, var(--color-accent) 11.5%, transparent) 40%,
-          color-mix(in srgb, var(--color-accent) 5.5%, transparent) 68%,
+          color-mix(in srgb, var(--color-accent) var(--hero-glow-primary), transparent) 0%,
+          color-mix(in srgb, var(--color-accent) calc(var(--hero-glow-primary) * 0.68), transparent) 40%,
+          color-mix(in srgb, var(--color-accent) calc(var(--hero-glow-primary) * 0.32), transparent) 68%,
           var(--color-bg) 92%
         );
     }

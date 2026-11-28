@@ -65,19 +65,19 @@ export function ChatWindow() {
           initial={
             prefersReducedMotion
               ? { opacity: 0 }
-              : { opacity: 0, y: 12, scale: 0.98 }
+              : { opacity: 0, y: 14, scale: 0.96 }
           }
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={
             prefersReducedMotion
               ? { opacity: 0 }
-              : { opacity: 0, y: 10, scale: 0.98 }
+              : { opacity: 0, y: 10, scale: 0.96 }
           }
           transition={{
-            duration: prefersReducedMotion ? 0.01 : 0.22,
+            duration: prefersReducedMotion ? 0.01 : 0.24,
             ease: MOTION_EASING,
           }}
-          className="fixed inset-2 z-[60] flex flex-col overflow-hidden rounded-2xl border border-border-accent/40 bg-bg-secondary shadow-[0_24px_64px_rgba(0,0,0,0.72),0_0_0_1px_rgba(139,92,246,0.08),inset_0_1px_0_rgba(255,255,255,0.05)] sm:inset-auto sm:right-6 sm:bottom-24 sm:z-50 sm:h-[min(580px,calc(100dvh-7.5rem))] sm:w-[min(420px,calc(100vw-3rem))] print:hidden"
+          className="fixed inset-2 z-[60] flex origin-bottom flex-col overflow-hidden rounded-2xl border border-border-accent/40 bg-bg-secondary [box-shadow:var(--shadow-chat-window)] sm:inset-auto sm:right-6 sm:bottom-24 sm:z-50 sm:h-[min(580px,calc(100dvh-7.5rem))] sm:w-[min(420px,calc(100vw-3rem))] sm:origin-bottom-right print:hidden"
         >
           <ChatHeader
             canClear={canClear}
@@ -94,7 +94,6 @@ export function ChatWindow() {
           {contactStep === "idle" ? (
             <ChatInput
               onSend={sendMessage}
-              disabled={isTyping}
               inputRef={inputRef}
             />
           ) : (

@@ -100,7 +100,7 @@ export function DesignTools({ data }: DesignToolsProps) {
               {group.tools.map((tool) => (
                 <li
                   key={tool.id}
-                  className="group flex max-w-full items-center gap-3 rounded-xl border border-border bg-bg px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-[color,background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-border-accent hover:bg-surface/80 motion-reduce:hover:translate-y-0 sm:px-4"
+                  className="group flex max-w-full items-center gap-3 rounded-xl border border-border bg-bg px-3.5 py-2.5 [box-shadow:var(--shadow-card-inset)] transition-[color,background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-border-accent hover:bg-surface/80 motion-reduce:hover:translate-y-0 sm:px-4"
                 >
                   <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-accent-secondary transition-colors duration-200 group-hover:border-border-accent group-hover:text-text-primary">
                     <ToolLogo id={tool.id} />

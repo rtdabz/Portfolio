@@ -41,7 +41,7 @@ function SchedulingBrandEmblem() {
         width="24"
         height="21"
         rx="5"
-        stroke="#27272F"
+        stroke="var(--color-border)"
         strokeWidth="1.5"
       />
       <line
@@ -49,7 +49,7 @@ function SchedulingBrandEmblem() {
         y1="12"
         x2="28"
         y2="12"
-        stroke="#27272F"
+        stroke="var(--color-border)"
         strokeWidth="1.5"
       />
       <rect
@@ -58,7 +58,7 @@ function SchedulingBrandEmblem() {
         width="6.5"
         height="3.5"
         rx="1.5"
-        fill="#A78BFA"
+        fill="var(--color-accent-secondary)"
         fillOpacity="0.65"
       />
       <rect
@@ -67,7 +67,7 @@ function SchedulingBrandEmblem() {
         width="6.5"
         height="3.5"
         rx="1.5"
-        fill="#8B5CF6"
+        fill="var(--color-accent)"
       />
       <rect
         x="8.5"
@@ -75,7 +75,7 @@ function SchedulingBrandEmblem() {
         width="10"
         height="2.5"
         rx="1.25"
-        fill="#27272F"
+        fill="var(--color-border)"
       />
     </svg>
   );
@@ -165,7 +165,7 @@ export function ProjectRedirectOverlay({
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(ellipse 52% 42% at 50% 48%, rgba(139, 92, 246, 0.11), transparent 72%)",
+                "radial-gradient(ellipse 52% 42% at 50% 48%, color-mix(in srgb, var(--color-accent) 11%, transparent), transparent 72%)",
             }}
           />
 
@@ -188,7 +188,7 @@ export function ProjectRedirectOverlay({
             className="relative flex w-full max-w-sm flex-col items-center text-center"
           >
             {/* Brand Emblem */}
-            <div className="mb-5 flex h-13 w-13 items-center justify-center rounded-2xl border border-border-accent/60 bg-surface shadow-[0_12px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(167,139,250,0.16)]">
+            <div className="mb-5 flex h-13 w-13 items-center justify-center rounded-2xl border border-border-accent/60 bg-surface [box-shadow:var(--shadow-floating)]">
               <SchedulingBrandEmblem />
             </div>
 

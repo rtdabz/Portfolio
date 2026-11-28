@@ -9,6 +9,7 @@ import {
   Globe,
   Mail,
   MessageSquare,
+  Phone,
 } from "lucide-react";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { MOTION_EASING } from "@/lib/animations";
@@ -31,6 +32,8 @@ function LinkIcon({ platform }: { platform: SocialLink["platform"] }) {
       return <Briefcase className={iconClass} aria-hidden="true" />;
     case "email":
       return <Mail className={iconClass} aria-hidden="true" />;
+    case "phone":
+      return <Phone className={iconClass} aria-hidden="true" />;
     default:
       return <Globe className={iconClass} aria-hidden="true" />;
   }
@@ -59,7 +62,7 @@ export function ChatMessage({
         className={cn(
           "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[0.8125rem] leading-[1.6] break-words sm:text-sm",
           isVisitor
-            ? "rounded-br-sm border border-accent bg-accent text-text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+            ? "rounded-br-sm border border-accent bg-accent text-on-accent [box-shadow:var(--shadow-accent-btn)]"
             : "rounded-bl-sm border border-border bg-surface text-text-secondary",
         )}
       >
@@ -78,7 +81,7 @@ export function ChatMessage({
 
               return (
                 <a
-                  key={link.platform}
+                  key={`${link.platform}-${link.href}`}
                   href={link.href}
                   target={isHttp ? "_blank" : undefined}
                   rel={isHttp ? "noopener noreferrer" : undefined}

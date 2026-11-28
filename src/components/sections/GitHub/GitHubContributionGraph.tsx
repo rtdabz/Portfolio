@@ -14,7 +14,7 @@ interface GitHubContributionGraphProps {
 }
 
 const LEVEL_CLASSES: Record<ContributionLevel, string> = {
-  0: "bg-surface border-border/50",
+  0: "bg-surface-elevated/75 border-border/75",
   1: "bg-accent/25 border-accent/20",
   2: "bg-accent/45 border-accent/35",
   3: "bg-accent/70 border-accent/55",
@@ -40,7 +40,7 @@ export function GitHubContributionGraph({
   profileUrl,
 }: GitHubContributionGraphProps) {
   return (
-    <div className="rounded-2xl border border-border bg-bg p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] sm:p-6">
+    <div className="rounded-2xl border border-border bg-bg p-5 [box-shadow:var(--shadow-card-inset)] sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Calendar

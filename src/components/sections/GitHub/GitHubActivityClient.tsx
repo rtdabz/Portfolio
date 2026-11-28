@@ -106,7 +106,7 @@ export function GitHubActivityClient({
     return (
       <div
         role="alert"
-        className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-bg p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] sm:flex-row sm:items-center"
+        className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-bg p-6 [box-shadow:var(--shadow-card-inset)] sm:flex-row sm:items-center"
       >
         <div className="flex items-start gap-3">
           <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-accent/50 bg-accent/10 text-accent-secondary">
@@ -178,7 +178,7 @@ export function GitHubActivityClient({
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="rounded-xl border border-border bg-bg p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] sm:p-5"
+              className="rounded-xl border border-border bg-bg p-4 [box-shadow:var(--shadow-card-inset)] sm:p-5"
             >
               <p className="text-xs font-medium text-text-muted">{stat.label}</p>
               <p className="mt-2 font-mono text-2xl font-semibold tracking-[-0.02em] text-text-primary tabular-nums">

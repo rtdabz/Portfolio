@@ -1,6 +1,7 @@
 "use client";
 
-import { Compass, RotateCcw, X } from "lucide-react";
+import { RotateCcw, X } from "lucide-react";
+import { AssistantAvatar } from "@/components/chatbot/AssistantAvatar";
 import { CHATBOT_IDENTITY } from "@/data/chatbot-knowledge";
 
 interface ChatHeaderProps {
@@ -11,11 +12,13 @@ interface ChatHeaderProps {
 
 export function ChatHeader({ canClear, onClear, onClose }: ChatHeaderProps) {
   return (
-    <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+    <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3.5 [box-shadow:var(--shadow-surface-header)]">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-accent/60 bg-accent/10 text-accent-secondary">
-          <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
-        </span>
+        <AssistantAvatar
+          size="header"
+          alt={CHATBOT_IDENTITY.name}
+          className="border border-border-accent/70"
+        />
 
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -23,7 +26,7 @@ export function ChatHeader({ canClear, onClear, onClose }: ChatHeaderProps) {
               {CHATBOT_IDENTITY.name}
             </h2>
             <span
-              className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+              className="h-2 w-2 shrink-0 rounded-full bg-accent ring-2 ring-accent/20"
               aria-hidden="true"
             />
           </div>

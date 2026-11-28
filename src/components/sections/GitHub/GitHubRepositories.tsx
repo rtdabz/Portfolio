@@ -58,7 +58,7 @@ export function GitHubRepositories({ repositories }: GitHubRepositoriesProps) {
                       transition: { duration: 0.18, ease: MOTION_EASING },
                     }
               }
-              className="group flex h-full flex-col justify-between gap-4 rounded-xl border border-border bg-bg p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-[color,background-color,border-color] duration-150 hover:border-border-accent hover:bg-surface/80 focus-ring sm:p-5"
+              className="group flex h-full flex-col justify-between gap-4 rounded-xl border border-border bg-bg p-4 [box-shadow:var(--shadow-card-inset)] transition-[color,background-color,border-color] duration-150 hover:border-border-accent hover:bg-surface/80 focus-ring sm:p-5"
             >
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">

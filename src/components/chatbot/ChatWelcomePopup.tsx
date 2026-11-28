@@ -202,7 +202,7 @@ export function ChatWelcomePopup({
               setHasCompletedEntrance(true);
             }
           }}
-          className="group pointer-events-auto inline-flex min-w-[44px] max-w-[calc(100vw-5.875rem)] cursor-pointer items-center gap-2 rounded-2xl border border-border-accent/40 bg-bg-secondary/95 px-3 py-2 text-left shadow-[0_12px_32px_rgba(0,0,0,0.55),0_0_0_1px_rgba(139,92,246,0.08),inset_0_1px_0_rgba(255,255,255,0.05)] transition-[background-color,border-color] duration-150 hover:border-border-accent/70 hover:bg-surface/95 focus-ring sm:min-w-[48px] sm:max-w-[min(340px,calc(100vw-7.5rem))] sm:gap-2.5 sm:px-3.5 sm:py-2.5"
+          className="group pointer-events-auto inline-flex min-w-[44px] max-w-[calc(100vw-6.25rem)] cursor-pointer items-center gap-2 rounded-2xl border border-border-accent/40 bg-bg-secondary/95 px-3 py-2 text-left [box-shadow:var(--shadow-floating)] transition-[background-color,border-color] duration-150 hover:border-border-accent/70 hover:bg-surface/95 focus-ring sm:min-w-[48px] sm:max-w-[min(340px,calc(100vw-7.75rem))] sm:gap-2.5 sm:px-3.5 sm:py-2.5"
         >
           <span
             aria-hidden="true"

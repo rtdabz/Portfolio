@@ -62,6 +62,7 @@ export function ChatMessages({
           message={message}
           showOfferAction={
             isIdle &&
+            !isTyping &&
             Boolean(message.offerInquiry) &&
             index === messages.length - 1
           }

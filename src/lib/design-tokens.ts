@@ -1,15 +1,31 @@
-export const COLOR_TOKENS = {
-  background: "#0B0B0F",
-  secondaryBackground: "#111116",
-  cardSurface: "#17171F",
-  elevatedSurface: "#1D1D26",
-  primaryAccent: "#8B5CF6",
-  secondaryAccent: "#A78BFA",
-  primaryText: "#F5F5F7",
-  secondaryText: "#A1A1AA",
-  mutedText: "#71717A",
-  border: "#27272F",
+export const THEME_COLOR_TOKENS = {
+  dark: {
+    background: "#0B0B0F",
+    secondaryBackground: "#111116",
+    cardSurface: "#17171F",
+    elevatedSurface: "#1D1D26",
+    primaryAccent: "#8B5CF6",
+    secondaryAccent: "#A78BFA",
+    primaryText: "#F5F5F7",
+    secondaryText: "#A1A1AA",
+    mutedText: "#71717A",
+    border: "#27272F",
+  },
+  light: {
+    background: "#FBFBFE",
+    secondaryBackground: "#F3F2F8",
+    cardSurface: "#FFFFFF",
+    elevatedSurface: "#EAE8F5",
+    primaryAccent: "#7C3AED",
+    secondaryAccent: "#6D28D9",
+    primaryText: "#111118",
+    secondaryText: "#4B4B5C",
+    mutedText: "#646478",
+    border: "#E1DFEC",
+  },
 } as const;
+
+export const COLOR_TOKENS = THEME_COLOR_TOKENS.dark;
 
 export const LAYOUT_TOKENS = {
   breakpoints: {

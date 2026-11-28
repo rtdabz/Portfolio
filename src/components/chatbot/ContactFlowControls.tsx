@@ -27,7 +27,7 @@ import type { ContactFlowStep } from "@/types/portfolio";
 
 export function InquiryTypeChips() {
   const prefersReducedMotion = useReducedMotionPreference();
-  const { selectInquiryType } = usePortfolioChat();
+  const { isTyping, selectInquiryType } = usePortfolioChat();
 
   return (
     <motion.div
@@ -45,8 +45,9 @@ export function InquiryTypeChips() {
         <button
           key={option}
           type="button"
+          disabled={isTyping}
           onClick={() => selectInquiryType(option)}
-          className="cursor-pointer rounded-lg border border-border bg-bg px-3 py-1.5 text-xs font-medium text-text-primary transition-[color,background-color,border-color] duration-150 hover:border-border-accent hover:bg-surface-elevated hover:text-accent-secondary focus-ring"
+          className="cursor-pointer rounded-lg border border-border bg-bg px-3 py-1.5 text-xs font-medium text-text-primary transition-[color,background-color,border-color,opacity] duration-150 hover:border-border-accent hover:bg-surface-elevated hover:text-accent-secondary focus-ring disabled:pointer-events-none disabled:opacity-50"
         >
           {option}
         </button>
@@ -69,6 +70,7 @@ export function InquiryReviewCard() {
     inquiryDraft,
     inquiryValidationError,
     isSubmittingInquiry,
+    isTyping,
     editContactField,
     confirmAndSendInquiry,
   } = usePortfolioChat();
@@ -82,7 +84,7 @@ export function InquiryReviewCard() {
         duration: prefersReducedMotion ? 0.01 : 0.24,
         ease: MOTION_EASING,
       }}
-      className="rounded-xl border border-border bg-surface p-4 text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+      className="rounded-xl border border-border bg-surface p-4 text-xs [box-shadow:var(--shadow-surface-header)]"
     >
       <p className="mb-3 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-accent-secondary">
         Inquiry Summary
@@ -142,7 +144,7 @@ export function InquiryReviewCard() {
                 key={field.step}
                 type="button"
                 onClick={() => editContactField(field.step)}
-                disabled={isSubmittingInquiry}
+                disabled={isSubmittingInquiry || isTyping}
                 className="cursor-pointer rounded-md border border-border bg-bg-secondary px-2.5 py-1 text-xs font-medium text-text-secondary transition-[color,border-color,background-color] duration-150 hover:border-border-accent hover:bg-surface-elevated hover:text-text-primary focus-ring"
               >
                 {field.label}
@@ -157,7 +159,7 @@ export function InquiryReviewCard() {
           type="button"
           onClick={() => setShowEditChoices((prev) => !prev)}
           aria-expanded={showEditChoices}
-          disabled={isSubmittingInquiry}
+          disabled={isSubmittingInquiry || isTyping}
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-bg-secondary px-3 py-2 text-xs font-medium text-text-primary transition-[color,background-color,border-color] duration-150 hover:border-border-accent hover:bg-surface-elevated focus-ring"
         >
           <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -167,8 +169,8 @@ export function InquiryReviewCard() {
         <button
           type="button"
           onClick={confirmAndSendInquiry}
-          disabled={isSubmittingInquiry}
-          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-accent bg-accent px-3.5 py-2 text-xs font-semibold text-text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-[background-color,border-color] duration-150 hover:bg-accent/90 focus-ring"
+          disabled={isSubmittingInquiry || isTyping}
+          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-accent bg-accent px-3.5 py-2 text-xs font-semibold text-on-accent [box-shadow:var(--shadow-accent-btn)] transition-[background-color,border-color] duration-150 hover:bg-accent/90 focus-ring"
         >
           <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{isSubmittingInquiry ? "Sending…" : "Confirm & Send"}</span>
@@ -208,7 +210,7 @@ export function SentInquiryCard() {
         duration: prefersReducedMotion ? 0.01 : 0.24,
         ease: MOTION_EASING,
       }}
-      className="rounded-xl border border-border-accent/50 bg-surface p-4 text-xs shadow-[inset_0_1px_0_rgba(167,139,250,0.1)]"
+      className="rounded-xl border border-border-accent/50 bg-surface p-4 text-xs [box-shadow:var(--shadow-card-accent-inset)]"
     >
       <p className="mb-1 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-accent-secondary">
         Inquiry Sent
@@ -276,6 +278,7 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
     editingSingleField,
     inquiryValidationError,
     isSubmittingInquiry,
+    isTyping,
     cancelContactFlow,
     goToPreviousContactStep,
     submitContactStepInput,
@@ -314,6 +317,9 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isTyping) {
+      return;
+    }
     const ok = submitContactStepInput(stepValue);
     if (ok) {
       setStepValue("");
@@ -323,6 +329,9 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
   const handleTextareaKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
+      if (isTyping) {
+        return;
+      }
       const ok = submitContactStepInput(stepValue);
       if (ok) {
         setStepValue("");
@@ -351,8 +360,9 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
           {canGoBack && (
             <button
               type="button"
+              disabled={isTyping || isSubmittingInquiry}
               onClick={goToPreviousContactStep}
-              className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 font-medium text-text-secondary hover:text-text-primary focus-ring"
+              className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 font-medium text-text-secondary hover:text-text-primary focus-ring disabled:pointer-events-none disabled:opacity-50"
             >
               <ArrowLeft className="h-3 w-3" aria-hidden="true" />
               <span>{editingSingleField ? "Review" : "Back"}</span>
@@ -415,8 +425,9 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
             {contactStep === "collecting_subject" && (
               <button
                 type="button"
+                disabled={isTyping}
                 onClick={skipInquirySubject}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-secondary hover:border-border-accent hover:text-text-primary focus-ring"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-secondary hover:border-border-accent hover:text-text-primary focus-ring disabled:pointer-events-none disabled:opacity-50"
               >
                 <SkipForward className="h-3 w-3" aria-hidden="true" />
                 <span>Skip</span>
@@ -425,9 +436,10 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
 
             <button
               type="submit"
+              disabled={isTyping}
               aria-label="Submit step"
               title="Continue"
-              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-accent bg-accent text-text-primary transition-colors duration-150 hover:bg-accent/90 focus-ring"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-accent bg-accent text-on-accent transition-colors duration-150 hover:bg-accent/90 focus-ring disabled:pointer-events-none disabled:opacity-50"
             >
               <SendHorizontal className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -465,9 +477,10 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
 
             <button
               type="submit"
+              disabled={isTyping}
               aria-label="Review inquiry"
               title="Continue to review"
-              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-accent bg-accent text-text-primary transition-colors duration-150 hover:bg-accent/90 focus-ring"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-accent bg-accent text-on-accent transition-colors duration-150 hover:bg-accent/90 focus-ring disabled:pointer-events-none disabled:opacity-50"
             >
               <SendHorizontal className="h-4 w-4" aria-hidden="true" />
             </button>

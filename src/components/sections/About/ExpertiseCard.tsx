@@ -65,7 +65,7 @@ export function ExpertiseCard({
             }
       }
       className={cn(
-        "group flex h-full flex-col rounded-2xl border border-border bg-bg p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-[color,background-color,border-color] duration-200 hover:border-border-accent hover:bg-surface/75 sm:p-7",
+        "group flex h-full flex-col rounded-2xl border border-border bg-bg p-6 [box-shadow:var(--shadow-card-inset)] transition-[color,background-color,border-color] duration-200 hover:border-border-accent hover:bg-surface/75 sm:p-7",
         className,
       )}
     >

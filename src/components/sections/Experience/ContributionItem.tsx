@@ -69,8 +69,8 @@ export function ContributionItem({ entry, index }: ContributionItemProps) {
         className={cn(
           "rounded-2xl border p-5 transition-[color,background-color,border-color] duration-200 sm:p-6",
           entry.highlighted
-            ? "border-border border-t-accent/55 bg-surface shadow-[inset_0_1px_0_rgba(167,139,250,0.12)] group-hover:border-border-accent group-hover:bg-surface-elevated/85"
-            : "border-border bg-bg-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] group-hover:border-border-accent group-hover:bg-surface/80",
+            ? "border-border border-t-accent/55 bg-surface [box-shadow:var(--shadow-card-accent-inset)] group-hover:border-border-accent group-hover:bg-surface-elevated/85"
+            : "border-border bg-bg-secondary [box-shadow:var(--shadow-card-inset)] group-hover:border-border-accent group-hover:bg-surface/80",
         )}
       >
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-8">

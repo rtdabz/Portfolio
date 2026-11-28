@@ -21,38 +21,38 @@ function SchedulingComposition() {
       className="h-full w-full"
     >
       {/* Subtle coordinate schedule grid */}
-      <line x1="48" y1="36" x2="312" y2="36" stroke="#27272F" strokeWidth="1" />
-      <line x1="48" y1="80" x2="312" y2="80" stroke="#27272F" strokeWidth="1" />
-      <line x1="48" y1="124" x2="312" y2="124" stroke="#27272F" strokeWidth="1" />
-      <line x1="48" y1="164" x2="312" y2="164" stroke="#27272F" strokeWidth="1" />
-      <line x1="114" y1="24" x2="114" y2="176" stroke="#27272F" strokeWidth="1" strokeDasharray="3 4" />
-      <line x1="186" y1="24" x2="186" y2="176" stroke="#27272F" strokeWidth="1" strokeDasharray="3 4" />
-      <line x1="258" y1="24" x2="258" y2="176" stroke="#27272F" strokeWidth="1" strokeDasharray="3 4" />
+      <line x1="48" y1="36" x2="312" y2="36" stroke="var(--color-border)" strokeWidth="1" />
+      <line x1="48" y1="80" x2="312" y2="80" stroke="var(--color-border)" strokeWidth="1" />
+      <line x1="48" y1="124" x2="312" y2="124" stroke="var(--color-border)" strokeWidth="1" />
+      <line x1="48" y1="164" x2="312" y2="164" stroke="var(--color-border)" strokeWidth="1" />
+      <line x1="114" y1="24" x2="114" y2="176" stroke="var(--color-border)" strokeWidth="1" strokeDasharray="3 4" />
+      <line x1="186" y1="24" x2="186" y2="176" stroke="var(--color-border)" strokeWidth="1" strokeDasharray="3 4" />
+      <line x1="258" y1="24" x2="258" y2="176" stroke="var(--color-border)" strokeWidth="1" strokeDasharray="3 4" />
 
       {/* Neutral schedule blocks */}
-      <rect x="56" y="46" width="52" height="24" rx="5" fill="#17171F" stroke="#27272F" strokeWidth="1.25" />
-      <rect x="194" y="46" width="58" height="24" rx="5" fill="#17171F" stroke="#27272F" strokeWidth="1.25" />
-      <rect x="122" y="134" width="60" height="22" rx="5" fill="#17171F" stroke="#27272F" strokeWidth="1.25" />
+      <rect x="56" y="46" width="52" height="24" rx="5" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1.25" />
+      <rect x="194" y="46" width="58" height="24" rx="5" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1.25" />
+      <rect x="122" y="134" width="60" height="22" rx="5" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1.25" />
 
       {/* Overlapping conflict detection highlight */}
-      <rect x="92" y="88" width="70" height="24" rx="5" fill="#1D1D26" stroke="#27272F" strokeWidth="1.25" />
+      <rect x="92" y="88" width="70" height="24" rx="5" fill="var(--color-surface-elevated)" stroke="var(--color-border)" strokeWidth="1.25" />
       <rect
         x="140"
         y="94"
         width="68"
         height="24"
         rx="5"
-        fill="#8B5CF6"
+        fill="var(--color-accent)"
         fillOpacity="0.16"
-        stroke="#8B5CF6"
+        stroke="var(--color-accent)"
         strokeWidth="1.5"
       />
-      <circle cx="150" cy="106" r="3" fill="#A78BFA" />
+      <circle cx="150" cy="106" r="3" fill="var(--color-accent-secondary)" />
 
       {/* Recommendation guide curve to open slot */}
       <path
         d="M208 106 C 234 106, 232 145, 256 145"
-        stroke="#A78BFA"
+        stroke="var(--color-accent-secondary)"
         strokeOpacity="0.7"
         strokeWidth="1.5"
         strokeDasharray="4 3"
@@ -64,12 +64,12 @@ function SchedulingComposition() {
         width="50"
         height="24"
         rx="5"
-        fill="#1D1D26"
-        stroke="#A78BFA"
+        fill="var(--color-surface-elevated)"
+        stroke="var(--color-accent-secondary)"
         strokeOpacity="0.65"
         strokeWidth="1.25"
       />
-      <circle cx="268" cy="145" r="2.5" fill="#8B5CF6" />
+      <circle cx="268" cy="145" r="2.5" fill="var(--color-accent)" />
     </svg>
   );
 }
@@ -83,25 +83,25 @@ function DesktopLedgerComposition() {
       className="h-full w-full"
     >
       {/* Layered modular desktop inventory planes */}
-      <rect x="52" y="34" width="256" height="132" rx="10" fill="#111116" stroke="#27272F" strokeWidth="1.25" />
+      <rect x="52" y="34" width="256" height="132" rx="10" fill="var(--color-bg-secondary)" stroke="var(--color-border)" strokeWidth="1.25" />
 
       {/* Left ledger column */}
-      <rect x="68" y="50" width="128" height="100" rx="7" fill="#17171F" stroke="#27272F" strokeWidth="1" />
-      <rect x="82" y="66" width="52" height="6" rx="3" fill="#27272F" />
-      <rect x="82" y="84" width="98" height="12" rx="4" fill="#1D1D26" />
-      <rect x="82" y="104" width="98" height="12" rx="4" fill="#1D1D26" />
-      <rect x="82" y="124" width="76" height="12" rx="4" fill="#1D1D26" />
+      <rect x="68" y="50" width="128" height="100" rx="7" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1" />
+      <rect x="82" y="66" width="52" height="6" rx="3" fill="var(--color-border)" />
+      <rect x="82" y="84" width="98" height="12" rx="4" fill="var(--color-surface-elevated)" />
+      <rect x="82" y="104" width="98" height="12" rx="4" fill="var(--color-surface-elevated)" />
+      <rect x="82" y="124" width="76" height="12" rx="4" fill="var(--color-surface-elevated)" />
 
       {/* Right offline-sync & checkout unit */}
-      <rect x="208" y="50" width="84" height="46" rx="7" fill="#1D1D26" stroke="#8B5CF6" strokeOpacity="0.45" strokeWidth="1.25" />
-      <circle cx="224" cy="67" r="3.5" fill="#8B5CF6" />
-      <rect x="234" y="64" width="42" height="6" rx="3" fill="#A78BFA" fillOpacity="0.45" />
-      <rect x="220" y="79" width="56" height="5" rx="2.5" fill="#27272F" />
+      <rect x="208" y="50" width="84" height="46" rx="7" fill="var(--color-surface-elevated)" stroke="var(--color-accent)" strokeOpacity="0.45" strokeWidth="1.25" />
+      <circle cx="224" cy="67" r="3.5" fill="var(--color-accent)" />
+      <rect x="234" y="64" width="42" height="6" rx="3" fill="var(--color-accent-secondary)" fillOpacity="0.45" />
+      <rect x="220" y="79" width="56" height="5" rx="2.5" fill="var(--color-border)" />
 
       {/* Bottom local storage block */}
-      <rect x="208" y="104" width="84" height="46" rx="7" fill="#17171F" stroke="#27272F" strokeWidth="1" />
-      <rect x="220" y="118" width="38" height="6" rx="3" fill="#27272F" />
-      <rect x="220" y="131" width="58" height="6" rx="3" fill="#8B5CF6" fillOpacity="0.35" />
+      <rect x="208" y="104" width="84" height="46" rx="7" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1" />
+      <rect x="220" y="118" width="38" height="6" rx="3" fill="var(--color-border)" />
+      <rect x="220" y="131" width="58" height="6" rx="3" fill="var(--color-accent)" fillOpacity="0.35" />
     </svg>
   );
 }
@@ -115,28 +115,28 @@ function RecordsSystemComposition() {
       className="h-full w-full"
     >
       {/* Structural spine & hierarchy */}
-      <line x1="88" y1="36" x2="88" y2="164" stroke="#27272F" strokeWidth="1.5" />
-      <circle cx="88" cy="54" r="5" fill="#0B0B0F" stroke="#8B5CF6" strokeWidth="2" />
-      <circle cx="88" cy="100" r="4" fill="#1D1D26" stroke="#A78BFA" strokeWidth="1.5" />
-      <circle cx="88" cy="146" r="4" fill="#1D1D26" stroke="#27272F" strokeWidth="1.5" />
+      <line x1="88" y1="36" x2="88" y2="164" stroke="var(--color-border)" strokeWidth="1.5" />
+      <circle cx="88" cy="54" r="5" fill="var(--color-bg)" stroke="var(--color-accent)" strokeWidth="2" />
+      <circle cx="88" cy="100" r="4" fill="var(--color-surface-elevated)" stroke="var(--color-accent-secondary)" strokeWidth="1.5" />
+      <circle cx="88" cy="146" r="4" fill="var(--color-surface-elevated)" stroke="var(--color-border)" strokeWidth="1.5" />
 
       {/* Branch connectors */}
-      <line x1="93" y1="54" x2="128" y2="54" stroke="#8B5CF6" strokeOpacity="0.6" strokeWidth="1.5" />
-      <line x1="92" y1="100" x2="128" y2="100" stroke="#27272F" strokeWidth="1.25" />
-      <line x1="92" y1="146" x2="128" y2="146" stroke="#27272F" strokeWidth="1.25" />
+      <line x1="93" y1="54" x2="128" y2="54" stroke="var(--color-accent)" strokeOpacity="0.6" strokeWidth="1.5" />
+      <line x1="92" y1="100" x2="128" y2="100" stroke="var(--color-border)" strokeWidth="1.25" />
+      <line x1="92" y1="146" x2="128" y2="146" stroke="var(--color-border)" strokeWidth="1.25" />
 
       {/* Structured directory tiers */}
-      <rect x="128" y="40" width="168" height="28" rx="6" fill="#1D1D26" stroke="#8B5CF6" strokeOpacity="0.45" strokeWidth="1.25" />
-      <rect x="142" y="51" width="76" height="6" rx="3" fill="#A78BFA" fillOpacity="0.65" />
-      <rect x="248" y="51" width="32" height="6" rx="3" fill="#27272F" />
+      <rect x="128" y="40" width="168" height="28" rx="6" fill="var(--color-surface-elevated)" stroke="var(--color-accent)" strokeOpacity="0.45" strokeWidth="1.25" />
+      <rect x="142" y="51" width="76" height="6" rx="3" fill="var(--color-accent-secondary)" fillOpacity="0.65" />
+      <rect x="248" y="51" width="32" height="6" rx="3" fill="var(--color-border)" />
 
-      <rect x="128" y="86" width="168" height="28" rx="6" fill="#17171F" stroke="#27272F" strokeWidth="1" />
-      <rect x="142" y="97" width="92" height="6" rx="3" fill="#27272F" />
-      <rect x="256" y="97" width="24" height="6" rx="3" fill="#27272F" />
+      <rect x="128" y="86" width="168" height="28" rx="6" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1" />
+      <rect x="142" y="97" width="92" height="6" rx="3" fill="var(--color-border)" />
+      <rect x="256" y="97" width="24" height="6" rx="3" fill="var(--color-border)" />
 
-      <rect x="128" y="132" width="168" height="28" rx="6" fill="#17171F" stroke="#27272F" strokeWidth="1" />
-      <rect x="142" y="143" width="64" height="6" rx="3" fill="#27272F" />
-      <rect x="236" y="143" width="44" height="6" rx="3" fill="#27272F" />
+      <rect x="128" y="132" width="168" height="28" rx="6" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1" />
+      <rect x="142" y="143" width="64" height="6" rx="3" fill="var(--color-border)" />
+      <rect x="236" y="143" width="44" height="6" rx="3" fill="var(--color-border)" />
     </svg>
   );
 }
@@ -150,22 +150,22 @@ function VoiceAiComposition() {
       className="h-full w-full"
     >
       {/* Concentric acoustic rings */}
-      <circle cx="180" cy="100" r="68" stroke="#27272F" strokeWidth="1" strokeDasharray="3 4" />
-      <circle cx="180" cy="100" r="46" stroke="#8B5CF6" strokeOpacity="0.35" strokeWidth="1.25" />
-      <circle cx="180" cy="100" r="28" fill="#17171F" stroke="#A78BFA" strokeOpacity="0.55" strokeWidth="1.25" />
+      <circle cx="180" cy="100" r="68" stroke="var(--color-border)" strokeWidth="1" strokeDasharray="3 4" />
+      <circle cx="180" cy="100" r="46" stroke="var(--color-accent)" strokeOpacity="0.35" strokeWidth="1.25" />
+      <circle cx="180" cy="100" r="28" fill="var(--color-surface)" stroke="var(--color-accent-secondary)" strokeOpacity="0.55" strokeWidth="1.25" />
 
       {/* Symmetric voice waveform cadence */}
-      <rect x="124" y="92" width="4" height="16" rx="2" fill="#27272F" />
-      <rect x="136" y="82" width="4" height="36" rx="2" fill="#27272F" />
-      <rect x="148" y="72" width="4" height="56" rx="2" fill="#8B5CF6" fillOpacity="0.55" />
+      <rect x="124" y="92" width="4" height="16" rx="2" fill="var(--color-border)" />
+      <rect x="136" y="82" width="4" height="36" rx="2" fill="var(--color-border)" />
+      <rect x="148" y="72" width="4" height="56" rx="2" fill="var(--color-accent)" fillOpacity="0.55" />
 
-      <rect x="166" y="88" width="4" height="24" rx="2" fill="#A78BFA" />
-      <rect x="178" y="80" width="4" height="40" rx="2" fill="#8B5CF6" />
-      <rect x="190" y="88" width="4" height="24" rx="2" fill="#A78BFA" />
+      <rect x="166" y="88" width="4" height="24" rx="2" fill="var(--color-accent-secondary)" />
+      <rect x="178" y="80" width="4" height="40" rx="2" fill="var(--color-accent)" />
+      <rect x="190" y="88" width="4" height="24" rx="2" fill="var(--color-accent-secondary)" />
 
-      <rect x="208" y="72" width="4" height="56" rx="2" fill="#8B5CF6" fillOpacity="0.55" />
-      <rect x="220" y="82" width="4" height="36" rx="2" fill="#27272F" />
-      <rect x="232" y="92" width="4" height="16" rx="2" fill="#27272F" />
+      <rect x="208" y="72" width="4" height="56" rx="2" fill="var(--color-accent)" fillOpacity="0.55" />
+      <rect x="220" y="82" width="4" height="36" rx="2" fill="var(--color-border)" />
+      <rect x="232" y="92" width="4" height="16" rx="2" fill="var(--color-border)" />
     </svg>
   );
 }
@@ -217,7 +217,7 @@ export function ProjectVisual({ project, index, isHovered }: ProjectVisualProps)
             className="pointer-events-none absolute inset-0"
             style={{
               backgroundImage:
-                "radial-gradient(rgba(167, 139, 250, 0.11) 1px, transparent 1px)",
+                "radial-gradient(color-mix(in srgb, var(--color-accent-secondary) 13%, transparent) 1px, transparent 1px)",
               backgroundSize: "20px 20px",
               maskImage:
                 "radial-gradient(ellipse 80% 78% at 50% 50%, #000 35%, transparent 100%)",
@@ -232,8 +232,8 @@ export function ProjectVisual({ project, index, isHovered }: ProjectVisualProps)
             className="pointer-events-none absolute inset-0"
             style={{
               background: project.featured
-                ? "radial-gradient(ellipse 74% 68% at 50% 48%, rgba(139, 92, 246, 0.12), transparent 72%)"
-                : "radial-gradient(ellipse 70% 65% at 50% 48%, rgba(139, 92, 246, 0.08), transparent 72%)",
+                ? "radial-gradient(ellipse 74% 68% at 50% 48%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 72%)"
+                : "radial-gradient(ellipse 70% 65% at 50% 48%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 72%)",
             }}
           />
 

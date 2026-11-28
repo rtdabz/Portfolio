@@ -76,8 +76,8 @@ export function SkillCategory({
       className={cn(
         "group flex h-full flex-col rounded-2xl border p-5 transition-[color,background-color,border-color] duration-200 hover:border-border-accent sm:p-6",
         isPrimary
-          ? "border-border border-t-accent/55 bg-surface shadow-[inset_0_1px_0_rgba(167,139,250,0.12)] hover:bg-surface-elevated/80"
-          : "border-border bg-bg shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] hover:bg-surface/65",
+          ? "border-border border-t-accent/55 bg-surface [box-shadow:var(--shadow-card-accent-inset)] hover:bg-surface-elevated/80"
+          : "border-border bg-bg [box-shadow:var(--shadow-card-inset)] hover:bg-surface/65",
         className,
       )}
     >

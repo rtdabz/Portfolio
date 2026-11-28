@@ -28,7 +28,10 @@ import {
   validateSubject,
 } from "@/lib/chatbot/contact-flow";
 import { submitPortfolioInquiry } from "@/lib/chatbot/inquiry-submission";
-import { getAssistantResponse } from "@/lib/chatbot/responses";
+import {
+  computeAssistantReplyDelayMs,
+  getAssistantResponse,
+} from "@/lib/chatbot/responses";
 import type {
   ChatMessageData,
   ContactFlowStep,
@@ -94,6 +97,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   const launcherRef = useRef<HTMLButtonElement>(null);
   const submittingInquiryRef = useRef(false);
+  const isTypingRef = useRef(false);
+  const replySequenceRef = useRef(0);
+  const pendingVisitorInputRef = useRef<string | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const typingTimerRef = useRef<number | null>(null);
   const messageCounterRef = useRef(0);
@@ -107,6 +113,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(typingTimerRef.current);
       typingTimerRef.current = null;
     }
+    replySequenceRef.current += 1;
+    isTypingRef.current = false;
+    pendingVisitorInputRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -114,6 +123,37 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       clearPendingTimer();
     };
   }, [clearPendingTimer]);
+
+  const scheduleAssistantTurn = useCallback(
+    (options: {
+      content: string;
+      pendingInput?: string | null;
+      onDeliver: () => void;
+    }) => {
+      clearPendingTimer();
+      const token = ++replySequenceRef.current;
+      const delayMs = computeAssistantReplyDelayMs(
+        options.content,
+        prefersReducedMotion,
+      );
+
+      pendingVisitorInputRef.current = options.pendingInput ?? null;
+      isTypingRef.current = true;
+      setIsTyping(true);
+
+      typingTimerRef.current = window.setTimeout(() => {
+        if (token !== replySequenceRef.current) {
+          return;
+        }
+        typingTimerRef.current = null;
+        isTypingRef.current = false;
+        pendingVisitorInputRef.current = null;
+        options.onDeliver();
+        setIsTyping(false);
+      }, delayMs);
+    },
+    [clearPendingTimer, prefersReducedMotion],
+  );
 
   const openChat = useCallback((triggerElement?: HTMLElement | null) => {
     if (triggerElement) {
@@ -153,67 +193,18 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const startContactFlow = useCallback(() => {
-    clearPendingTimer();
-    setIsTyping(false);
+    if (isTypingRef.current || submittingInquiryRef.current) {
+      return;
+    }
     setInquiryDraft(createEmptyInquiryDraft());
     setEditingSingleField(null);
     setInquiryValidationError(null);
-    setContactStep("collecting_name");
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: nextId("assistant"),
-        sender: "assistant",
-        content: CONTACT_FLOW_PROMPTS.collecting_name,
-      },
-    ]);
-  }, [clearPendingTimer, nextId]);
 
-  const cancelContactFlow = useCallback(() => {
-    if (submittingInquiryRef.current) return;
-    clearPendingTimer();
-    setIsTyping(false);
-    resetContactState();
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: nextId("assistant"),
-        sender: "assistant",
-        content:
-          "Contact inquiry canceled. You can continue asking about Richie's background, projects, skills, or start a new inquiry anytime.",
-        followUps: INITIAL_SUGGESTED_QUESTIONS.slice(0, 3),
-      },
-    ]);
-  }, [clearPendingTimer, nextId, resetContactState]);
-
-  const finishContactFlow = useCallback(() => {
-    resetContactState();
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: nextId("assistant"),
-        sender: "assistant",
-        content:
-          "You're back in normal chat mode. What else would you like to know about Richie?",
-        followUps: INITIAL_SUGGESTED_QUESTIONS.slice(0, 3),
-      },
-    ]);
-  }, [nextId, resetContactState]);
-
-  const goToPreviousContactStep = useCallback(() => {
-    setInquiryValidationError(null);
-    if (editingSingleField) {
-      setEditingSingleField(null);
-      setContactStep("reviewing");
-      return;
-    }
-
-    const previousStep = getPreviousContactStep(contactStep);
-    if (previousStep) {
-      setContactStep(previousStep);
-      const prompt =
-        previousStep !== "idle" ? CONTACT_FLOW_PROMPTS[previousStep] : undefined;
-      if (prompt) {
+    const prompt = CONTACT_FLOW_PROMPTS.collecting_name;
+    scheduleAssistantTurn({
+      content: prompt,
+      onDeliver: () => {
+        setContactStep("collecting_name");
         setMessages((prev) => [
           ...prev,
           {
@@ -222,13 +213,91 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             content: prompt,
           },
         ]);
+      },
+    });
+  }, [nextId, scheduleAssistantTurn]);
+
+  const cancelContactFlow = useCallback(() => {
+    if (submittingInquiryRef.current) return;
+    resetContactState();
+
+    const cancelMessage =
+      "Contact inquiry canceled. You can continue asking about Richie's background, projects, skills, or start a new inquiry anytime.";
+    scheduleAssistantTurn({
+      content: cancelMessage,
+      onDeliver: () => {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: nextId("assistant"),
+            sender: "assistant",
+            content: cancelMessage,
+            followUps: INITIAL_SUGGESTED_QUESTIONS.slice(0, 3),
+          },
+        ]);
+      },
+    });
+  }, [nextId, resetContactState, scheduleAssistantTurn]);
+
+  const finishContactFlow = useCallback(() => {
+    if (isTypingRef.current) return;
+    resetContactState();
+
+    const doneMessage =
+      "You're back in normal chat mode. What else would you like to know about Richie?";
+    scheduleAssistantTurn({
+      content: doneMessage,
+      onDeliver: () => {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: nextId("assistant"),
+            sender: "assistant",
+            content: doneMessage,
+            followUps: INITIAL_SUGGESTED_QUESTIONS.slice(0, 3),
+          },
+        ]);
+      },
+    });
+  }, [nextId, resetContactState, scheduleAssistantTurn]);
+
+  const goToPreviousContactStep = useCallback(() => {
+    if (isTypingRef.current || submittingInquiryRef.current) {
+      return;
+    }
+    setInquiryValidationError(null);
+    if (editingSingleField) {
+      setEditingSingleField(null);
+      setContactStep("reviewing");
+      return;
+    }
+
+    const previousStep = getPreviousContactStep(contactStep);
+    if (previousStep && previousStep !== "idle") {
+      const prompt = CONTACT_FLOW_PROMPTS[previousStep];
+      if (prompt) {
+        scheduleAssistantTurn({
+          content: prompt,
+          onDeliver: () => {
+            setContactStep(previousStep);
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: nextId("assistant"),
+                sender: "assistant",
+                content: prompt,
+              },
+            ]);
+          },
+        });
       }
     }
-  }, [contactStep, editingSingleField, nextId]);
+  }, [contactStep, editingSingleField, nextId, scheduleAssistantTurn]);
 
   const editContactField = useCallback(
     (step: ContactFlowStep) => {
       if (
+        isTypingRef.current ||
         submittingInquiryRef.current ||
         step === "idle" ||
         step === "reviewing" ||
@@ -238,17 +307,24 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       }
       setInquiryValidationError(null);
       setEditingSingleField(step);
-      setContactStep(step);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: nextId("assistant"),
-          sender: "assistant",
-          content: CONTACT_FLOW_PROMPTS[step],
+
+      const prompt = CONTACT_FLOW_PROMPTS[step];
+      scheduleAssistantTurn({
+        content: prompt,
+        onDeliver: () => {
+          setContactStep(step);
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: nextId("assistant"),
+              sender: "assistant",
+              content: prompt,
+            },
+          ]);
         },
-      ]);
+      });
     },
-    [nextId],
+    [nextId, scheduleAssistantTurn],
   );
 
   const clearValidationError = useCallback(() => {
@@ -257,6 +333,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   const submitContactStepInput = useCallback(
     (rawInput: string): boolean => {
+      if (isTypingRef.current || submittingInquiryRef.current) {
+        return false;
+      }
+
       if (isCancelContactFlowReply(rawInput)) {
         cancelContactFlow();
         return true;
@@ -270,31 +350,33 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         }
         setInquiryValidationError(null);
         setInquiryDraft((prev) => ({ ...prev, fullName: result.value }));
+        setMessages((prev) => [
+          ...prev,
+          { id: nextId("visitor"), sender: "visitor", content: result.value },
+        ]);
 
-        if (editingSingleField) {
-          setEditingSingleField(null);
-          setContactStep("reviewing");
-          setMessages((prev) => [
-            ...prev,
-            { id: nextId("visitor"), sender: "visitor", content: result.value },
-            {
-              id: nextId("assistant"),
-              sender: "assistant",
-              content: CONTACT_FLOW_PROMPTS.reviewing,
-            },
-          ]);
-        } else {
-          setContactStep("collecting_email");
-          setMessages((prev) => [
-            ...prev,
-            { id: nextId("visitor"), sender: "visitor", content: result.value },
-            {
-              id: nextId("assistant"),
-              sender: "assistant",
-              content: CONTACT_FLOW_PROMPTS.collecting_email,
-            },
-          ]);
-        }
+        const nextStep: ContactFlowStep = editingSingleField
+          ? "reviewing"
+          : "collecting_email";
+        const prompt = CONTACT_FLOW_PROMPTS[nextStep];
+
+        scheduleAssistantTurn({
+          content: prompt,
+          onDeliver: () => {
+            if (editingSingleField) {
+              setEditingSingleField(null);
+            }
+            setContactStep(nextStep);
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: nextId("assistant"),
+                sender: "assistant",
+                content: prompt,
+              },
+            ]);
+          },
+        });
         return true;
       }
 
@@ -306,31 +388,33 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         }
         setInquiryValidationError(null);
         setInquiryDraft((prev) => ({ ...prev, email: result.value }));
+        setMessages((prev) => [
+          ...prev,
+          { id: nextId("visitor"), sender: "visitor", content: result.value },
+        ]);
 
-        if (editingSingleField) {
-          setEditingSingleField(null);
-          setContactStep("reviewing");
-          setMessages((prev) => [
-            ...prev,
-            { id: nextId("visitor"), sender: "visitor", content: result.value },
-            {
-              id: nextId("assistant"),
-              sender: "assistant",
-              content: CONTACT_FLOW_PROMPTS.reviewing,
-            },
-          ]);
-        } else {
-          setContactStep("collecting_inquiry_type");
-          setMessages((prev) => [
-            ...prev,
-            { id: nextId("visitor"), sender: "visitor", content: result.value },
-            {
-              id: nextId("assistant"),
-              sender: "assistant",
-              content: CONTACT_FLOW_PROMPTS.collecting_inquiry_type,
-            },
-          ]);
-        }
+        const nextStep: ContactFlowStep = editingSingleField
+          ? "reviewing"
+          : "collecting_inquiry_type";
+        const prompt = CONTACT_FLOW_PROMPTS[nextStep];
+
+        scheduleAssistantTurn({
+          content: prompt,
+          onDeliver: () => {
+            if (editingSingleField) {
+              setEditingSingleField(null);
+            }
+            setContactStep(nextStep);
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: nextId("assistant"),
+                sender: "assistant",
+                content: prompt,
+              },
+            ]);
+          },
+        });
         return true;
       }
 
@@ -344,30 +428,33 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setInquiryDraft((prev) => ({ ...prev, subject: result.value }));
 
         const visitorEcho = result.value || "Skipped subject";
-        if (editingSingleField) {
-          setEditingSingleField(null);
-          setContactStep("reviewing");
-          setMessages((prev) => [
-            ...prev,
-            { id: nextId("visitor"), sender: "visitor", content: visitorEcho },
-            {
-              id: nextId("assistant"),
-              sender: "assistant",
-              content: CONTACT_FLOW_PROMPTS.reviewing,
-            },
-          ]);
-        } else {
-          setContactStep("collecting_message");
-          setMessages((prev) => [
-            ...prev,
-            { id: nextId("visitor"), sender: "visitor", content: visitorEcho },
-            {
-              id: nextId("assistant"),
-              sender: "assistant",
-              content: CONTACT_FLOW_PROMPTS.collecting_message,
-            },
-          ]);
-        }
+        setMessages((prev) => [
+          ...prev,
+          { id: nextId("visitor"), sender: "visitor", content: visitorEcho },
+        ]);
+
+        const nextStep: ContactFlowStep = editingSingleField
+          ? "reviewing"
+          : "collecting_message";
+        const prompt = CONTACT_FLOW_PROMPTS[nextStep];
+
+        scheduleAssistantTurn({
+          content: prompt,
+          onDeliver: () => {
+            if (editingSingleField) {
+              setEditingSingleField(null);
+            }
+            setContactStep(nextStep);
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: nextId("assistant"),
+                sender: "assistant",
+                content: prompt,
+              },
+            ]);
+          },
+        });
         return true;
       }
 
@@ -379,126 +466,176 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         }
         setInquiryValidationError(null);
         setInquiryDraft((prev) => ({ ...prev, message: result.value }));
-        setEditingSingleField(null);
-        setContactStep("reviewing");
         setMessages((prev) => [
           ...prev,
           { id: nextId("visitor"), sender: "visitor", content: result.value },
-          {
-            id: nextId("assistant"),
-            sender: "assistant",
-            content: CONTACT_FLOW_PROMPTS.reviewing,
-          },
         ]);
+
+        const prompt = CONTACT_FLOW_PROMPTS.reviewing;
+        scheduleAssistantTurn({
+          content: prompt,
+          onDeliver: () => {
+            setEditingSingleField(null);
+            setContactStep("reviewing");
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: nextId("assistant"),
+                sender: "assistant",
+                content: prompt,
+              },
+            ]);
+          },
+        });
         return true;
       }
 
       return false;
     },
-    [cancelContactFlow, contactStep, editingSingleField, nextId],
+    [
+      cancelContactFlow,
+      contactStep,
+      editingSingleField,
+      nextId,
+      scheduleAssistantTurn,
+    ],
   );
 
   const selectInquiryType = useCallback(
     (option: InquiryTypeOption) => {
+      if (isTypingRef.current || submittingInquiryRef.current) {
+        return;
+      }
       setInquiryValidationError(null);
       setInquiryDraft((prev) => ({ ...prev, inquiryType: option }));
+      setMessages((prev) => [
+        ...prev,
+        { id: nextId("visitor"), sender: "visitor", content: option },
+      ]);
 
-      if (editingSingleField) {
-        setEditingSingleField(null);
-        setContactStep("reviewing");
-        setMessages((prev) => [
-          ...prev,
-          { id: nextId("visitor"), sender: "visitor", content: option },
-          {
-            id: nextId("assistant"),
-            sender: "assistant",
-            content: CONTACT_FLOW_PROMPTS.reviewing,
-          },
-        ]);
-      } else {
-        setContactStep("collecting_subject");
-        setMessages((prev) => [
-          ...prev,
-          { id: nextId("visitor"), sender: "visitor", content: option },
-          {
-            id: nextId("assistant"),
-            sender: "assistant",
-            content: CONTACT_FLOW_PROMPTS.collecting_subject,
-          },
-        ]);
-      }
+      const nextStep: ContactFlowStep = editingSingleField
+        ? "reviewing"
+        : "collecting_subject";
+      const prompt = CONTACT_FLOW_PROMPTS[nextStep];
+
+      scheduleAssistantTurn({
+        content: prompt,
+        onDeliver: () => {
+          if (editingSingleField) {
+            setEditingSingleField(null);
+          }
+          setContactStep(nextStep);
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: nextId("assistant"),
+              sender: "assistant",
+              content: prompt,
+            },
+          ]);
+        },
+      });
     },
-    [editingSingleField, nextId],
+    [editingSingleField, nextId, scheduleAssistantTurn],
   );
 
   const skipInquirySubject = useCallback(() => {
+    if (isTypingRef.current || submittingInquiryRef.current) {
+      return;
+    }
     setInquiryValidationError(null);
     setInquiryDraft((prev) => ({ ...prev, subject: "" }));
+    setMessages((prev) => [
+      ...prev,
+      { id: nextId("visitor"), sender: "visitor", content: "Skipped subject" },
+    ]);
 
-    if (editingSingleField) {
-      setEditingSingleField(null);
-      setContactStep("reviewing");
-      setMessages((prev) => [
-        ...prev,
-        { id: nextId("visitor"), sender: "visitor", content: "Skipped subject" },
-        {
-          id: nextId("assistant"),
-          sender: "assistant",
-          content: CONTACT_FLOW_PROMPTS.reviewing,
-        },
-      ]);
-    } else {
-      setContactStep("collecting_message");
-      setMessages((prev) => [
-        ...prev,
-        { id: nextId("visitor"), sender: "visitor", content: "Skipped subject" },
-        {
-          id: nextId("assistant"),
-          sender: "assistant",
-          content: CONTACT_FLOW_PROMPTS.collecting_message,
-        },
-      ]);
-    }
-  }, [editingSingleField, nextId]);
+    const nextStep: ContactFlowStep = editingSingleField
+      ? "reviewing"
+      : "collecting_message";
+    const prompt = CONTACT_FLOW_PROMPTS[nextStep];
+
+    scheduleAssistantTurn({
+      content: prompt,
+      onDeliver: () => {
+        if (editingSingleField) {
+          setEditingSingleField(null);
+        }
+        setContactStep(nextStep);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: nextId("assistant"),
+            sender: "assistant",
+            content: prompt,
+          },
+        ]);
+      },
+    });
+  }, [editingSingleField, nextId, scheduleAssistantTurn]);
 
   const confirmAndSendInquiry = useCallback(async () => {
-    if (contactStep !== "reviewing" || submittingInquiryRef.current) return;
+    if (
+      contactStep !== "reviewing" ||
+      submittingInquiryRef.current ||
+      isTypingRef.current
+    ) {
+      return;
+    }
 
     submittingInquiryRef.current = true;
     setIsSubmittingInquiry(true);
     setInquiryValidationError(null);
 
+    let delivered = false;
     try {
       const result = await submitPortfolioInquiry(inquiryDraft);
       if (!result.delivered) {
         setInquiryValidationError(result.error);
         return;
       }
+      delivered = true;
 
-      setContactStep("sent");
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: nextId("assistant"),
-          sender: "assistant",
-          content: CONTACT_FLOW_PROMPTS.sent,
+      const sentPrompt = CONTACT_FLOW_PROMPTS.sent;
+      scheduleAssistantTurn({
+        content: sentPrompt,
+        onDeliver: () => {
+          setContactStep("sent");
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: nextId("assistant"),
+              sender: "assistant",
+              content: sentPrompt,
+            },
+          ]);
+          submittingInquiryRef.current = false;
+          setIsSubmittingInquiry(false);
         },
-      ]);
+      });
     } finally {
-      submittingInquiryRef.current = false;
-      setIsSubmittingInquiry(false);
+      if (!delivered) {
+        submittingInquiryRef.current = false;
+        setIsSubmittingInquiry(false);
+      }
     }
-  }, [contactStep, inquiryDraft, nextId]);
+  }, [contactStep, inquiryDraft, nextId, scheduleAssistantTurn]);
 
   const sendMessage = useCallback(
     (rawInput: string) => {
       const trimmed = rawInput.trim();
-      if (!trimmed || isTyping) {
+      if (!trimmed) {
+        return;
+      }
+
+      // Guard against duplicate consecutive submits of the exact same pending message.
+      if (isTypingRef.current && pendingVisitorInputRef.current === trimmed) {
         return;
       }
 
       const lastMessage = messages[messages.length - 1];
       if (
+        !isTypingRef.current &&
         contactStep === "idle" &&
         lastMessage?.offerInquiry &&
         isAffirmativeInquiryOfferReply(trimmed)
@@ -511,46 +648,33 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      clearPendingTimer();
-
       const visitorMessage: ChatMessageData = {
         id: nextId("visitor"),
         sender: "visitor",
         content: trimmed,
       };
-
       setMessages((prev) => [...prev, visitorMessage]);
-      setIsTyping(true);
 
-      const replyDelayMs = prefersReducedMotion ? 50 : 380;
-
-      typingTimerRef.current = window.setTimeout(() => {
-        const reply = getAssistantResponse(trimmed);
-
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: nextId("assistant"),
-            sender: "assistant",
-            content: reply.content,
-            followUps: reply.followUps,
-            links: reply.links,
-            offerInquiry: reply.offerInquiry,
-          },
-        ]);
-        setIsTyping(false);
-        typingTimerRef.current = null;
-      }, replyDelayMs);
+      const reply = getAssistantResponse(trimmed);
+      scheduleAssistantTurn({
+        content: reply.content,
+        pendingInput: trimmed,
+        onDeliver: () => {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: nextId("assistant"),
+              sender: "assistant",
+              content: reply.content,
+              followUps: reply.followUps,
+              links: reply.links,
+              offerInquiry: reply.offerInquiry,
+            },
+          ]);
+        },
+      });
     },
-    [
-      clearPendingTimer,
-      contactStep,
-      isTyping,
-      messages,
-      nextId,
-      prefersReducedMotion,
-      startContactFlow,
-    ],
+    [contactStep, messages, nextId, scheduleAssistantTurn, startContactFlow],
   );
 
   const clearConversation = useCallback(() => {

@@ -67,7 +67,7 @@ export function HeroVisual({ portraitAlt }: HeroVisualProps) {
         className="pointer-events-none absolute inset-4 rounded-full opacity-90"
         style={{
           background:
-            "radial-gradient(circle at 55% 40%, rgba(139, 92, 246, 0.11), transparent 68%)",
+            "radial-gradient(circle at 55% 40%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 68%)",
         }}
       />
 
@@ -77,7 +77,7 @@ export function HeroVisual({ portraitAlt }: HeroVisualProps) {
         className="pointer-events-none absolute inset-0 rounded-2xl border border-border/50"
         style={{
           backgroundImage:
-            "radial-gradient(rgba(167, 139, 250, 0.18) 1px, transparent 1px)",
+            "radial-gradient(color-mix(in srgb, var(--color-accent-secondary) 20%, transparent) 1px, transparent 1px)",
           backgroundSize: "22px 22px",
           maskImage:
             "radial-gradient(ellipse 78% 78% at 50% 50%, #000 50%, transparent 100%)",
@@ -86,16 +86,16 @@ export function HeroVisual({ portraitAlt }: HeroVisualProps) {
         }}
       />
 
-      {/* Layer 1: Secondary surface depth plane (#111116) */}
+      {/* Layer 1: Secondary surface depth plane */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-5 top-7 bottom-3 rounded-2xl border border-border bg-bg-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] sm:inset-x-6 sm:top-8 sm:bottom-4"
+        className="absolute inset-x-5 top-7 bottom-3 rounded-2xl border border-border bg-bg-secondary [box-shadow:var(--shadow-card-inset)] sm:inset-x-6 sm:top-8 sm:bottom-4"
       />
 
-      {/* Layer 2: Primary card surface (#17171F) housing the portrait */}
+      {/* Layer 2: Primary card surface housing the portrait */}
       <motion.div
         style={prefersReducedMotion ? undefined : { x: midLayerX, y: midLayerY }}
-        className="absolute inset-x-7 top-4 bottom-6 rounded-2xl border border-border-accent/45 bg-surface p-2 shadow-[0_24px_54px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(167,139,250,0.14)] sm:inset-x-8 sm:top-5 sm:bottom-7 sm:p-2.5"
+        className="absolute inset-x-7 top-4 bottom-6 rounded-2xl border border-border-accent/45 bg-surface p-2 [box-shadow:var(--shadow-hero-card)] sm:inset-x-8 sm:top-5 sm:bottom-7 sm:p-2.5"
       >
         <div className="relative h-full w-full overflow-hidden rounded-xl border border-border/80 bg-[#0D0D12]">
           <Image
@@ -108,14 +108,14 @@ export function HeroVisual({ portraitAlt }: HeroVisualProps) {
             className="object-cover object-top"
           />
 
-          {/* Subtle portfolio surface vignette & violet rim harmonization */}
+          {/* Subtle dark studio vignette & rim harmonization */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(167,139,250,0.08),transparent_58%)] shadow-[inset_0_0_26px_rgba(11,11,15,0.55)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-bg/70 via-bg/20 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0b0b0f]/65 via-[#0b0b0f]/20 to-transparent"
           />
         </div>
       </motion.div>

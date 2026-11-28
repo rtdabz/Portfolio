@@ -88,7 +88,7 @@ export function LearningJourney({ data }: LearningJourneyProps) {
                     }
               }
               className={cn(
-                "group rounded-xl border border-border bg-bg-secondary p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-[color,background-color,border-color] duration-200 hover:border-border-accent hover:bg-surface/75",
+                "group rounded-xl border border-border bg-bg-secondary p-5 [box-shadow:var(--shadow-card-inset)] transition-[color,background-color,border-color] duration-200 hover:border-border-accent hover:bg-surface/75",
                 isOddLastOnTablet && "md:col-span-2 lg:col-span-1",
               )}
             >

@@ -21,7 +21,7 @@ export async function Footer() {
   return (
     <footer
       aria-label="Site footer"
-      className="border-t border-border bg-bg shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] print:hidden"
+      className="border-t border-border bg-bg [box-shadow:var(--shadow-card-inset)] print:hidden"
     >
       <Container className="py-10 sm:py-12 lg:py-14">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8 lg:gap-12">

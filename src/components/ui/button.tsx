@@ -9,7 +9,7 @@ const BUTTON_BASE_CLASSES =
 
 const BUTTON_VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent text-text-primary border border-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-accent/90 hover:border-accent-secondary/60",
+    "bg-accent text-on-accent border border-accent [box-shadow:var(--shadow-accent-btn)] hover:bg-accent/90 hover:border-accent-secondary/60",
   secondary:
     "bg-surface-elevated text-text-primary border border-border hover:bg-surface hover:border-accent/50",
   outline:

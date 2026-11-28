@@ -8,6 +8,7 @@ import { Menu, X } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { MobileNavMenu } from "@/components/layout/mobile-nav-menu";
 import { ResumeAction } from "@/components/layout/resume-action";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { useActiveSection } from "@/hooks/use-active-section";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { useScrolled } from "@/hooks/use-scrolled";
@@ -146,26 +147,33 @@ export function SiteHeaderClient({
 
               <div className="h-4 w-px bg-border" aria-hidden="true" />
 
-              <ResumeAction resume={resume} />
+              <div className="flex items-center gap-2.5">
+                <ResumeAction resume={resume} />
+                <ThemeToggle size="sm" />
+              </div>
             </div>
 
-            <motion.button
-              ref={toggleButtonRef}
-              type="button"
-              aria-expanded={isMobileMenuOpen}
-              aria-controls="mobile-navigation-panel"
-              aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              whileHover={prefersReducedMotion ? undefined : subtleButtonInteraction.whileHover}
-              whileTap={prefersReducedMotion ? undefined : subtleButtonInteraction.whileTap}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-text-primary hover:border-border-accent hover:bg-surface-elevated focus-ring lg:hidden"
-            >
-              {isMobileMenuOpen ? (
-                <X className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Menu className="h-5 w-5" aria-hidden="true" />
-              )}
-            </motion.button>
+            <div className="flex items-center gap-2 lg:hidden">
+              <ThemeToggle size="md" />
+
+              <motion.button
+                ref={toggleButtonRef}
+                type="button"
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="mobile-navigation-panel"
+                aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+                whileHover={prefersReducedMotion ? undefined : subtleButtonInteraction.whileHover}
+                whileTap={prefersReducedMotion ? undefined : subtleButtonInteraction.whileTap}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-text-primary hover:border-border-accent hover:bg-surface-elevated focus-ring"
+              >
+                {isMobileMenuOpen ? (
+                  <X className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-5 w-5" aria-hidden="true" />
+                )}
+              </motion.button>
+            </div>
           </Container>
         </motion.div>
       </header>

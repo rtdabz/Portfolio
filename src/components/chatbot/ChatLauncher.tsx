@@ -1,12 +1,13 @@
 "use client";
 
-import { motion } from "motion/react";
-import { MessageSquare, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { X } from "lucide-react";
+import { AssistantAvatar } from "@/components/chatbot/AssistantAvatar";
 import { usePortfolioChat } from "@/components/chatbot/chat-context";
 import { ChatWelcomePopup } from "@/components/chatbot/ChatWelcomePopup";
 import { CHATBOT_IDENTITY } from "@/data/chatbot-knowledge";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
-import { MOTION_EASING, subtleButtonInteraction } from "@/lib/animations";
+import { MOTION_EASING } from "@/lib/animations";
 import { cn } from "@/lib/cn";
 
 export function ChatLauncher() {
@@ -39,19 +40,77 @@ export function ChatLauncher() {
         }
         onClick={(event) => toggleChat(event.currentTarget)}
         whileHover={
-          prefersReducedMotion ? undefined : subtleButtonInteraction.whileHover
+          prefersReducedMotion
+            ? undefined
+            : {
+                y: -2,
+                scale: 1.04,
+                transition: { duration: 0.18, ease: MOTION_EASING },
+              }
         }
         whileTap={
-          prefersReducedMotion ? undefined : subtleButtonInteraction.whileTap
+          prefersReducedMotion
+            ? undefined
+            : {
+                scale: 0.95,
+                transition: { duration: 0.1, ease: MOTION_EASING },
+              }
         }
-        transition={{ duration: 0.16, ease: MOTION_EASING }}
-        className="pointer-events-auto inline-flex h-13 w-13 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-accent-secondary/45 bg-accent text-text-primary shadow-[0_12px_32px_rgba(0,0,0,0.65),0_0_0_1px_rgba(139,92,246,0.35),inset_0_1px_0_rgba(255,255,255,0.18)] transition-[background-color,border-color] duration-150 hover:border-accent-secondary/75 hover:bg-accent/90 focus-ring sm:h-14 sm:w-14"
-      >
-        {isOpen ? (
-          <X className="h-5 w-5" aria-hidden="true" />
-        ) : (
-          <MessageSquare className="h-5 w-5" aria-hidden="true" />
+        className={cn(
+          "group pointer-events-auto relative inline-flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full [box-shadow:var(--shadow-launcher)] transition-[background-color,border-color,box-shadow] duration-200 focus-ring sm:h-[60px] sm:w-[60px]",
+          isOpen
+            ? "border border-accent-secondary/55 bg-accent text-on-accent hover:border-accent-secondary/80 hover:bg-accent/90"
+            : "border-2 border-accent/80 bg-[#f6f3ff] p-0.5 hover:border-accent",
         )}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          {isOpen ? (
+            <motion.span
+              key="close-icon"
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, rotate: -45, scale: 0.75 }
+              }
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, rotate: 45, scale: 0.75 }
+              }
+              transition={{
+                duration: prefersReducedMotion ? 0.01 : 0.18,
+                ease: MOTION_EASING,
+              }}
+              className="inline-flex items-center justify-center"
+              aria-hidden="true"
+            >
+              <X className="h-5 w-5" />
+            </motion.span>
+          ) : (
+            <motion.span
+              key="assistant-avatar"
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.82 }
+              }
+              animate={{ opacity: 1, scale: 1 }}
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.82 }
+              }
+              transition={{
+                duration: prefersReducedMotion ? 0.01 : 0.18,
+                ease: MOTION_EASING,
+              }}
+              className="inline-flex h-full w-full items-center justify-center transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
+            >
+              <AssistantAvatar size="launcher" decorative />
+            </motion.span>
+          )}
+        </AnimatePresence>
       </motion.button>
     </div>
   );

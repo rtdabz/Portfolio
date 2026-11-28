@@ -73,7 +73,7 @@ export function ContactLinks({ content, channels }: ContactLinksProps) {
       whileInView="visible"
       viewport={VIEWPORT_CONFIG}
       variants={cardVariants}
-      className="rounded-2xl border border-border border-t-accent/55 bg-bg p-6 shadow-[inset_0_1px_0_rgba(167,139,250,0.12)] sm:p-8"
+      className="rounded-2xl border border-border border-t-accent/55 bg-bg p-6 [box-shadow:var(--shadow-card-accent-inset)] sm:p-8"
     >
       <div className="space-y-6">
         <div className="flex items-start gap-3.5">
@@ -148,7 +148,7 @@ export function ContactLinks({ content, channels }: ContactLinksProps) {
                               transition: { duration: 0.1, ease: MOTION_EASING },
                             }
                       }
-                      className="group/channel inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg-secondary text-text-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-border-accent hover:bg-surface hover:text-accent-secondary hover:shadow-[0_6px_18px_rgba(139,92,246,0.14)] focus-ring"
+                      className="group/channel inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg-secondary text-text-secondary [box-shadow:var(--shadow-card-inset)] transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-border-accent hover:bg-surface hover:text-accent-secondary hover:[box-shadow:var(--shadow-icon-hover)] focus-ring"
                     >
                       <ChannelIcon platform={channel.platform} />
                     </motion.a>

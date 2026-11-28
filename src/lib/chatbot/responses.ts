@@ -2,6 +2,8 @@ import {
   INITIAL_SUGGESTED_QUESTIONS,
   UNKNOWN_FALLBACK_MESSAGE,
 } from "@/data/chatbot-knowledge";
+import { getContactChannels } from "@/data/contact";
+import { RESUME_DATA } from "@/data/resume";
 import { getConfiguredSocialLinks } from "@/data/social";
 import { matchKnowledgeEntry } from "@/lib/chatbot/matching";
 import type { SocialLink } from "@/types/portfolio";
@@ -14,30 +16,72 @@ export interface AssistantReplyPayload {
 }
 
 function buildContactResponse(): AssistantReplyPayload {
-  const configuredLinks = getConfiguredSocialLinks();
+  const contactChannels = getContactChannels();
+  const emailChannel = contactChannels.find(
+    (channel) => channel.platform === "gmail",
+  );
+  const phoneNumber = RESUME_DATA.contact.phone.replace(/[^+\d]/g, "");
 
-  if (configuredLinks.length === 0) {
-    return {
-      content:
-        "I can help you prepare a contact inquiry right here in this chat.\n\nDirect email and social links (Email, GitHub, and LinkedIn) are not configured on the site yet, so starting a guided inquiry below is the easiest way to prepare your message for Richie.",
-      offerInquiry: true,
-      followUps: [
-        "What projects has Richie worked on?",
-        "Who is Richie Dadubo?",
-      ],
-    };
+  const actionLinks: SocialLink[] = [];
+
+  if (emailChannel) {
+    actionLinks.push({
+      platform: "email",
+      label: "Send an Email",
+      ariaLabel: emailChannel.ariaLabel,
+      href: emailChannel.href,
+    });
   }
 
-  const channelNames = configuredLinks.map((link) => link.label).join(", ");
+  if (phoneNumber) {
+    actionLinks.push({
+      platform: "phone",
+      label: `Call Richie (${phoneNumber})`,
+      ariaLabel: `Call Richie Dadubo at ${phoneNumber}`,
+      href: `tel:${phoneNumber}`,
+    });
+  }
+
+  for (const link of getConfiguredSocialLinks()) {
+    if (!actionLinks.some((existing) => existing.href === link.href)) {
+      actionLinks.push(link);
+    }
+  }
+
   return {
-    content: `You can reach Richie through his configured channels (${channelNames}) below, or I can guide you through preparing an inquiry right here.`,
-    links: configuredLinks,
+    content:
+      "You can reach Richie directly through any of the options below:\n\n" +
+      "• Send an Email — Open a direct email using the site's configured email integration.\n" +
+      `• Call Richie — Reach him directly by phone at ${phoneNumber}.\n` +
+      "• Start Contact Inquiry — Prepare and send a guided inquiry right here in this chat.",
+    links: actionLinks,
     offerInquiry: true,
     followUps: [
       "What projects has Richie worked on?",
       "What technologies does Richie use?",
     ],
   };
+}
+
+const REDUCED_MOTION_REPLY_DELAY_MS = 90;
+const BASE_REPLY_DELAY_MS = 400;
+const MAX_REPLY_DELAY_MS = 900;
+
+/**
+ * Computes a natural, responsive typing duration scaled gently by reply length
+ * without adding sluggish waits on longer messages.
+ */
+export function computeAssistantReplyDelayMs(
+  content: string,
+  prefersReducedMotion: boolean,
+): number {
+  if (prefersReducedMotion) {
+    return REDUCED_MOTION_REPLY_DELAY_MS;
+  }
+
+  const normalizedLength = content.trim().length;
+  const scaled = BASE_REPLY_DELAY_MS + Math.round(normalizedLength * 1.15);
+  return Math.min(MAX_REPLY_DELAY_MS, Math.max(BASE_REPLY_DELAY_MS, scaled));
 }
 
 /**

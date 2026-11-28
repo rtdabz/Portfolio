@@ -37,7 +37,7 @@ export function GitHubCommits({ commits }: GitHubCommitsProps) {
           No recent public commits found.
         </div>
       ) : (
-        <div className="rounded-2xl border border-border bg-bg p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] sm:p-5">
+        <div className="rounded-2xl border border-border bg-bg p-4 [box-shadow:var(--shadow-card-inset)] sm:p-5">
           <ul className="divide-y divide-border/70">
             {commits.map((commit) => (
               <li key={commit.sha} className="py-3 first:pt-0 last:pb-0">

@@ -38,7 +38,7 @@ export interface SocialLink {
   label: string;
   href: string;
   ariaLabel?: string;
-  platform: "github" | "linkedin" | "x" | "email" | "website";
+  platform: "github" | "linkedin" | "x" | "email" | "phone" | "website";
 }
 
 export type ProjectCategory =

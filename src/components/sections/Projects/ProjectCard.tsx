@@ -87,10 +87,10 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         className={cn(
           "group relative flex h-full flex-col rounded-2xl border p-4 transition-[color,background-color,border-color,box-shadow] duration-200 sm:p-5",
           project.featured
-            ? "border-border-accent/55 bg-surface shadow-[inset_0_1px_0_rgba(167,139,250,0.12)] hover:border-accent/70 hover:bg-surface-elevated/85"
-            : "border-border bg-bg-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] hover:border-border-accent hover:bg-surface/85",
+            ? "border-border-accent/55 bg-surface [box-shadow:var(--shadow-card-accent-inset)] hover:border-accent/70 hover:bg-surface-elevated/85"
+            : "border-border bg-bg-secondary [box-shadow:var(--shadow-card-inset)] hover:border-border-accent hover:bg-surface/85",
           redirectUrl &&
-            "cursor-pointer hover:border-accent/80 hover:shadow-[inset_0_1px_0_rgba(167,139,250,0.22),0_16px_36px_rgba(0,0,0,0.4)] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-accent-secondary has-[a:focus-visible]:ring-offset-2 has-[a:focus-visible]:ring-offset-bg",
+            "cursor-pointer hover:border-accent/80 hover:[box-shadow:var(--shadow-card-hover)] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-accent-secondary has-[a:focus-visible]:ring-offset-2 has-[a:focus-visible]:ring-offset-bg",
         )}
       >
         <ProjectVisual project={project} index={index} isHovered={isHovered} />

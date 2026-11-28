@@ -16,7 +16,7 @@ export function ResumeView() {
     <div className="flex-1 py-8 sm:py-12 lg:py-14 print:p-0">
       <Container className="max-w-[920px] print:max-w-none print:px-0">
         {/* Top Action Bar */}
-        <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-border bg-surface/85 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:flex-row sm:items-center sm:justify-between sm:px-5 print:hidden">
+        <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-border bg-surface/85 px-4 py-3.5 [box-shadow:var(--shadow-surface-header)] sm:flex-row sm:items-center sm:justify-between sm:px-5 print:hidden">
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/"
@@ -69,7 +69,7 @@ export function ResumeView() {
         {/* Resume Document Sheet */}
         <article
           aria-label="Richie Tampoy Dadubo sample resume"
-          className="overflow-hidden rounded-2xl border border-border bg-white text-[#1e293b] shadow-[0_24px_60px_rgba(0,0,0,0.55)] print:rounded-none print:border-none print:shadow-none"
+          className="overflow-hidden rounded-2xl border border-border bg-white text-[#1e293b] [box-shadow:var(--shadow-resume-sheet)] print:rounded-none print:border-none print:shadow-none"
         >
           <div className="grid grid-cols-1 md:grid-cols-12 print:grid-cols-12">
             {/* Left Sidebar Column */}
