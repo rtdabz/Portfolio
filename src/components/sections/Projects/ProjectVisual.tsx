@@ -14,6 +14,8 @@ interface ProjectVisualProps {
   project: ProjectItem;
   index: number;
   isHovered: boolean;
+  imageSizes?: string;
+  onGalleryOpenChange?: (isOpen: boolean) => void;
 }
 
 function SchedulingComposition() {
@@ -463,7 +465,13 @@ function StageBackdrop({ featured }: { featured?: boolean }) {
   );
 }
 
-export function ProjectVisual({ project, index, isHovered }: ProjectVisualProps) {
+export function ProjectVisual({
+  project,
+  index,
+  isHovered,
+  imageSizes = "(min-width: 768px) 48vw, 100vw",
+  onGalleryOpenChange,
+}: ProjectVisualProps) {
   const prefersReducedMotion = useReducedMotionPreference();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [galleryState, setGalleryState] = useState({
@@ -484,6 +492,7 @@ export function ProjectVisual({ project, index, isHovered }: ProjectVisualProps)
       return;
     }
     setGalleryState({ isOpen: true, index: 0, direction: 0 });
+    onGalleryOpenChange?.(true);
   };
 
   const handleNavigateGallery = useCallback(
@@ -499,7 +508,8 @@ export function ProjectVisual({ project, index, isHovered }: ProjectVisualProps)
 
   const handleCloseGallery = useCallback(() => {
     setGalleryState((previous) => ({ ...previous, isOpen: false }));
-  }, []);
+    onGalleryOpenChange?.(false);
+  }, [onGalleryOpenChange]);
 
   return (
     <>
@@ -541,7 +551,7 @@ export function ProjectVisual({ project, index, isHovered }: ProjectVisualProps)
                   alt={coverImage.alt}
                   width={coverImage.width ?? 1018}
                   height={coverImage.height ?? 521}
-                  sizes="(min-width: 768px) 48vw, 100vw"
+                  sizes={imageSizes}
                   className="h-auto max-h-full w-full rounded-lg border border-border/80 object-contain shadow-sm"
                 />
               ) : (
@@ -549,7 +559,7 @@ export function ProjectVisual({ project, index, isHovered }: ProjectVisualProps)
                   src={coverImage.src}
                   alt={coverImage.alt}
                   fill
-                  sizes="(min-width: 768px) 48vw, 100vw"
+                  sizes={imageSizes}
                   className="object-cover"
                 />
               )}

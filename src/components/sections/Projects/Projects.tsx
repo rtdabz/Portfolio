@@ -1,19 +1,19 @@
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
-import { ProjectCard } from "@/components/sections/Projects/ProjectCard";
+import { ProjectsCarousel } from "@/components/sections/Projects/ProjectsCarousel";
 import { ProjectsHeader } from "@/components/sections/Projects/ProjectsHeader";
 import { ViewAllProjectsLink } from "@/components/sections/Projects/ViewAllProjectsLink";
 import { SECTION_IDS } from "@/data/navigation";
 import {
   PROJECTS_HEADER,
   PROJECTS_NAVIGATION,
-  getFeaturedProjects,
+  filterProjects,
 } from "@/data/projects";
 
 const PROJECTS_HEADING_ID = "projects-heading";
 
 export function Projects() {
-  const featuredProjects = getFeaturedProjects();
+  const currentProjects = filterProjects("current");
 
   return (
     <Section
@@ -36,15 +36,7 @@ export function Projects() {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
-            {featuredProjects.map((project, index) => (
-              <ProjectCard
-                key={project.slug}
-                project={project}
-                index={index}
-              />
-            ))}
-          </div>
+          <ProjectsCarousel projects={currentProjects} />
         </div>
       </Container>
     </Section>

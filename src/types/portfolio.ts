@@ -128,6 +128,16 @@ export interface SkillCategoryItem {
 
 export type LearningThemeIconKey = "software" | "systems" | "design";
 
+export type JourneyMilestoneGroupId = "client" | "projects";
+
+export type JourneyMilestoneIconKey =
+  | "client"
+  | "scheduling"
+  | "pos"
+  | "records"
+  | "ai"
+  | "project";
+
 export interface ContributionEntry {
   id: string;
   title: string;
@@ -135,8 +145,31 @@ export interface ContributionEntry {
   context: string;
   contribution: string;
   status: ProjectStatus;
+  date?: string;
   description: string;
   technologies: readonly string[];
+  screenshot?: ProjectImageItem | null;
+  highlighted?: boolean;
+}
+
+export interface JourneyMilestone {
+  id: string;
+  group: JourneyMilestoneGroupId;
+  groupLabel: string;
+  icon: JourneyMilestoneIconKey;
+  title: string;
+  subtitle?: string;
+  category: string;
+  role: string;
+  date: string;
+  status: string;
+  description: string;
+  contributionsHeading?: string;
+  contributions: readonly string[];
+  technologies: readonly string[];
+  environment?: string;
+  client?: string;
+  screenshot?: ProjectImageItem | null;
   highlighted?: boolean;
 }
 

@@ -222,3 +222,47 @@ html.theme-transitioning :where([class*="[box-shadow:var(--shadow-"]) {
     }
   }
 }
+
+@keyframes journey-ticker-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@layer utilities {
+  .journey-ticker-mask {
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 5%,
+      #000 95%,
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 5%,
+      #000 95%,
+      transparent 100%
+    );
+  }
+
+  .journey-ticker-track {
+    animation: journey-ticker-scroll var(--ticker-duration, 16s) linear infinite;
+    will-change: transform;
+  }
+
+  .journey-ticker-viewport:hover .journey-ticker-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .journey-ticker-track {
+      animation: none;
+      transform: none;
+    }
+  }
+}
