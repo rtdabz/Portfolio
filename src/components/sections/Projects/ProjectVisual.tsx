@@ -298,6 +298,118 @@ function RetailPosComposition() {
   );
 }
 
+function FacilityAccessComposition() {
+  return (
+    <svg
+      viewBox="0 0 360 200"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="h-full w-full"
+    >
+      {/* Campus room & lab availability board */}
+      <rect
+        x="48"
+        y="30"
+        width="264"
+        height="140"
+        rx="10"
+        fill="var(--color-bg-secondary)"
+        stroke="var(--color-border)"
+        strokeWidth="1.25"
+      />
+
+      {/* Left classroom / lab slots */}
+      <rect x="64" y="46" width="110" height="50" rx="6" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1" />
+      <rect x="76" y="58" width="46" height="5" rx="2.5" fill="var(--color-border)" />
+      <rect x="76" y="72" width="76" height="10" rx="3" fill="var(--color-surface-elevated)" />
+
+      <rect
+        x="186"
+        y="46"
+        width="110"
+        height="50"
+        rx="6"
+        fill="var(--color-surface-elevated)"
+        stroke="var(--color-accent)"
+        strokeOpacity="0.5"
+        strokeWidth="1.25"
+      />
+      <circle cx="200" cy="61" r="3" fill="var(--color-accent-secondary)" />
+      <rect x="210" y="58.5" width="44" height="5" rx="2.5" fill="var(--color-accent-secondary)" fillOpacity="0.65" />
+      <rect x="198" y="72" width="84" height="10" rx="3" fill="var(--color-accent)" fillOpacity="0.18" />
+
+      {/* Bottom usage & reservation log timeline */}
+      <rect x="64" y="106" width="232" height="48" rx="6" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1" />
+      <rect x="78" y="118" width="64" height="5" rx="2.5" fill="var(--color-border)" />
+      <rect x="78" y="132" width="144" height="8" rx="4" fill="var(--color-surface-elevated)" />
+      <rect x="234" y="130" width="48" height="12" rx="4" fill="var(--color-accent)" fillOpacity="0.22" stroke="var(--color-accent)" strokeWidth="1" />
+    </svg>
+  );
+}
+
+function BankingConsoleComposition() {
+  return (
+    <svg
+      viewBox="0 0 360 200"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="h-full w-full"
+    >
+      {/* Java console window */}
+      <rect
+        x="52"
+        y="32"
+        width="256"
+        height="136"
+        rx="10"
+        fill="var(--color-bg-secondary)"
+        stroke="var(--color-border)"
+        strokeWidth="1.25"
+      />
+
+      {/* Console menu header */}
+      <line x1="52" y1="54" x2="308" y2="54" stroke="var(--color-border)" strokeWidth="1" />
+      <circle cx="68" cy="43" r="3" fill="var(--color-border)" />
+      <circle cx="79" cy="43" r="3" fill="var(--color-border)" />
+      <circle cx="90" cy="43" r="3" fill="var(--color-accent-secondary)" fillOpacity="0.65" />
+
+      {/* Left CLI option lines */}
+      <rect x="68" y="68" width="96" height="7" rx="3.5" fill="var(--color-accent-secondary)" fillOpacity="0.55" />
+      <rect x="68" y="84" width="118" height="6" rx="3" fill="var(--color-border)" />
+      <rect x="68" y="99" width="104" height="6" rx="3" fill="var(--color-border)" />
+      <rect x="68" y="114" width="112" height="6" rx="3" fill="var(--color-border)" />
+      <rect x="68" y="132" width="72" height="14" rx="4" fill="var(--color-surface-elevated)" stroke="var(--color-border)" strokeWidth="1" />
+
+      {/* Right account & transfer node */}
+      <rect
+        x="206"
+        y="68"
+        width="86"
+        height="34"
+        rx="6"
+        fill="var(--color-surface-elevated)"
+        stroke="var(--color-accent)"
+        strokeOpacity="0.45"
+        strokeWidth="1.25"
+      />
+      <rect x="218" y="79" width="38" height="5" rx="2.5" fill="var(--color-accent-secondary)" fillOpacity="0.6" />
+      <rect x="218" y="89" width="56" height="5" rx="2.5" fill="var(--color-border)" />
+
+      <path
+        d="M249 102 V116"
+        stroke="var(--color-accent-secondary)"
+        strokeOpacity="0.7"
+        strokeWidth="1.5"
+        strokeDasharray="3 3"
+      />
+
+      <rect x="206" y="116" width="86" height="34" rx="6" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1" />
+      <rect x="218" y="127" width="44" height="5" rx="2.5" fill="var(--color-border)" />
+      <rect x="218" y="137" width="52" height="5" rx="2.5" fill="var(--color-accent)" fillOpacity="0.35" />
+    </svg>
+  );
+}
+
 function AbstractThemeArtwork({ theme }: { theme: ProjectVisualTheme }) {
   switch (theme) {
     case "scheduling":
@@ -312,6 +424,10 @@ function AbstractThemeArtwork({ theme }: { theme: ProjectVisualTheme }) {
       return <TaskKanbanComposition />;
     case "retail-pos":
       return <RetailPosComposition />;
+    case "facility-access":
+      return <FacilityAccessComposition />;
+    case "banking-console":
+      return <BankingConsoleComposition />;
   }
 }
 

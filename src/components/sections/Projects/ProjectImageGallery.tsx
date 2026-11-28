@@ -14,6 +14,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { MOTION_EASING } from "@/lib/animations";
+import { wrapCircularIndex } from "@/lib/carousel";
 import { cn } from "@/lib/cn";
 import type { ProjectImageItem } from "@/types/portfolio";
 
@@ -33,13 +34,6 @@ interface ProjectImageGalleryProps {
 
 const SLIDE_OFFSET_PX = 42;
 const SWIPE_THRESHOLD_PX = 42;
-
-export function wrapGalleryIndex(index: number, total: number): number {
-  if (total <= 0) {
-    return 0;
-  }
-  return ((index % total) + total) % total;
-}
 
 export function ProjectImageGallery({
   isOpen,
@@ -63,7 +57,7 @@ export function ProjectImageGallery({
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const total = images.length;
-  const safeIndex = wrapGalleryIndex(activeIndex, total);
+  const safeIndex = wrapCircularIndex(activeIndex, total);
   const currentImage = images[safeIndex] ?? null;
   const hasMultipleImages = total > 1;
 
@@ -78,19 +72,19 @@ export function ProjectImageGallery({
     if (total <= 1) {
       return;
     }
-    onNavigate(wrapGalleryIndex(safeIndex - 1, total), -1);
+    onNavigate(wrapCircularIndex(safeIndex - 1, total), -1);
   }, [onNavigate, safeIndex, total]);
 
   const goToNext = useCallback(() => {
     if (total <= 1) {
       return;
     }
-    onNavigate(wrapGalleryIndex(safeIndex + 1, total), 1);
+    onNavigate(wrapCircularIndex(safeIndex + 1, total), 1);
   }, [onNavigate, safeIndex, total]);
 
   const goToIndex = useCallback(
     (targetIndex: number) => {
-      const normalized = wrapGalleryIndex(targetIndex, total);
+      const normalized = wrapCircularIndex(targetIndex, total);
       if (normalized === safeIndex) {
         return;
       }

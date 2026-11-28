@@ -44,9 +44,10 @@ export interface SocialLink {
 export type ProjectCategory =
   | "Web Application"
   | "Desktop Application"
+  | "Console Application"
   | "AI / Personal Project"
   | "Academic Task Management"
-  | "Retail Management";
+  | "Mini-Capstone Project";
 
 export type ProjectStatus = "In Development" | "Completed" | "Archived";
 
@@ -58,7 +59,9 @@ export type ProjectVisualTheme =
   | "records-system"
   | "voice-ai"
   | "task-kanban"
-  | "retail-pos";
+  | "retail-pos"
+  | "facility-access"
+  | "banking-console";
 
 export interface ProjectImageItem {
   src: string;
@@ -76,6 +79,7 @@ export interface ProjectItem {
   description: string;
   technologies: readonly string[];
   category: ProjectCategory;
+  tag?: string | null;
   status: ProjectStatus;
   group?: ProjectGroup;
   contribution?: string | null;
