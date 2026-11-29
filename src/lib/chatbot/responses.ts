@@ -1,4 +1,5 @@
 import {
+  APPOINTMENT_SCHEDULING,
   INITIAL_SUGGESTED_QUESTIONS,
   UNKNOWN_FALLBACK_MESSAGE,
 } from "@/data/chatbot-knowledge";
@@ -55,7 +56,9 @@ function buildContactResponse(): AssistantReplyPayload {
       "• Send an Email — Open a direct email using the site's configured email integration.\n" +
       `• Call Richie — Reach him directly by phone at ${phoneNumber}.\n` +
       "• Start Contact Inquiry — Prepare and send a guided inquiry right here in this chat.\n" +
-      "• Schedule a Meeting — Request an appointment for an Online (Google Meet) or Face-to-Face session.",
+      (APPOINTMENT_SCHEDULING.enabled
+        ? "• Schedule a Meeting — Request an appointment for an Online (Google Meet) or Face-to-Face session."
+        : `• Schedule a Meeting — ${APPOINTMENT_SCHEDULING.status}. ${APPOINTMENT_SCHEDULING.notice}`),
     links: actionLinks,
     offerInquiry: true,
     offerAppointment: true,

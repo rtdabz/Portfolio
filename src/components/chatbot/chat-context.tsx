@@ -12,6 +12,7 @@ import {
   type RefObject,
 } from "react";
 import {
+  APPOINTMENT_SCHEDULING,
   INITIAL_SUGGESTED_QUESTIONS,
   WELCOME_MESSAGE,
 } from "@/data/chatbot-knowledge";
@@ -324,6 +325,23 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       submittingInquiryRef.current ||
       submittingAppointmentRef.current
     ) {
+      return;
+    }
+    if (!APPOINTMENT_SCHEDULING.enabled) {
+      scheduleAssistantTurn({
+        content: APPOINTMENT_SCHEDULING.notice,
+        onDeliver: () => {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: nextId("assistant"),
+              sender: "assistant",
+              content: APPOINTMENT_SCHEDULING.notice,
+              offerInquiry: true,
+            },
+          ]);
+        },
+      });
       return;
     }
     resetContactState();

@@ -29,6 +29,14 @@ export const WELCOME_MESSAGE =
 export const UNKNOWN_FALLBACK_MESSAGE =
   "I'm not sure about that yet. I can help you explore Richie's background, projects, technical skills, or contact information. Which would you like to know?";
 
+export const APPOINTMENT_SCHEDULING = {
+  enabled: false,
+  suggestion: "Schedule a meeting with Richie",
+  status: "Coming soon",
+  notice:
+    "Meeting scheduling is still being implemented and integrated. Please contact Richie by email or start a contact inquiry in the meantime.",
+} as const;
+
 export const INITIAL_SUGGESTED_QUESTIONS: readonly string[] = [
   "Who is Richie Dadubo?",
   "What projects has Richie worked on?",
@@ -36,7 +44,7 @@ export const INITIAL_SUGGESTED_QUESTIONS: readonly string[] = [
   "What does Richie know about networking?",
   "What tools does Richie use for design?",
   "How can I contact Richie?",
-  "Schedule a meeting with Richie",
+  APPOINTMENT_SCHEDULING.suggestion,
 ] as const;
 
 export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
@@ -494,11 +502,13 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "face to face", weight: 11 },
       { term: "call", weight: 7 },
     ],
-    response:
-      "I can help you request and schedule an appointment with Richie!\n\n" +
-      "Here is how the appointment workflow works:\n" +
-      "1. Share your contact details and preferred meeting purpose so Richie can review and approve your request via email.\n" +
-      "2. Once approved, you'll receive an email link to continue scheduling right here — either an Online Session (with an auto-generated Google Meet link or another platform) or a Face-to-Face Session with an agreed meeting location.",
+    response: APPOINTMENT_SCHEDULING.enabled
+      ? "I can help you request and schedule an appointment with Richie!\n\n" +
+        "Here is how the appointment workflow works:\n" +
+        "1. Share your contact details and preferred meeting purpose so Richie can review and approve your request via email.\n" +
+        "2. Once approved, you'll receive an email link to continue scheduling right here — either an Online Session (with an auto-generated Google Meet link or another platform) or a Face-to-Face Session with an agreed meeting location."
+      : APPOINTMENT_SCHEDULING.notice,
+    offerInquiry: !APPOINTMENT_SCHEDULING.enabled,
     offerAppointment: true,
     followUps: [
       "How can I contact Richie?",

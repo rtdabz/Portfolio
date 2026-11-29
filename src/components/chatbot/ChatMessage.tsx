@@ -13,6 +13,7 @@ import {
   Phone,
 } from "lucide-react";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
+import { APPOINTMENT_SCHEDULING } from "@/data/chatbot-knowledge";
 import { MOTION_EASING } from "@/lib/animations";
 import { cn } from "@/lib/cn";
 import type { ChatMessageData, SocialLink } from "@/types/portfolio";
@@ -126,15 +127,27 @@ export function ChatMessage({
               {showAppointmentOfferAction && onStartAppointment && (
                 <button
                   type="button"
+                  disabled={!APPOINTMENT_SCHEDULING.enabled}
+                  title={
+                    !APPOINTMENT_SCHEDULING.enabled
+                      ? APPOINTMENT_SCHEDULING.notice
+                      : undefined
+                  }
                   onClick={onStartAppointment}
-                  className="group/appt inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-accent bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent [box-shadow:var(--shadow-accent-btn)] transition-[background-color,border-color] duration-150 hover:bg-accent/90 focus-ring"
+                  className="group/appt inline-flex cursor-pointer flex-wrap items-center gap-1.5 rounded-lg border border-accent bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent [box-shadow:var(--shadow-accent-btn)] transition-[background-color,border-color] duration-150 enabled:hover:bg-accent/90 focus-ring disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Schedule a Meeting</span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover/appt:translate-x-0.5 motion-reduce:group-hover/appt:translate-x-0"
-                    aria-hidden="true"
-                  />
+                  {APPOINTMENT_SCHEDULING.enabled ? (
+                    <ArrowRight
+                      className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover/appt:translate-x-0.5 motion-reduce:group-hover/appt:translate-x-0"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <span className="rounded border border-current/30 px-1.5 py-0.5 text-[0.625rem]">
+                      {APPOINTMENT_SCHEDULING.status}
+                    </span>
+                  )}
                 </button>
               )}
             </div>
