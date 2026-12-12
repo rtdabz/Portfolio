@@ -295,6 +295,7 @@ export function TechnologyLogo({
         </svg>
       );
 
+    case "gemini":
     case "geminiliveapi":
       return (
         <svg

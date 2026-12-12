@@ -96,46 +96,6 @@ export interface ProjectItem {
   caseStudyHref?: string | null;
 }
 
-export type SkillCategoryId =
-  | "development"
-  | "design"
-  | "tools"
-  | "ai-development"
-  | "systems"
-  | "networking"
-  | "infrastructure"
-  | "design-tools";
-
-export type SkillLogoKey =
-  | "html"
-  | "css"
-  | "javascript"
-  | "typescript"
-  | "react"
-  | "nextjs"
-  | "tailwind"
-  | "laravel"
-  | "windows"
-  | "figma"
-  | "git"
-  | "github"
-  | "replit";
-
-export interface SkillEntry {
-  name: string;
-  detail?: string;
-  logo?: SkillLogoKey;
-}
-
-export interface SkillCategoryItem {
-  id: SkillCategoryId;
-  title: string;
-  description: string;
-  tier: "primary" | "secondary";
-  projectsUsedIn?: readonly string[];
-  skills: readonly SkillEntry[];
-}
-
 export type LearningThemeIconKey = "software" | "systems" | "design";
 
 export type JourneyMilestoneGroupId = "client" | "projects";

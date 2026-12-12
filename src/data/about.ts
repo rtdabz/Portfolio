@@ -6,13 +6,11 @@ export interface AboutStory {
 export interface AboutEducationData {
   institution: string;
   degree: string;
-  description: string;
 }
 
 export interface AboutHeadingData {
   lead: string;
   highlight: string;
-  tail: string;
 }
 
 export interface AboutContentData {
@@ -30,19 +28,16 @@ export interface AboutContentData {
 export const ABOUT_CONTENT: AboutContentData = {
   eyebrow: "ABOUT ME",
   heading: {
-    lead: "An",
-    highlight: "IT student and developer",
-    tail: "with a broad technical foundation.",
+    lead: "I’m Richie,",
+    highlight: "an IT student and software developer.",
   },
   paragraphs: [
-    "I study Information Technology at Tagoloan Community College. Through capstone and personal projects, I’ve designed interfaces and built frontend and backend features for web and desktop applications. A short-term client engagement gave me experience in software testing, debugging, and UI refinement.",
-    "I’ve also practiced configuring networks, installing operating systems, and setting up servers and applications. That work helps me understand the systems that software runs on and how to troubleshoot when something goes wrong.",
+    "I lead backend development for TCCSched, our college capstone project. I build the APIs and scheduling rules that help staff spot class conflicts and find alternative time slots.",
+    "I’ve also designed interfaces for web and desktop apps and tested software for a client. Setting up networks and servers has taught me where to look when a problem goes beyond the code.",
   ],
   story: null,
   education: {
     institution: "Tagoloan Community College",
     degree: "Bachelor of Science in Information Technology (BSIT)",
-    description:
-      "My studies cover software development, networking, and the systems that support applications.",
   },
 };

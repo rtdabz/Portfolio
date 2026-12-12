@@ -1,20 +1,15 @@
+import { Check } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
-import { SkillCategory } from "@/components/sections/Skills/SkillCategory";
-import { SkillsHeader } from "@/components/sections/Skills/SkillsHeader";
+import { SectionHeader } from "@/components/layout/section-header";
+import { MotionReveal } from "@/components/ui/motion";
 import { SECTION_IDS } from "@/data/navigation";
-import { SKILL_CATEGORIES, SKILLS_HEADER } from "@/data/skills";
+import { IT_SKILLS, TOOL_GROUPS } from "@/data/skills";
+import { SkillCategory } from "./SkillCategory";
 
 const SKILLS_HEADING_ID = "skills-heading";
 
 export function Skills() {
-  const primaryCategories = SKILL_CATEGORIES.filter(
-    (category) => category.tier === "primary",
-  );
-  const secondaryCategories = SKILL_CATEGORIES.filter(
-    (category) => category.tier === "secondary",
-  );
-
   return (
     <Section
       id={SECTION_IDS.skills}
@@ -23,46 +18,34 @@ export function Skills() {
       aria-labelledby={SKILLS_HEADING_ID}
     >
       <Container>
-        <div className="space-y-8">
-          <SkillsHeader
-            header={SKILLS_HEADER}
-            headingId={SKILLS_HEADING_ID}
-          />
+        <SectionHeader
+          eyebrow="Technical skills"
+          heading="My toolkit and IT skills"
+          headingId={SKILLS_HEADING_ID}
+        />
+        <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {TOOL_GROUPS.map((group) => (
+            <SkillCategory key={group.title} {...group} />
+          ))}
+        </div>
 
-          <div className="space-y-6 lg:space-y-7">
-            {primaryCategories.length > 0 && (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
-                {primaryCategories.map((category, index) => {
-                  const isOddLastOnTablet =
-                    primaryCategories.length % 2 === 1 &&
-                    index === primaryCategories.length - 1;
-
-                  return (
-                    <SkillCategory
-                      key={category.id}
-                      category={category}
-                      index={index}
-                      className={
-                        isOddLastOnTablet ? "md:col-span-2 lg:col-span-1" : undefined
-                      }
-                    />
-                  );
-                })}
-              </div>
-            )}
-
-            {secondaryCategories.length > 0 && (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-7">
-                {secondaryCategories.map((category, index) => (
-                  <SkillCategory
-                    key={category.id}
-                    category={category}
-                    index={index}
-                  />
+        <div className="mt-8 grid gap-7 md:grid-cols-3 md:gap-4">
+          {IT_SKILLS.map(({ title, icon: Icon, tasks }) => (
+            <MotionReveal key={title} className="border-t border-border pt-5 lg:px-4">
+              <h3 className="flex items-center gap-3 text-base font-semibold tracking-tight text-text-primary lg:text-lg">
+                <Icon aria-hidden="true" className="size-5 shrink-0 text-accent-secondary" />
+                {title}
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm leading-5 text-text-secondary">
+                {tasks.map((task) => (
+                  <li key={task} className="flex items-start gap-3">
+                    <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent-secondary" />
+                    {task}
+                  </li>
                 ))}
-              </div>
-            )}
-          </div>
+              </ul>
+            </MotionReveal>
+          ))}
         </div>
       </Container>
     </Section>

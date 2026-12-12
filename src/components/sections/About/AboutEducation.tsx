@@ -29,25 +29,19 @@ export function AboutEducation({ education, variants }: AboutEducationProps) {
               transition: { duration: 0.18, ease: MOTION_EASING },
             }
       }
-      className="group rounded-2xl border border-border border-t-accent/45 bg-bg p-5 [box-shadow:var(--shadow-card-accent-inset)] transition-[color,background-color,border-color] duration-200 hover:border-border-accent hover:bg-surface/75 sm:p-6"
+      className="group rounded-2xl border border-border border-t-accent/45 bg-bg p-4 [box-shadow:var(--shadow-card-accent-inset)] transition-[color,background-color,border-color] duration-200 hover:border-border-accent hover:bg-surface/75 sm:p-5"
     >
-      <div className="flex items-start gap-3.5 sm:gap-4">
-        <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-accent/60 bg-accent/10 text-accent-secondary transition-colors duration-200 group-hover:border-border-accent group-hover:bg-accent/15 group-hover:text-text-primary">
-          <GraduationCap className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <div className="flex items-center gap-3.5 sm:gap-4">
+        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-accent/60 bg-accent/10 text-accent-secondary transition-colors duration-200 group-hover:border-border-accent group-hover:bg-accent/15 group-hover:text-text-primary">
+          <GraduationCap className="h-5 w-5 shrink-0" aria-hidden="true" />
         </span>
 
-        <div className="min-w-0 space-y-2.5">
-          <div className="space-y-0.5">
-            <h3 className="text-base font-semibold tracking-[-0.015em] text-text-primary sm:text-[1.0625rem]">
-              {education.institution}
-            </h3>
-            <p className="text-sm font-medium text-accent-secondary">
-              {education.degree}
-            </p>
-          </div>
-
-          <p className="text-sm leading-[1.68] text-text-secondary">
-            {education.description}
+        <div className="min-w-0 space-y-1">
+          <h3 className="text-base font-semibold tracking-[-0.015em] text-text-primary sm:text-[1.0625rem]">
+            {education.institution}
+          </h3>
+          <p className="text-sm font-medium text-accent-secondary">
+            {education.degree}
           </p>
         </div>
       </div>

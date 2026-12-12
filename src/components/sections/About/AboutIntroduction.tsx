@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import Image from "next/image";
 import { AboutEducation } from "@/components/sections/About/AboutEducation";
 import type { AboutContentData } from "@/data/about";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
@@ -50,15 +51,14 @@ export function AboutIntroduction({
   );
 
   return (
-    <div className="grid grid-cols-1 gap-8 md:gap-10 lg:grid-cols-12 lg:items-start lg:gap-12 xl:gap-16">
-      {/* Left Column — Eyebrow & Static Heading */}
+    <div className="grid gap-6 lg:grid-cols-[2fr_3fr] lg:grid-rows-[auto_auto] lg:gap-x-16 xl:gap-x-24">
       <motion.div
         initial={prefersReducedMotion ? false : "hidden"}
         animate={prefersReducedMotion ? "visible" : undefined}
         whileInView={prefersReducedMotion ? undefined : "visible"}
         viewport={VIEWPORT_CONFIG}
         variants={headingContainerVariants}
-        className="flex flex-col items-start space-y-4 lg:col-span-6"
+        className="space-y-3 lg:col-start-2 lg:self-end"
       >
         <motion.div
           variants={eyebrowVariants}
@@ -73,28 +73,41 @@ export function AboutIntroduction({
         <motion.h2
           id={headingId}
           variants={titleVariants}
-          className="text-[1.625rem] font-semibold leading-[1.16] tracking-[-0.025em] text-text-primary sm:text-3xl lg:text-[2.125rem] xl:text-[2.5rem]"
+          className="max-w-[26ch] text-balance text-[1.875rem] font-semibold leading-[1.16] tracking-[-0.025em] text-text-primary sm:text-3xl lg:text-[2.125rem] xl:text-[2.75rem]"
         >
           <span>{heading.lead} </span>
           <span className="text-accent-secondary">{heading.highlight}</span>
-          <span className="block">{heading.tail}</span>
         </motion.h2>
-
-        <motion.span
-          variants={eyebrowVariants}
-          className="hidden h-px w-12 bg-border-accent lg:block"
-          aria-hidden="true"
-        />
       </motion.div>
 
-      {/* Right Column — Introduction Narrative */}
+      <motion.figure
+        initial={prefersReducedMotion ? false : "hidden"}
+        animate={prefersReducedMotion ? "visible" : undefined}
+        whileInView={prefersReducedMotion ? undefined : "visible"}
+        viewport={VIEWPORT_CONFIG}
+        variants={titleVariants}
+        className="relative isolate aspect-square w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-bg sm:aspect-[6/5] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:aspect-auto lg:min-h-[26rem] xl:min-h-[31rem]"
+      >
+        <Image
+          src="/images/richie-capstone-defense.webp"
+          alt="Richie holding the project documentation and a laptop displaying TCCSched"
+          fill
+          sizes="(min-width: 1440px) 512px, (min-width: 1024px) 36vw, (min-width: 560px) 512px, 94vw"
+          className="object-cover object-[50%_55%]"
+        />
+        <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/95 via-black/65 to-transparent px-6 pt-20 pb-6 text-white sm:px-8 sm:pb-8">
+          <span className="block text-xs font-semibold tracking-[0.14em] text-violet-200 uppercase">TCCSched</span>
+          <span className="mt-1 block text-xl font-semibold tracking-tight">Capstone final defense</span>
+        </figcaption>
+      </motion.figure>
+
       <motion.div
         initial={prefersReducedMotion ? false : "hidden"}
         animate={prefersReducedMotion ? "visible" : undefined}
         whileInView={prefersReducedMotion ? undefined : "visible"}
         viewport={VIEWPORT_CONFIG}
         variants={narrativeStaggerVariants}
-        className="max-w-[66ch] space-y-5 lg:col-span-6 lg:pt-8"
+        className="max-w-[66ch] space-y-5 lg:col-start-2 lg:self-start"
       >
         {paragraphs.map((paragraph, index) => (
           <motion.p
