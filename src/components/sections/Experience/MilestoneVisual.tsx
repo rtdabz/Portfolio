@@ -14,6 +14,7 @@ const ProjectImageGallery = dynamic(
 interface MilestoneVisualProps {
   milestone: JourneyMilestone;
   formattedPosition: string;
+  onSelect?: () => void;
   onGalleryOpenChange?: (isOpen: boolean) => void;
 }
 
@@ -82,6 +83,7 @@ function VoiceAiDiagram() {
 export function MilestoneVisual({
   milestone,
   formattedPosition,
+  onSelect,
   onGalleryOpenChange,
 }: MilestoneVisualProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -115,8 +117,8 @@ export function MilestoneVisual({
           <button
             ref={triggerRef}
             type="button"
-            onClick={handleOpenGallery}
-            aria-label={`View ${milestone.title} screenshot`}
+            onClick={onSelect ?? handleOpenGallery}
+            aria-label={onSelect ? `Show ${milestone.title}` : `View ${milestone.title} screenshot`}
             className="group/visual relative z-10 block h-full w-full cursor-pointer overflow-hidden rounded-xl text-left focus-ring"
           >
             <div
@@ -127,30 +129,32 @@ export function MilestoneVisual({
             >
               {isContainedImage ? (
                 <Image
+                  draggable={false}
                   src={screenshot.src}
                   alt={screenshot.alt}
                   width={screenshot.width ?? 1024}
                   height={screenshot.height ?? 521}
-                  sizes="(min-width: 1280px) 620px, (min-width: 768px) 46vw, 92vw"
+                  sizes="(min-width: 1280px) 740px, (min-width: 1024px) 54vw, 78vw"
                   className="h-auto max-h-full w-full rounded-lg border border-border/80 object-contain shadow-sm transition-transform duration-300 group-hover/visual:scale-[1.02] motion-reduce:group-hover/visual:scale-100"
                 />
               ) : (
                 <Image
+                  draggable={false}
                   src={screenshot.src}
                   alt={screenshot.alt}
                   fill
-                  sizes="(min-width: 1280px) 620px, (min-width: 768px) 46vw, 92vw"
+                  sizes="(min-width: 1280px) 740px, (min-width: 1024px) 54vw, 78vw"
                   className="object-cover transition-transform duration-300 group-hover/visual:scale-[1.02] motion-reduce:group-hover/visual:scale-100"
                 />
               )}
             </div>
 
-            <span
+            {!onSelect && <span
               aria-hidden="true"
               className="pointer-events-none absolute top-2.5 right-2.5 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border border-border-accent/60 bg-bg-secondary/90 text-text-primary opacity-0 shadow-sm backdrop-blur-md transition-opacity duration-200 group-hover/visual:opacity-100 group-focus-visible/visual:opacity-100"
             >
               <Expand className="h-3.5 w-3.5 text-accent-secondary" />
-            </span>
+            </span>}
           </button>
         ) : (
           <div className="relative h-full w-full">
