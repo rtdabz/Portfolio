@@ -58,6 +58,38 @@ export function validateEmailAddress(input: string): FieldValidationResult {
   return { valid: true, value: trimmed };
 }
 
+function twoDigits(value: number) {
+  return String(value).padStart(2, "0");
+}
+
+export function localDateInput(date: Date) {
+  return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
+}
+
+export function isValidDateInput(value: string) {
+  const date = new Date(value + "T00:00Z");
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+// Keep the visitor's wall time and the UTC offset on the selected day.
+export function preferredTimeInput(day: string, time: string) {
+  const date = new Date(`${day}T${time}`);
+  const clock = `${twoDigits(date.getHours())}:${twoDigits(date.getMinutes())}`;
+  if (localDateInput(date) !== day || clock !== time) return null;
+
+  const offset = -date.getTimezoneOffset();
+  const hours = twoDigits(Math.floor(Math.abs(offset) / 60));
+  const minutes = twoDigits(Math.abs(offset) % 60);
+  return `${day}T${time}${offset < 0 ? "-" : "+"}${hours}:${minutes}`;
+}
+
+export function isFuturePreference(value: unknown): value is string {
+  return typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00)$/.test(value) &&
+    isValidDateInput(value.slice(0, 10)) && Date.parse(value) > Date.now();
+}
+
 export function validateSubject(input: string): FieldValidationResult {
   const trimmed = input.trim();
   if (trimmed.length > 160 || /[\r\n\0]/.test(trimmed)) {
@@ -100,12 +132,16 @@ export const CONTACT_FLOW_PROMPTS: Record<
   string
 > = {
   collecting_name:
-    "I'd be happy to help you prepare an inquiry for Richie. I'll collect only your name, email address, inquiry type, an optional subject, and your message so you can review everything before sending — and you can edit or cancel at any time.\n\nFirst, what is your full name?",
+    "Let's prepare your inquiry for Richie. You can suggest a date and time for a reply and review everything before sending.\n\nFirst, what is your full name?",
   collecting_email: "Thanks! What is your email address?",
   collecting_phone: "What contact number can Richie reach you at?",
   collecting_inquiry_type: "What type of inquiry is this? Choose an option below:",
   collecting_subject:
     "Would you like to add a subject for your inquiry? You can type one or skip this step.",
+  collecting_date:
+    "When would you like Richie to follow up? Pick a date or skip to your message. This is a preference and doesn't reserve a meeting.",
+  collecting_time:
+    "What time works best for you on that date? Choose a time in your local time zone.",
   collecting_purpose:
     "What is your preferred meeting purpose? Choose a suggestion below or type your own:",
   collecting_message:
@@ -142,11 +178,13 @@ export const CONTACT_FLOW_PROMPTS: Record<
 export const CONTACT_STEP_METADATA: Partial<
   Record<ContactFlowStep, { stepNumber: number; totalSteps: number; label: string }>
 > = {
-  collecting_name: { stepNumber: 1, totalSteps: 5, label: "Full Name" },
-  collecting_email: { stepNumber: 2, totalSteps: 5, label: "Email Address" },
-  collecting_inquiry_type: { stepNumber: 3, totalSteps: 5, label: "Inquiry Type" },
-  collecting_subject: { stepNumber: 4, totalSteps: 5, label: "Subject (Optional)" },
-  collecting_message: { stepNumber: 5, totalSteps: 5, label: "Message" },
+  collecting_name: { stepNumber: 1, totalSteps: 7, label: "Full Name" },
+  collecting_email: { stepNumber: 2, totalSteps: 7, label: "Email Address" },
+  collecting_inquiry_type: { stepNumber: 3, totalSteps: 7, label: "Inquiry Type" },
+  collecting_subject: { stepNumber: 4, totalSteps: 7, label: "Subject (Optional)" },
+  collecting_date: { stepNumber: 5, totalSteps: 7, label: "Preferred Date" },
+  collecting_time: { stepNumber: 6, totalSteps: 7, label: "Preferred Time" },
+  collecting_message: { stepNumber: 7, totalSteps: 7, label: "Message" },
 };
 
 const APPOINTMENT_COLLECTION_METADATA: Partial<
@@ -185,10 +223,12 @@ export function getPreviousContactStep(
       return "collecting_inquiry_type";
     case "collecting_purpose":
       return "collecting_inquiry_type";
+    case "collecting_date":
+      return "collecting_subject";
+    case "collecting_time":
+      return "collecting_date";
     case "collecting_message":
-      return mode === "appointment"
-        ? "collecting_purpose"
-        : "collecting_subject";
+      return mode === "appointment" ? "collecting_purpose" : "collecting_time";
     case "reviewing":
       return "collecting_message";
     case "scheduling_platform":

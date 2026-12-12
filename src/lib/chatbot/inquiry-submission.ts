@@ -1,5 +1,9 @@
 import type { ContactInquiryDraft } from "@/types/portfolio";
 
+export function formatPreferredTime(value: string) {
+  return `${value.slice(0, 10)} at ${value.slice(11, 16)} (UTC${value.slice(16)})`;
+}
+
 export function formatInquirySummaryText(payload: ContactInquiryDraft): string {
   const lines = [
     `Name: ${payload.fullName}`,
@@ -9,6 +13,10 @@ export function formatInquirySummaryText(payload: ContactInquiryDraft): string {
 
   if (payload.subject) {
     lines.push(`Subject: ${payload.subject}`);
+  }
+
+  if (payload.preferredAt) {
+    lines.push(`Preferred follow-up: ${formatPreferredTime(payload.preferredAt)}`);
   }
 
   lines.push("", "Message:", payload.message);

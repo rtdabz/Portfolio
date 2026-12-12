@@ -166,6 +166,8 @@ export type ContactFlowStep =
   | "collecting_phone"
   | "collecting_inquiry_type"
   | "collecting_subject"
+  | "collecting_date"
+  | "collecting_time"
   | "collecting_purpose"
   | "collecting_message"
   | "reviewing"
@@ -195,6 +197,7 @@ export interface ContactInquiryDraft {
   email: string;
   inquiryType: InquiryTypeOption | "";
   subject: string;
+  preferredAt?: string;
   message: string;
 }
 

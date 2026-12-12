@@ -44,13 +44,17 @@ import {
   isAffirmativeAppointmentOfferReply,
   isAffirmativeInquiryOfferReply,
   isCancelContactFlowReply,
+  isFuturePreference,
+  isValidDateInput,
+  localDateInput,
+  preferredTimeInput,
   validateEmailAddress,
   validateFullName,
   validateInquiryMessage,
   validateSubject,
   type InquiryMode,
 } from "@/lib/chatbot/contact-flow";
-import { submitPortfolioInquiry } from "@/lib/chatbot/inquiry-submission";
+import { formatPreferredTime, submitPortfolioInquiry } from "@/lib/chatbot/inquiry-submission";
 import {
   computeAssistantReplyDelayMs,
   getAssistantResponse,
@@ -103,10 +107,10 @@ interface ChatContextValue {
   cancelContactFlow: () => void;
   goToPreviousContactStep: () => void;
   editContactField: (step: ContactFlowStep) => void;
-  submitContactStepInput: (rawInput: string) => boolean;
+  submitContactStepInput: (rawInput: string, skip?: boolean) => boolean;
   selectInquiryType: (option: InquiryTypeOption) => void;
   selectMeetingPurpose: (purpose: string) => void;
-  skipInquirySubject: () => void;
+  pendingDate: string;
   confirmAndSendInquiry: () => void;
   finishContactFlow: () => void;
   clearValidationError: () => void;
@@ -146,6 +150,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   const [contactStep, setContactStep] = useState<ContactFlowStep>("idle");
   const [inquiryMode, setInquiryMode] = useState<InquiryMode>("contact");
+  const [pendingDate, setPendingDate] = useState("");
   const [inquiryDraft, setInquiryDraft] = useState<ContactInquiryDraft>(
     createEmptyInquiryDraft,
   );
@@ -269,6 +274,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const resetContactState = useCallback(() => {
     setContactStep("idle");
     setInquiryMode("contact");
+    setPendingDate("");
     setInquiryDraft(createEmptyInquiryDraft());
     setAppointmentDraft(createEmptyAppointmentDraft());
     setAppointmentSession(null);
@@ -414,7 +420,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setInquiryValidationError(null);
     setSchedulingError(null);
 
-    if (editingSingleField) {
+    if (editingSingleField && contactStep !== "collecting_time") {
+      setPendingDate("");
       setEditingSingleField(null);
       setContactStep("reviewing");
       return;
@@ -425,7 +432,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       inquiryMode,
     );
 
-    if (contactStep === "scheduling_slot") {
+    if (contactStep === "collecting_message" && inquiryMode === "contact" && !inquiryDraft.preferredAt) {
+      previousStep = "collecting_date";
+    } else if (contactStep === "scheduling_slot") {
       previousStep =
         schedulingMode === "online" ? "scheduling_platform" : "scheduling_mode";
     } else if (contactStep === "scheduling_review") {
@@ -457,6 +466,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, [
     contactStep,
     editingSingleField,
+    inquiryDraft.preferredAt,
     inquiryMode,
     messageMeta,
     scheduleAssistantTurn,
@@ -647,7 +657,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   );
 
   const submitContactStepInput = useCallback(
-    (rawInput: string): boolean => {
+    (rawInput: string, skip = false): boolean => {
       if (
         isTypingRef.current ||
         submittingInquiryRef.current ||
@@ -779,30 +789,57 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         return true;
       }
 
-      if (contactStep === "collecting_subject") {
-        const result = validateSubject(rawInput);
-        if (!result.valid) {
-          setInquiryValidationError(result.error ?? "Invalid subject.");
-          return false;
+      if (
+        contactStep === "collecting_subject" ||
+        contactStep === "collecting_date" ||
+        contactStep === "collecting_time"
+      ) {
+        let nextStep: ContactFlowStep = editingSingleField ? "reviewing" : "collecting_message";
+        let visitorEcho: string;
+
+        if (contactStep === "collecting_subject") {
+          const result = validateSubject(rawInput);
+          if (!result.valid) {
+            setInquiryValidationError(result.error ?? "Invalid subject.");
+            return false;
+          }
+          setInquiryDraft((prev) => ({ ...prev, subject: result.value }));
+          visitorEcho = result.value || "Skipped subject";
+          if (!editingSingleField) nextStep = "collecting_date";
+        } else if (skip) {
+          setPendingDate("");
+          setInquiryDraft((prev) => ({ ...prev, preferredAt: undefined }));
+          visitorEcho = "No preferred date or time";
+        } else if (contactStep === "collecting_date") {
+          if (!isValidDateInput(rawInput) || rawInput < localDateInput(new Date())) {
+            setInquiryValidationError("Choose today or a later date.");
+            return false;
+          }
+          setPendingDate(rawInput);
+          visitorEcho = rawInput;
+          nextStep = "collecting_time";
+        } else {
+          const day = pendingDate || inquiryDraft.preferredAt?.slice(0, 10) || "";
+          const preferredAt = preferredTimeInput(day, rawInput);
+          if (!isFuturePreference(preferredAt)) {
+            setInquiryValidationError("Choose a valid time in the future or go back to change the date.");
+            return false;
+          }
+          setPendingDate("");
+          setInquiryDraft((prev) => ({ ...prev, preferredAt }));
+          visitorEcho = formatPreferredTime(preferredAt);
         }
         setInquiryValidationError(null);
-        setInquiryDraft((prev) => ({ ...prev, subject: result.value }));
-
-        const visitorEcho = result.value || "Skipped subject";
         setMessages((prev) => [
           ...prev,
           { ...messageMeta("visitor"), sender: "visitor", content: visitorEcho },
         ]);
-
-        const nextStep: ContactFlowStep = editingSingleField
-          ? "reviewing"
-          : "collecting_message";
         const prompt = CONTACT_FLOW_PROMPTS[nextStep];
 
         scheduleAssistantTurn({
           content: prompt,
           onDeliver: () => {
-            if (editingSingleField) {
+            if (nextStep === "reviewing") {
               setEditingSingleField(null);
             }
             setContactStep(nextStep);
@@ -959,6 +996,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     [
       cancelContactFlow,
       contactStep,
+      pendingDate,
+      inquiryDraft.preferredAt,
       editingSingleField,
       inquiryMode,
       messageMeta,
@@ -1054,41 +1093,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     },
     [editingSingleField, messageMeta, scheduleAssistantTurn],
   );
-
-  const skipInquirySubject = useCallback(() => {
-    if (isTypingRef.current || submittingInquiryRef.current) {
-      return;
-    }
-    setInquiryValidationError(null);
-    setInquiryDraft((prev) => ({ ...prev, subject: "" }));
-    setMessages((prev) => [
-      ...prev,
-      { ...messageMeta("visitor"), sender: "visitor", content: "Skipped subject" },
-    ]);
-
-    const nextStep: ContactFlowStep = editingSingleField
-      ? "reviewing"
-      : "collecting_message";
-    const prompt = CONTACT_FLOW_PROMPTS[nextStep];
-
-    scheduleAssistantTurn({
-      content: prompt,
-      onDeliver: () => {
-        if (editingSingleField) {
-          setEditingSingleField(null);
-        }
-        setContactStep(nextStep);
-        setMessages((prev) => [
-          ...prev,
-          {
-            ...messageMeta("assistant"),
-            sender: "assistant",
-            content: prompt,
-          },
-        ]);
-      },
-    });
-  }, [editingSingleField, messageMeta, scheduleAssistantTurn]);
 
   const confirmAndSendInquiry = useCallback(async () => {
     if (
@@ -1702,7 +1706,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       submitContactStepInput,
       selectInquiryType,
       selectMeetingPurpose,
-      skipInquirySubject,
+      pendingDate,
       confirmAndSendInquiry,
       finishContactFlow,
       clearValidationError,
@@ -1765,7 +1769,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       selectTimeSlot,
       selectedSlot,
       sendMessage,
-      skipInquirySubject,
+      pendingDate,
       startAppointmentFlow,
       startCancelAppointment,
       startContactFlow,

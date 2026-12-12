@@ -1,5 +1,6 @@
 import { INQUIRY_TYPE_OPTIONS } from "@/data/chatbot-knowledge";
 import {
+  isFuturePreference,
   validateEmailAddress,
   validateFullName,
   validateInquiryMessage,
@@ -68,7 +69,7 @@ async function readInquiry(request: Request): Promise<ContactInquiryDraft | stri
     return "Please submit a valid inquiry.";
   }
 
-  const { fullName, email, inquiryType, subject = "", message } =
+  const { fullName, email, inquiryType, subject = "", preferredAt, message } =
     body as Partial<Record<keyof ContactInquiryDraft, unknown>>;
   if (
     typeof fullName !== "string" ||
@@ -77,6 +78,10 @@ async function readInquiry(request: Request): Promise<ContactInquiryDraft | stri
     typeof message !== "string"
   ) {
     return "Please submit a valid inquiry.";
+  }
+
+  if (preferredAt !== undefined && !isFuturePreference(preferredAt)) {
+    return "Please edit your preferred date and time to choose a future time or skip it.";
   }
 
   const validInquiryType = INQUIRY_TYPE_OPTIONS.find((option) => option === inquiryType);
@@ -96,6 +101,7 @@ async function readInquiry(request: Request): Promise<ContactInquiryDraft | stri
     email: emailResult.value,
     inquiryType: validInquiryType,
     subject: subjectResult.value,
+    preferredAt,
     message: messageResult.value,
   };
 }

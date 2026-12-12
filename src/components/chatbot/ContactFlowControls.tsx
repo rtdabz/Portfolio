@@ -17,12 +17,14 @@ import {
   SkipForward,
   X,
 } from "lucide-react";
+import { formatPreferredTime } from "@/lib/chatbot/inquiry-submission";
 import { usePortfolioChat } from "@/components/chatbot/chat-context";
 import { INQUIRY_TYPE_OPTIONS } from "@/data/chatbot-knowledge";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { MOTION_EASING } from "@/lib/animations";
 import {
   getContactStepMetadata,
+  localDateInput,
   type InquiryMode,
 } from "@/lib/chatbot/contact-flow";
 import { formatInquirySummaryText } from "@/lib/chatbot/inquiry-submission";
@@ -68,6 +70,7 @@ const CONTACT_EDITABLE_FIELDS: readonly {
   { step: "collecting_email", label: "Email" },
   { step: "collecting_inquiry_type", label: "Type" },
   { step: "collecting_subject", label: "Subject" },
+  { step: "collecting_date", label: "Date & time" },
   { step: "collecting_message", label: "Message" },
 ] as const;
 
@@ -172,6 +175,15 @@ export function InquiryReviewCard() {
               </dd>
             </div>
           )
+        )}
+
+        {!isAppointment && inquiryDraft.preferredAt && (
+          <div>
+            <dt className="text-[0.6875rem] font-medium text-text-muted">Preferred follow-up</dt>
+            <dd className="mt-0.5 font-medium text-text-primary">
+              {formatPreferredTime(inquiryDraft.preferredAt)}
+            </dd>
+          </div>
         )}
 
         <div>
@@ -309,6 +321,7 @@ function getStepDraftValue(
   inquiryDraft: ContactInquiryDraft,
   appointmentDraft: AppointmentRequestDraft,
   meetingLocationDraft: string,
+  pendingDate: string,
 ): string {
   const isAppointment = inquiryMode === "appointment";
   switch (contactStep) {
@@ -320,6 +333,10 @@ function getStepDraftValue(
       return appointmentDraft.contactNumber;
     case "collecting_subject":
       return inquiryDraft.subject;
+    case "collecting_date":
+      return pendingDate || inquiryDraft.preferredAt?.slice(0, 10) || "";
+    case "collecting_time":
+      return inquiryDraft.preferredAt?.slice(11, 16) ?? "";
     case "collecting_purpose":
       return appointmentDraft.meetingPurpose;
     case "collecting_message":
@@ -376,6 +393,8 @@ const SINGLE_LINE_STEPS = new Set<ContactFlowStep>([
   "collecting_email",
   "collecting_phone",
   "collecting_subject",
+  "collecting_date",
+  "collecting_time",
   "collecting_purpose",
   "scheduling_location",
 ]);
@@ -404,6 +423,7 @@ export function ContactStepComposer() {
     contactStep,
     inquiryMode,
     inquiryDraft,
+    pendingDate,
     appointmentDraft,
     meetingLocationDraft,
     editingSingleField,
@@ -414,6 +434,7 @@ export function ContactStepComposer() {
     inquiryDraft,
     appointmentDraft,
     meetingLocationDraft,
+    pendingDate,
   );
   const composerKey = `${inquiryMode}-${contactStep}-${editingSingleField ? "edit" : "flow"}`;
 
@@ -433,7 +454,8 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
     cancelContactFlow,
     goToPreviousContactStep,
     submitContactStepInput,
-    skipInquirySubject,
+    pendingDate,
+    inquiryDraft,
     finishContactFlow,
     clearValidationError,
   } = usePortfolioChat();
@@ -456,7 +478,17 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
 
   const meta = getContactStepMetadata(contactStep, inquiryMode);
   const isBusy = isSubmittingInquiry || isSubmittingAppointmentAction;
+  const isDate = contactStep === "collecting_date";
+  const isTime = contactStep === "collecting_time";
+  const inputTypes: Partial<Record<ContactFlowStep, string>> = {
+    collecting_email: "email",
+    collecting_phone: "tel",
+    collecting_date: "date",
+    collecting_time: "time",
+  };
   const canGoBack =
+    isDate ||
+    isTime ||
     Boolean(editingSingleField) ||
     contactStep === "collecting_email" ||
     contactStep === "collecting_phone" ||
@@ -543,7 +575,7 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
               className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 font-medium text-text-secondary hover:text-text-primary focus-ring disabled:pointer-events-none disabled:opacity-50"
             >
               <ArrowLeft className="h-3 w-3" aria-hidden="true" />
-              <span>{editingSingleField ? "Review" : "Back"}</span>
+              <span>{editingSingleField && !isTime ? "Review" : "Back"}</span>
             </button>
           )}
 
@@ -568,6 +600,11 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
       {/* Step-Specific Input Control */}
       {SINGLE_LINE_STEPS.has(contactStep) && (
         <form onSubmit={handleSubmit} noValidate className="space-y-1.5">
+          {isTime && (
+            <p className="text-xs text-text-secondary">
+              {pendingDate || inquiryDraft.preferredAt?.slice(0, 10)} &middot; {Intl.DateTimeFormat().resolvedOptions().timeZone}
+            </p>
+          )}
           <div className="flex items-center gap-2 rounded-xl border border-border-control bg-bg px-3 py-1.5 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent">
             <label htmlFor="contact-flow-input" className="sr-only">
               {meta?.label ?? getComposerStatusLabel(contactStep, inquiryMode)}
@@ -575,13 +612,8 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
             <input
               ref={inputRef}
               id="contact-flow-input"
-              type={
-                contactStep === "collecting_email"
-                  ? "email"
-                  : contactStep === "collecting_phone"
-                    ? "tel"
-                    : "text"
-              }
+              min={isDate ? localDateInput(new Date()) : undefined}
+              type={inputTypes[contactStep] ?? "text"}
               autoComplete={
                 contactStep === "collecting_name"
                   ? "name"
@@ -602,11 +634,11 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
               className="min-w-0 flex-1 bg-transparent py-1 text-sm text-text-primary placeholder:text-text-muted focus:outline-none"
             />
 
-            {contactStep === "collecting_subject" && (
+            {(contactStep === "collecting_subject" || isDate || isTime) && (
               <button
                 type="button"
                 disabled={isTyping || isBusy}
-                onClick={skipInquirySubject}
+                onClick={() => submitContactStepInput("", true)}
                 className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-secondary hover:border-border-accent hover:text-text-primary focus-ring disabled:pointer-events-none disabled:opacity-50"
               >
                 <SkipForward className="h-3 w-3" aria-hidden="true" />
