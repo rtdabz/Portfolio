@@ -29,7 +29,7 @@ export const HERO_CONTENT: HeroContent = {
   heading: "I build software for everyday operations.",
   title: siteConfig.role,
   description:
-    "I design and develop web and desktop applications for workflows like retail inventory, community services, and academic scheduling.",
+    "I use AI tools to help build and debug web and desktop apps for retail inventory, community services, and academic scheduling.",
   portrait: {
     alt: "Portrait of Richie Dadubo",
   },

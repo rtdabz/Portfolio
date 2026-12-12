@@ -29,7 +29,7 @@ export const ABOUT_CONTENT: AboutContentData = {
   eyebrow: "ABOUT ME",
   heading: {
     lead: "I’m Richie,",
-    highlight: "an IT student and software developer.",
+    highlight: "an IT student building software with AI assistance.",
   },
   paragraphs: [
     "I lead backend development for TCCSched, our college capstone project. I build the APIs and scheduling rules that help staff spot class conflicts and find alternative time slots.",

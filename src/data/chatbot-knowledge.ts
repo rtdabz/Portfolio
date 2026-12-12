@@ -420,7 +420,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "bio", weight: 8 },
     ],
     response:
-      "Richie Dadubo is a BSIT student, software developer, and UI/UX designer. He builds practical web and desktop applications and has hands-on experience configuring networks, setting up systems and applications, and troubleshooting basic IT issues.",
+      "Richie Dadubo is a BSIT student, AI-assisted software developer, and UI/UX designer. He uses AI tools to help build and debug web and desktop applications. He also has hands-on experience configuring networks, setting up systems and applications, and troubleshooting IT issues.",
     followUps: [
       "What projects has Richie worked on?",
       "What technologies does Richie use?",
