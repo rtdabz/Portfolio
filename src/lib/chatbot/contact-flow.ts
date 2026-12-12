@@ -66,7 +66,33 @@ export function localDateInput(date: Date) {
   return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
 }
 
-export function isValidDateInput(value: string) {
+const FIRST_HOUR = 8;
+const LAST_HOUR = 20;
+const INTERVAL_MINUTES = 30;
+
+export const FOLLOW_UP_TIMES = Array.from(
+  { length: ((LAST_HOUR - FIRST_HOUR) * 60) / INTERVAL_MINUTES + 1 },
+  (_, index) => {
+    const minutes = FIRST_HOUR * 60 + index * INTERVAL_MINUTES;
+    const hour = Math.floor(minutes / 60);
+    const minute = twoDigits(minutes % 60);
+    return {
+      value: `${twoDigits(hour)}:${minute}`,
+      label: `${hour % 12 || 12}:${minute} ${hour < 12 ? "AM" : "PM"}`,
+    };
+  },
+);
+
+export function followUpDays(now: Date) {
+  // Once today's final slot passes, offer ten days starting tomorrow.
+  const first = now.getDate() + Number(now.getHours() >= LAST_HOUR);
+  return Array.from({ length: 10 }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth(), first + index, 12);
+    return { value: localDateInput(date), date };
+  });
+}
+
+function isValidDateInput(value: string) {
   const date = new Date(value + "T00:00Z");
   return /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     Number.isFinite(date.getTime()) && date.toISOString().startsWith(value);
@@ -87,6 +113,7 @@ export function preferredTimeInput(day: string, time: string) {
 export function isFuturePreference(value: unknown): value is string {
   return typeof value === "string" &&
     /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00)$/.test(value) &&
+    FOLLOW_UP_TIMES.some((slot) => slot.value === value.slice(11, 16)) &&
     isValidDateInput(value.slice(0, 10)) && Date.parse(value) > Date.now();
 }
 
@@ -141,7 +168,7 @@ export const CONTACT_FLOW_PROMPTS: Record<
   collecting_date:
     "When would you like Richie to follow up? Pick a date or skip to your message. This is a preference and doesn't reserve a meeting.",
   collecting_time:
-    "What time works best for you on that date? Choose a time in your local time zone.",
+    "Choose a follow-up time from 8 AM to 8 PM in your local time zone.",
   collecting_purpose:
     "What is your preferred meeting purpose? Choose a suggestion below or type your own:",
   collecting_message:

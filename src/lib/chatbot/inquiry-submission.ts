@@ -1,5 +1,8 @@
 import type { ContactInquiryDraft } from "@/types/portfolio";
 
+export const EMAIL_UNAVAILABLE =
+  "Your inquiry hasn't been sent. Open it in your email app and send it from there.";
+
 export function formatPreferredTime(value: string) {
   return `${value.slice(0, 10)} at ${value.slice(11, 16)} (UTC${value.slice(16)})`;
 }
@@ -36,6 +39,9 @@ export async function submitPortfolioInquiry(
       body: JSON.stringify(draft),
       signal: AbortSignal.timeout(20_000),
     });
+    if (response.status === 503) {
+      return { delivered: false, error: EMAIL_UNAVAILABLE };
+    }
     const result = await response.json();
     if (response.ok && result?.delivered === true) {
       return { delivered: true };

@@ -1,4 +1,4 @@
-import { educationSummary } from "./content";
+import { automotiveCredential, educationSummary } from "./content";
 import {
   PageSkeleton,
   Skeleton,
@@ -48,6 +48,10 @@ export default function CredentialsSkeleton() {
           <Line>{RESUME_DATA.involvement}</Line>
         </p>
         <Skeleton className="mt-4 h-5 w-28" />
+      </div>
+      <div className="tile mt-6">
+        <h2><Line>{automotiveCredential.title}</Line></h2>
+        <p><Line>{automotiveCredential.description}</Line></p>
       </div>
     </PageSkeleton>
   );

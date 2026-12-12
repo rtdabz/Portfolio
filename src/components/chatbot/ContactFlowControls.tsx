@@ -17,17 +17,23 @@ import {
   SkipForward,
   X,
 } from "lucide-react";
-import { formatPreferredTime } from "@/lib/chatbot/inquiry-submission";
+import { CONTACT_CHANNELS } from "@/data/contact";
 import { usePortfolioChat } from "@/components/chatbot/chat-context";
 import { INQUIRY_TYPE_OPTIONS } from "@/data/chatbot-knowledge";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { MOTION_EASING } from "@/lib/animations";
 import {
   getContactStepMetadata,
-  localDateInput,
+  FOLLOW_UP_TIMES,
+  followUpDays,
+  preferredTimeInput,
   type InquiryMode,
 } from "@/lib/chatbot/contact-flow";
-import { formatInquirySummaryText } from "@/lib/chatbot/inquiry-submission";
+import {
+  EMAIL_UNAVAILABLE,
+  formatInquirySummaryText,
+  formatPreferredTime,
+} from "@/lib/chatbot/inquiry-submission";
 import type { AppointmentRequestDraft } from "@/types/appointment";
 import type { ContactFlowStep, ContactInquiryDraft } from "@/types/portfolio";
 
@@ -85,6 +91,26 @@ const APPOINTMENT_EDITABLE_FIELDS: readonly {
   { step: "collecting_purpose", label: "Purpose" },
   { step: "collecting_message", label: "Notes" },
 ] as const;
+
+function InquiryEmailFallback({ draft }: { draft: ContactInquiryDraft }) {
+  const email = CONTACT_CHANNELS.find((channel) => channel.href.startsWith("mailto:"));
+  if (!email) return null;
+  const subject = draft.subject || `Portfolio Inquiry: ${draft.inquiryType}`;
+  const body = formatInquirySummaryText(draft);
+  const href = `${email.href}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2">
+      <a
+        href={href}
+        className="rounded-lg bg-action px-3 py-2 font-semibold text-on-accent hover:bg-action-hover focus-ring"
+      >
+        Open email app
+      </a>
+      <span className="select-all text-text-secondary">{email.href.slice(7)}</span>
+    </div>
+  );
+}
 
 export function InquiryReviewCard() {
   const prefersReducedMotion = useReducedMotionPreference();
@@ -251,6 +277,9 @@ export function InquiryReviewCard() {
           {inquiryValidationError}
         </p>
       )}
+      {!isAppointment && inquiryValidationError === EMAIL_UNAVAILABLE && (
+        <InquiryEmailFallback draft={inquiryDraft} />
+      )}
     </motion.div>
   );
 }
@@ -393,8 +422,6 @@ const SINGLE_LINE_STEPS = new Set<ContactFlowStep>([
   "collecting_email",
   "collecting_phone",
   "collecting_subject",
-  "collecting_date",
-  "collecting_time",
   "collecting_purpose",
   "scheduling_location",
 ]);
@@ -417,6 +444,111 @@ const SCHEDULING_FLOW_STEPS = new Set<ContactFlowStep>([
   "rescheduling_slot",
   "cancelling_confirm",
 ]);
+
+const pickerButton =
+  "min-h-11 rounded-lg border border-border-control bg-surface px-1 py-2 text-xs font-medium text-text-primary transition-colors hover:border-border-accent hover:bg-surface-elevated focus-ring aria-pressed:border-accent aria-pressed:bg-accent-tint aria-pressed:text-accent-secondary disabled:pointer-events-none disabled:opacity-50";
+
+function FollowUpPicker({
+  day,
+  selected,
+  disabled,
+  onChoose,
+  error,
+}: {
+  day?: string;
+  selected: string;
+  disabled: boolean;
+  onChoose: (value: string, skip?: boolean) => void;
+  error: string | null;
+}) {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    let timer: number;
+    const refresh = () => {
+      window.clearTimeout(timer);
+      setNow(new Date());
+      timer = window.setTimeout(refresh, 60_000 - (Date.now() % 60_000));
+    };
+    timer = window.setTimeout(refresh, 60_000 - (Date.now() % 60_000));
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+
+  const days = followUpDays(now);
+  const times = day ? FOLLOW_UP_TIMES.filter(({ value }) => {
+    const start = preferredTimeInput(day, value);
+    return start && Date.parse(start) > now.getTime();
+  }) : [];
+  const dateLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+  const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short" });
+  const chosenDay = day && new Date(day + "T12:00");
+
+  return (
+    <div className="@container space-y-2">
+      <div className="flex items-center justify-between gap-2 text-xs text-text-secondary">
+        <span>
+          {chosenDay
+            ? `${weekday.format(chosenDay)}, ${dateLabel.format(chosenDay)}`
+            : "Next 10 days"}
+          {" / "}{Intl.DateTimeFormat().resolvedOptions().timeZone}
+        </span>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => onChoose("", true)}
+          className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md border border-border px-3 hover:bg-surface-elevated focus-ring"
+        >
+          <SkipForward className="size-3" aria-hidden="true" />
+          Skip
+        </button>
+      </div>
+      <div
+        role="group"
+        aria-label={day ? "Preferred time" : "Preferred date"}
+        className={`grid max-h-[min(36dvh,17rem)] gap-1.5 overflow-y-auto overscroll-contain p-1 ${day
+          ? "grid-cols-3 @min-[350px]:grid-cols-4 @min-[450px]:grid-cols-5 @min-[760px]:grid-cols-9"
+          : "grid-cols-5 @min-[650px]:grid-cols-10"}`}
+      >
+        {day ? times.map(({ value, label }) => (
+          <button
+            type="button"
+            key={value}
+            disabled={disabled}
+            aria-pressed={selected === value}
+            onClick={() => onChoose(value)}
+            className={`${pickerButton} cursor-pointer tabular-nums`}
+          >
+            {label}
+          </button>
+        )) : days.map(({ value, date }) => (
+          <button
+            type="button"
+            key={value}
+            disabled={disabled}
+            aria-pressed={selected === value}
+            onClick={() => onChoose(value)}
+            className={`${pickerButton} cursor-pointer`}
+          >
+            <span className="block text-[11px] text-text-secondary">{weekday.format(date)}</span>
+            <span className="block font-semibold">{dateLabel.format(date)}</span>
+          </button>
+        ))}
+        {day && !times.length && (
+          <p className="col-span-full text-sm text-text-secondary" role="status">
+            No times left for this date. Go back to choose another day.
+          </p>
+        )}
+      </div>
+      {error && <p role="alert" className="text-xs text-accent-secondary">{error}</p>}
+    </div>
+  );
+}
 
 export function ContactStepComposer() {
   const {
@@ -483,8 +615,6 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
   const inputTypes: Partial<Record<ContactFlowStep, string>> = {
     collecting_email: "email",
     collecting_phone: "tel",
-    collecting_date: "date",
-    collecting_time: "time",
   };
   const canGoBack =
     isDate ||
@@ -597,14 +727,17 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
         </div>
       </div>
 
-      {/* Step-Specific Input Control */}
+      {(isDate || isTime) && (
+        <FollowUpPicker
+          day={isTime ? pendingDate || inquiryDraft.preferredAt?.slice(0, 10) : undefined}
+          selected={initialValue}
+          disabled={isTyping || isBusy}
+          onChoose={submitContactStepInput}
+          error={inquiryValidationError}
+        />
+      )}
       {SINGLE_LINE_STEPS.has(contactStep) && (
         <form onSubmit={handleSubmit} noValidate className="space-y-1.5">
-          {isTime && (
-            <p className="text-xs text-text-secondary">
-              {pendingDate || inquiryDraft.preferredAt?.slice(0, 10)} &middot; {Intl.DateTimeFormat().resolvedOptions().timeZone}
-            </p>
-          )}
           <div className="flex items-center gap-2 rounded-xl border border-border-control bg-bg px-3 py-1.5 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent">
             <label htmlFor="contact-flow-input" className="sr-only">
               {meta?.label ?? getComposerStatusLabel(contactStep, inquiryMode)}
@@ -612,7 +745,6 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
             <input
               ref={inputRef}
               id="contact-flow-input"
-              min={isDate ? localDateInput(new Date()) : undefined}
               type={inputTypes[contactStep] ?? "text"}
               autoComplete={
                 contactStep === "collecting_name"
@@ -634,7 +766,7 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
               className="min-w-0 flex-1 bg-transparent py-1 text-sm text-text-primary placeholder:text-text-muted focus:outline-none"
             />
 
-            {(contactStep === "collecting_subject" || isDate || isTime) && (
+            {contactStep === "collecting_subject" && (
               <button
                 type="button"
                 disabled={isTyping || isBusy}

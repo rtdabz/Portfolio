@@ -1,4 +1,4 @@
-import { educationSummary } from "./content";
+import { automotiveCredential, educationSummary } from "./content";
 import Link from "next/link";
 import { AboutIntroduction } from "@/components/sections/About/AboutIntroduction";
 import { ABOUT_CONTENT } from "@/data/about";
@@ -27,6 +27,10 @@ export default function CredentialsPage() {
           View résumé →
         </Link>
       </div>
+      <section className="tile mt-6">
+        <h2>{automotiveCredential.title}</h2>
+        <p>{automotiveCredential.description}</p>
+      </section>
     </main>
   );
 }

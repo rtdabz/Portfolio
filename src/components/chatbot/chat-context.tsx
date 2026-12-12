@@ -45,8 +45,7 @@ import {
   isAffirmativeInquiryOfferReply,
   isCancelContactFlowReply,
   isFuturePreference,
-  isValidDateInput,
-  localDateInput,
+  followUpDays,
   preferredTimeInput,
   validateEmailAddress,
   validateFullName,
@@ -811,8 +810,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           setInquiryDraft((prev) => ({ ...prev, preferredAt: undefined }));
           visitorEcho = "No preferred date or time";
         } else if (contactStep === "collecting_date") {
-          if (!isValidDateInput(rawInput) || rawInput < localDateInput(new Date())) {
-            setInquiryValidationError("Choose today or a later date.");
+          if (!followUpDays(new Date()).some((day) => day.value === rawInput)) {
+            setInquiryValidationError("Choose one of the available dates.");
             return false;
           }
           setPendingDate(rawInput);
