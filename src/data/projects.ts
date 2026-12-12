@@ -8,16 +8,16 @@ export interface ProjectsSectionHeaderData {
 
 export const PROJECTS_HEADER: ProjectsSectionHeaderData = {
   eyebrow: "SELECTED WORK",
-  heading: "Projects I've worked on.",
+  heading: "Software I’ve helped build.",
   description:
-    "Featured applications and digital solutions I've developed, explored, and continue to improve.",
+    "Selected web and desktop applications, with my contributions to the interfaces, workflows, and backend systems.",
 };
 
 export const PROJECTS_ARCHIVE_HEADER: ProjectsSectionHeaderData = {
   eyebrow: "ALL PROJECTS",
-  heading: "All projects.",
+  heading: "All projects",
   description:
-    "A complete look at the web applications, desktop software, and exploration projects I've built and contributed to.",
+    "Explore my web and desktop applications, client work, and earlier prototypes.",
 };
 
 export const PROJECTS_NAVIGATION = {
@@ -48,17 +48,71 @@ export const PROJECT_FILTERS: readonly ProjectFilterOption[] = [
 
 export const PROJECTS: readonly ProjectItem[] = [
   {
+    slug: "rice-and-feeds-pos",
+    selectedSummary:
+      "I built a desktop dashboard that shows daily sales and low-stock alerts, with local SQLite storage for use offline.",
+    title: "Rice & Feeds POS",
+    fullName: "Offline-First Desktop POS & Inventory System",
+    description:
+      "An offline-first desktop point-of-sale and inventory application built for rice and feed retailers, supporting daily cashier workflows, stock tracking, and local database storage.",
+    technologies: ["React", "TypeScript", "Electron", "Laravel", "SQLite"],
+    category: "Desktop Application",
+    tag: "Featured Case Study",
+    status: "In Development",
+    contribution:
+      "React & TypeScript Desktop UI, Cashier/Inventory Workflows & Local SQLite/Laravel Integration",
+    visualTheme: "desktop-ledger",
+    featured: true,
+    image: {
+      src: "/images/rice-and-feeds-pos.png",
+      alt: "GrainFlow Rice & Feeds POS desktop overview showing sales metrics, revenue chart, and inventory status",
+      fit: "contain",
+      width: 1018,
+      height: 521,
+    },
+    liveUrl: null,
+    repoUrl: null,
+    redirectUrl: null,
+    caseStudyHref: "/projects/rice-and-feeds-pos",
+  },
+  {
+    slug: "barangay-information-system",
+    selectedSummary:
+      "I built the responsive Next.js portal for residents to find announcements and service advisories, along with the dashboard staff use to manage updates.",
+    title: "Barangay Information System",
+    fullName: "Community Information & Administrative Platform",
+    description:
+      "A web-based community information and administrative platform featuring a responsive Next.js interface, barangay announcements, public service advisories, and administrative dashboard workflows.",
+    technologies: ["Next.js", "React", "TypeScript"],
+    category: "Web Application",
+    status: "In Development",
+    contribution:
+      "Next.js Interface, Administrative Dashboard & Responsive UI/UX Design",
+    visualTheme: "records-system",
+    featured: true,
+    image: {
+      src: "/images/barangay-information-system.png",
+      alt: "Barangay Cebole community portal landing page and advisory overview",
+    },
+    liveUrl: null,
+    repoUrl: null,
+    redirectUrl: null,
+  },
+  {
     slug: "tcc-academic-scheduling",
-    title: "TCC Academic Scheduling",
+    selectedSummary:
+      "TCCSched helps academic staff spot class scheduling conflicts and find alternative schedules. I lead backend development for our capstone team, building Laravel APIs, designing the MySQL schema, and writing conflict detection rules.",
+    title: "TCC Academic Scheduling — WICARS",
     fullName:
       "Web-Based Intelligent Conflict Detection and Recommendation System for Academic Scheduling",
     description:
-      "An academic scheduling system designed to detect scheduling conflicts and provide recommendations to support better class scheduling decisions.",
-    technologies: ["Laravel", "PHP", "React", "TypeScript", "MySQL"],
+      "Academic capstone system built with a team to detect class scheduling conflicts and generate schedule recommendations using rule-based validation, Constraint Satisfaction Problem (CSP) logic, and role-based access.",
+    technologies: ["Laravel", "PHP", "MySQL", "React", "TypeScript"],
     category: "Web Application",
     tag: "Capstone Project",
     status: "In Development",
-    contribution: "Backend Development and System Logic",
+    contribution:
+      "Backend Development: Laravel APIs, MySQL Schema, Role Access & CSP Conflict Detection Logic",
     visualTheme: "scheduling",
     featured: true,
     image: {
@@ -70,43 +124,25 @@ export const PROJECTS: readonly ProjectItem[] = [
     redirectUrl: "https://tccsched.site",
   },
   {
-    slug: "rice-and-feeds-pos",
-    title: "Rice & Feeds POS",
-    fullName: null,
+    slug: "enebill",
+    title: "ENEbill",
+    fullName: "Embedded Network Billing System (6-Day Engagement)",
     description:
-      "An offline-first desktop point-of-sale and inventory management system designed to support daily retail and wholesale operations.",
-    technologies: ["React", "TypeScript", "Vite", "Electron", "Laravel", "SQLite"],
-    category: "Desktop Application",
-    status: "In Development",
-    contribution: "Full-Stack Development",
-    visualTheme: "desktop-ledger",
-    featured: false,
-    image: {
-      src: "/images/rice-and-feeds-pos.png",
-      alt: "GrainFlow Rice & Feeds POS desktop overview showing sales metrics, revenue chart, and inventory status",
-      fit: "contain",
-      width: 1018,
-      height: 521,
-    },
-    liveUrl: null,
-    repoUrl: null,
-    redirectUrl: null,
-  },
-  {
-    slug: "barangay-information-system",
-    title: "Barangay Information System",
-    fullName: null,
-    description:
-      "A web-based information management platform designed to organize barangay records and support administrative operations.",
-    technologies: ["Next.js", "React", "TypeScript"],
-    category: "Web Application",
-    status: "In Development",
-    contribution: "Full-Stack Development and UI/UX Design",
+      "Short-term six-day client engagement testing billing workflows, investigating bugs, and refining UI components under the supervising developer for an Australia-based embedded network billing platform.",
+    technologies: ["React", "TypeScript", "Replit"],
+    category: "Client Engagement",
+    tag: "6-Day QA & UI",
+    status: "Completed",
+    contribution:
+      "QA Testing, Billing Workflow Verification, Bug Investigation & UI Refinement (under supervising developer)",
     visualTheme: "records-system",
-    featured: false,
+    featured: true,
     image: {
-      src: "/images/barangay-information-system.png",
-      alt: "Barangay Cebole community portal landing page and advisory overview",
+      src: "/images/enebill.jpg",
+      alt: "ENEbill embedded network billing platform landing page and system overview preview",
+      fit: "contain",
+      width: 1024,
+      height: 521,
     },
     liveUrl: null,
     repoUrl: null,
@@ -117,13 +153,14 @@ export const PROJECTS: readonly ProjectItem[] = [
     title: "FRIDAY",
     fullName: null,
     description:
-      "A personal AI assistant concept designed around voice-based interaction and a more natural desktop and mobile experience.",
+      "An experimental personal AI assistant concept exploring voice-oriented interaction across desktop and mobile interfaces.",
     technologies: ["Next.js", "TypeScript", "Gemini Live API", "SQLite"],
     category: "AI / Personal Project",
     status: "In Development",
-    contribution: "Full-Stack Development and UI/UX Design",
+    group: "previous",
+    contribution: "Exploration Prototype & Interface Design",
     visualTheme: "voice-ai",
-    featured: true,
+    featured: false,
     image: null,
     liveUrl: null,
     repoUrl: null,

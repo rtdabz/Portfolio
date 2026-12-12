@@ -32,7 +32,7 @@ export function MotionFadeIn({
 
   return (
     <motion.div
-      initial="hidden"
+      initial={prefersReducedMotion ? false : "hidden"}
       animate="visible"
       variants={prefersReducedMotion ? reducedMotionVariants : (variants ?? fadeInVariants)}
       {...props}
@@ -53,7 +53,7 @@ interface MotionRevealProps extends Omit<HTMLMotionProps<"div">, "variants"> {
 export function MotionReveal({
   children,
   delay = 0,
-  distance = 14,
+  distance = 12,
   inView = true,
   once = VIEWPORT_CONFIG.once,
   ...props
@@ -66,9 +66,10 @@ export function MotionReveal({
   if (inView) {
     return (
       <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once, amount: VIEWPORT_CONFIG.amount }}
+        initial={prefersReducedMotion ? false : "hidden"}
+        animate={prefersReducedMotion ? "visible" : undefined}
+        whileInView={prefersReducedMotion ? undefined : "visible"}
+        viewport={{ ...VIEWPORT_CONFIG, once }}
         variants={variants}
         {...props}
       >
@@ -79,7 +80,7 @@ export function MotionReveal({
 
   return (
     <motion.div
-      initial="hidden"
+      initial={prefersReducedMotion ? false : "hidden"}
       animate="visible"
       variants={variants}
       {...props}
@@ -98,8 +99,8 @@ interface MotionStaggerProps extends Omit<HTMLMotionProps<"div">, "variants"> {
 
 export function MotionStagger({
   children,
-  staggerChildren = 0.07,
-  delayChildren = 0.04,
+  staggerChildren,
+  delayChildren,
   inView = true,
   ...props
 }: MotionStaggerProps) {
@@ -111,8 +112,9 @@ export function MotionStagger({
   if (inView) {
     return (
       <motion.div
-        initial="hidden"
-        whileInView="visible"
+        initial={prefersReducedMotion ? false : "hidden"}
+        animate={prefersReducedMotion ? "visible" : undefined}
+        whileInView={prefersReducedMotion ? undefined : "visible"}
         viewport={VIEWPORT_CONFIG}
         variants={variants}
         {...props}
@@ -124,7 +126,7 @@ export function MotionStagger({
 
   return (
     <motion.div
-      initial="hidden"
+      initial={prefersReducedMotion ? false : "hidden"}
       animate="visible"
       variants={variants}
       {...props}

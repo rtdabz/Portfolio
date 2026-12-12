@@ -50,8 +50,9 @@ export function LearningJourney({ data }: LearningJourneyProps) {
   return (
     <div className="border-t border-border pt-10 sm:pt-12">
       <motion.div
-        initial="hidden"
-        whileInView="visible"
+        initial={prefersReducedMotion ? false : "hidden"}
+        animate={prefersReducedMotion ? "visible" : undefined}
+        whileInView={prefersReducedMotion ? undefined : "visible"}
         viewport={VIEWPORT_CONFIG}
         variants={headerVariants}
         className="mb-7 max-w-2xl space-y-2 sm:mb-8"
@@ -65,8 +66,9 @@ export function LearningJourney({ data }: LearningJourneyProps) {
       </motion.div>
 
       <motion.ul
-        initial="hidden"
-        whileInView="visible"
+        initial={prefersReducedMotion ? false : "hidden"}
+        animate={prefersReducedMotion ? "visible" : undefined}
+        whileInView={prefersReducedMotion ? undefined : "visible"}
         viewport={VIEWPORT_CONFIG}
         variants={listVariants}
         className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6"

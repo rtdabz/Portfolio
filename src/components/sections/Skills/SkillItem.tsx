@@ -185,6 +185,18 @@ function SkillLogo({ logo }: { logo: SkillLogoKey }) {
           />
         </svg>
       );
+    case "git":
+      return (
+        <svg {...sharedProps} fill="currentColor">
+          <path d="M23.546 10.93 13.067.452a1.545 1.545 0 0 0-2.186 0L8.705 2.628l2.76 2.76a1.835 1.835 0 0 1 2.325 2.339l2.66 2.66a1.833 1.833 0 1 1-1.1 1.036l-2.481-2.48v6.53a1.833 1.833 0 1 1-1.504-.054V8.83a1.833 1.833 0 0 1-.997-2.408L7.647 3.7.453 10.893a1.548 1.548 0 0 0 0 2.187l10.479 10.467a1.545 1.545 0 0 0 2.186 0l10.428-10.43a1.547 1.547 0 0 0 0-2.187Z" />
+        </svg>
+      );
+    case "github":
+      return (
+        <svg {...sharedProps} fill="currentColor">
+          <path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.64 1.22 3.28.93.1-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.6 0c2.15-1.45 3.09-1.15 3.09-1.15.62 1.55.23 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.32-2.63 5.27-5.14 5.55.4.35.76 1.03.76 2.08v3.1c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .75Z" />
+        </svg>
+      );
     case "replit":
       return <ReplitMark {...sharedProps} />;
     case "figma":
@@ -215,7 +227,7 @@ export function SkillItem({ skill }: SkillItemProps) {
               transition: { duration: 0.16, ease: MOTION_EASING },
             }
       }
-      className="group/skill inline-flex max-w-full items-center gap-2 rounded-lg border border-border bg-bg-secondary px-3 py-1.5 text-xs font-medium leading-snug text-text-secondary transition-[color,background-color,border-color] duration-150 hover:border-border-accent hover:bg-surface hover:text-text-primary sm:text-[0.8125rem]"
+      className="group/skill inline-flex max-w-full items-center gap-2 py-1 pr-3 text-sm font-medium leading-snug text-text-secondary transition-colors hover:text-text-primary"
     >
       {skill.logo && <SkillLogo logo={skill.logo} />}
       <span className="break-words">{skill.name}</span>

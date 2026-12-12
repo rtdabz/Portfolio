@@ -38,13 +38,13 @@ function getProjectScreenshot(slug: string): ProjectImageItem | null {
 
 export const EXPERIENCE_HEADER: ExperienceHeaderData = {
   eyebrow: "MY JOURNEY",
-  heading: "Learning, building, and contributing.",
+  heading: "Projects, client work, and technical practice.",
   description:
-    "Every project is an opportunity to explore new technologies, solve problems, and improve my skills. Here's a look at my development journey and technical contributions.",
+    "My contributions to academic and personal software projects, a short-term client engagement, and the IT skills I continue to practice.",
 };
 
 export const EXPERIENCE_SECTION_LABELS = {
-  clientHeading: "Client Experience",
+  clientHeading: "Client Engagement",
   contributionsHeading: "Academic & Personal Projects",
 } as const;
 
@@ -53,12 +53,12 @@ export const CLIENT_EXPERIENCES: readonly ClientExperienceEntry[] = [
     id: "enebill",
     project: "ENEbill",
     context: "Client Engagement",
-    role: "QA Tester & Junior Software Developer",
+    role: "Software Testing, Debugging & UI Refinement",
     client: "Australia-based Client",
-    duration: "Short-term Delegated Engagement · 6 Days",
+    duration: "6-day engagement",
     environment: "Replit",
     summary:
-      "Contributed to the development and quality improvement of ENEbill, a large-scale software system for an Australia-based client. Responsibilities included testing system functionalities, identifying and resolving bugs, refining UI components, and coordinating with the supervising developer to validate issues and determine appropriate fixes.",
+      "Tested ENEbill features, debugged issues, and refined UI components during a six-day engagement. I worked with the supervising developer to verify reported issues and agree on fixes.",
     contributionsHeading: "Key Contributions",
     contributions: [
       "Functional testing and bug identification",
@@ -78,68 +78,55 @@ export const CLIENT_EXPERIENCES: readonly ClientExperienceEntry[] = [
 
 export const CONTRIBUTION_ENTRIES: readonly ContributionEntry[] = [
   {
-    id: "tcc-academic-scheduling",
-    title: "TCC Academic Scheduling",
-    projectName:
-      "Web-Based Intelligent Conflict Detection and Recommendation System for Academic Scheduling",
-    context: "Academic / Capstone Project",
-    contribution: "Backend Development",
-    status: "In Development",
-    date: "Current Work",
-    description:
-      "Contributing to the development of an academic scheduling system focused on detecting scheduling conflicts and providing recommendations to support better scheduling decisions.",
-    technologies: ["Laravel", "PHP", "React", "TypeScript", "MySQL"],
-    screenshot: getProjectScreenshot("tcc-academic-scheduling"),
-    highlighted: true,
-  },
-  {
     id: "rice-and-feeds-pos",
     title: "Rice & Feeds POS",
     projectName:
-      "Offline-First Point-of-Sale and Inventory Management System",
-    context: "Personal / Development Project",
-    contribution: "Full-Stack Development",
+      "Offline-First Desktop Point-of-Sale & Inventory Management System",
+    context: "Desktop Application Project",
+    contribution:
+      "React & TypeScript Desktop UI, Cashier/Inventory Workflows & Local SQLite Integration",
     status: "In Development",
     date: "Current Work",
     description:
-      "Working on a desktop-based point-of-sale and inventory management application designed to support daily retail and wholesale operations.",
+      "Building an offline-first desktop point-of-sale and inventory system for rice and feed retailers, handling daily cashier metrics, stock status, and local data workflows.",
     technologies: [
       "React",
       "TypeScript",
-      "Vite",
       "Electron",
       "Laravel",
       "SQLite",
     ],
     screenshot: getProjectScreenshot("rice-and-feeds-pos"),
-    highlighted: false,
+    highlighted: true,
   },
   {
     id: "barangay-information-system",
     title: "Barangay Information System",
-    projectName: "Barangay Information System",
+    projectName: "Community Information & Administrative Platform",
     context: "Web Application Project",
-    contribution: "Full-Stack Development and UI/UX Design",
+    contribution: "Next.js Interface, Dashboard Workflows & UI/UX Design",
     status: "In Development",
     date: "Current Work",
     description:
-      "Developing a web-based information management platform focused on organizing barangay records and supporting administrative operations.",
+      "Designing and building a responsive Next.js community platform for barangay announcements, public advisories, and administrative workflows.",
     technologies: ["Next.js", "React", "TypeScript"],
     screenshot: getProjectScreenshot("barangay-information-system"),
     highlighted: false,
   },
   {
-    id: "friday",
-    title: "FRIDAY",
-    projectName: "Personal AI Assistant",
-    context: "Personal / Exploration Project",
-    contribution: "Full-Stack Development and UI/UX Design",
+    id: "tcc-academic-scheduling",
+    title: "TCC Academic Scheduling — WICARS",
+    projectName:
+      "Web-Based Intelligent Conflict Detection and Recommendation System for Academic Scheduling",
+    context: "Academic Capstone Project",
+    contribution:
+      "Backend Development: Laravel APIs, MySQL Schema, Role Access & CSP Conflict Logic",
     status: "In Development",
     date: "Current Work",
     description:
-      "Exploring the development of a personal assistant concept centered on voice interaction and a more natural desktop and mobile experience.",
-    technologies: ["Next.js", "TypeScript", "SQLite"],
-    screenshot: null,
+      "Leading backend development for our team capstone — building Laravel APIs, MySQL models, role-based access control, and rule/CSP-based conflict detection and schedule recommendations.",
+    technologies: ["Laravel", "PHP", "MySQL", "React", "TypeScript"],
+    screenshot: getProjectScreenshot("tcc-academic-scheduling"),
     highlighted: false,
   },
 ] as const;

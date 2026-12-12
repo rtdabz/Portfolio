@@ -31,8 +31,8 @@ export function ChatWindow() {
     }
 
     const focusTimer = window.requestAnimationFrame(() => {
-      if (contactStep === "idle") {
-        inputRef.current?.focus();
+      if (contactStep === "idle" && window.matchMedia("(pointer: fine)").matches) {
+        inputRef.current?.focus({ preventScroll: true });
       }
     });
 
@@ -65,19 +65,19 @@ export function ChatWindow() {
           initial={
             prefersReducedMotion
               ? { opacity: 0 }
-              : { opacity: 0, y: 14, scale: 0.96 }
+              : { opacity: 0, y: 10, scale: 0.985 }
           }
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={
             prefersReducedMotion
               ? { opacity: 0 }
-              : { opacity: 0, y: 10, scale: 0.96 }
+              : { opacity: 0, y: 6, scale: 0.985 }
           }
           transition={{
             duration: prefersReducedMotion ? 0.01 : 0.24,
             ease: MOTION_EASING,
           }}
-          className="fixed inset-2 z-[60] flex origin-bottom flex-col overflow-hidden rounded-2xl border border-border-accent/40 bg-bg-secondary [box-shadow:var(--shadow-chat-window)] sm:inset-auto sm:right-6 sm:bottom-24 sm:z-50 sm:h-[min(580px,calc(100dvh-7.5rem))] sm:w-[min(420px,calc(100vw-3rem))] sm:origin-bottom-right print:hidden"
+          className="fixed inset-2 z-[60] flex origin-bottom flex-col overflow-hidden rounded-[20px] border border-border bg-bg-secondary [box-shadow:var(--shadow-chat-window)] sm:inset-auto sm:right-6 sm:bottom-24 sm:z-50 sm:h-[min(580px,calc(100dvh-7.5rem))] sm:w-[min(420px,calc(100vw-3rem))] sm:origin-bottom-right print:hidden"
         >
           <ChatHeader
             canClear={canClear}

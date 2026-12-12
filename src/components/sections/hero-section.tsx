@@ -13,7 +13,7 @@ export function HeroSection() {
       id={SECTION_IDS.home}
       spacing="none"
       aria-label="Introduction"
-      className="relative flex flex-1 items-center overflow-x-clip py-12 sm:py-16 lg:min-h-[calc(100dvh-4.5rem)] lg:py-20"
+      className="relative flex items-center overflow-x-clip py-10 sm:py-14 lg:py-16"
     >
       {/* Ambient black-purple-black lighting & subtle square grid backdrop */}
       <div
@@ -21,7 +21,7 @@ export function HeroSection() {
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
         <div className="hero-ambient-lighting absolute inset-0" />
-        <div className="hero-square-grid absolute inset-0" />
+        <div className="hero-square-grid absolute inset-y-0 right-0 hidden w-2/3 opacity-55 md:block" />
       </div>
 
       <Container className="relative z-10">

@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import Link from "next/link";
 import {
+  ArrowRight,
   ArrowUpRight,
   Code2,
   FolderKanban,
@@ -61,8 +63,13 @@ function ProjectCarouselDetails({
   const redirectUrl = hasValidUrl(project.redirectUrl)
     ? project.redirectUrl.trim()
     : null;
+  const caseStudyHref = hasValidUrl(project.caseStudyHref)
+    ? project.caseStudyHref.trim()
+    : null;
   const isPrivateRepo = project.repoVisibility === "private" && !repoUrl;
-  const hasActions = Boolean(redirectUrl || liveUrl || repoUrl || isPrivateRepo);
+  const hasActions = Boolean(
+    caseStudyHref || redirectUrl || liveUrl || repoUrl || isPrivateRepo,
+  );
 
   return (
     <>
@@ -153,6 +160,23 @@ function ProjectCarouselDetails({
 
         {hasActions && (
           <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+            {caseStudyHref && (
+              <Link
+                href={caseStudyHref}
+                className={buttonVariants({
+                  variant: "primary",
+                  size: "sm",
+                  className: "group",
+                })}
+              >
+                <span>Read Case Study</span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
+                  aria-hidden="true"
+                />
+              </Link>
+            )}
+
             {redirectUrl && (
               <a
                 href={redirectUrl}
@@ -251,10 +275,6 @@ function ProjectCarouselMedia({
   );
 }
 
-/**
- * Automatic SaaS-style featured project carousel for the Selected Work section,
- * sharing the SaasCarousel design system and interaction standards with Journey.
- */
 export function ProjectsCarousel({ projects }: ProjectsCarouselProps) {
   const getItemMeta = useCallback(
     (project: ProjectItem): SaasCarouselSlideMeta => ({
@@ -293,6 +313,7 @@ export function ProjectsCarousel({ projects }: ProjectsCarouselProps) {
       getItemMeta={getItemMeta}
       ariaLabel="Selected work featured projects"
       paginationAriaLabel="Choose a project"
+      mode="manual"
       renderMedia={renderMedia}
       renderDetails={renderDetails}
     />

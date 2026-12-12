@@ -7,7 +7,6 @@ export interface ExpertiseCategory {
   id: ExpertiseCategoryIconKey;
   title: string;
   description: string;
-  skills: readonly string[];
 }
 
 export interface TechnicalExpertiseData {
@@ -17,52 +16,27 @@ export interface TechnicalExpertiseData {
 }
 
 export const TECHNICAL_EXPERTISE: TechnicalExpertiseData = {
-  heading: "Technical Expertise",
+  heading: "Technical Foundation",
   description:
-    "My technical interests and practical skills cover software development, system administration, and networking infrastructure.",
+    "What I practice across applications, systems, and networks.",
   categories: [
     {
       id: "development",
-      title: "Full-Stack & AI Development",
+      title: "Software & Interface Design",
       description:
-        "Building web applications, backend systems, and AI-powered digital solutions.",
-      skills: [
-        "React",
-        "Next.js",
-        "TypeScript",
-        "JavaScript",
-        "Laravel",
-        "PHP",
-        "MySQL",
-        "REST API Integration",
-        "AI Integration",
-        "UI/UX Design",
-      ],
+        "Designing and building interfaces and backend workflows for tasks such as scheduling classes and tracking inventory.",
     },
     {
       id: "system-admin",
       title: "System Administration",
       description:
-        "Installing, configuring, and maintaining operating systems, servers, and applications.",
-      skills: [
-        "Windows Installation & Configuration",
-        "Linux Installation & Configuration",
-        "Server Setup & Configuration",
-        "Application Installation & Configuration",
-        "System Maintenance & Troubleshooting",
-      ],
+        "Installing Windows and Linux and practicing server setup, application configuration, and basic system maintenance.",
     },
     {
       id: "networking",
       title: "Networking & Infrastructure",
       description:
-        "Setting up network connections, configuring infrastructure, and troubleshooting connectivity.",
-      skills: [
-        "Internet & Network Configuration",
-        "Network Topology Design (Cisco Packet Tracer)",
-        "Ethernet & Fiber-Optic Cabling",
-        "Network Troubleshooting",
-      ],
+        "Simulating network layouts and practicing cabling, connectivity configuration, and basic troubleshooting.",
     },
   ],
 };

@@ -2,16 +2,19 @@
 
 import { motion } from "motion/react";
 import {
-  Database,
+  Code2,
   DraftingCompass,
-  Layout,
   Network,
   Server,
+  Sparkles,
+  Terminal,
+  Wrench,
 } from "lucide-react";
 import { SkillItem } from "@/components/sections/Skills/SkillItem";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import {
   MOTION_EASING,
+  VIEWPORT_CONFIG,
   createFadeSlideUpVariants,
   reducedMotionVariants,
 } from "@/lib/animations";
@@ -28,16 +31,21 @@ function CategoryIcon({ id }: { id: SkillCategoryId }) {
   const iconClass = "h-4 w-4 shrink-0";
 
   switch (id) {
-    case "frontend":
-      return <Layout className={iconClass} aria-hidden="true" />;
-    case "backend":
-      return <Database className={iconClass} aria-hidden="true" />;
+    case "development":
+      return <Code2 className={iconClass} aria-hidden="true" />;
+    case "design":
+    case "design-tools":
+      return <DraftingCompass className={iconClass} aria-hidden="true" />;
+    case "tools":
+      return <Terminal className={iconClass} aria-hidden="true" />;
+    case "ai-development":
+      return <Sparkles className={iconClass} aria-hidden="true" />;
+    case "infrastructure":
+      return <Wrench className={iconClass} aria-hidden="true" />;
     case "systems":
       return <Server className={iconClass} aria-hidden="true" />;
     case "networking":
       return <Network className={iconClass} aria-hidden="true" />;
-    case "design-tools":
-      return <DraftingCompass className={iconClass} aria-hidden="true" />;
   }
 }
 
@@ -53,17 +61,15 @@ export function SkillCategory({
     : createFadeSlideUpVariants({
         distance: 14,
         duration: 0.45,
-        delay: index * 0.07,
+        delay: Math.min(index, 2) * 0.05,
       });
-
-  const isPrimary = category.tier === "primary";
-  const skillCount = String(category.skills.length).padStart(2, "0");
 
   return (
     <motion.article
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
+      initial={prefersReducedMotion ? false : "hidden"}
+      animate={prefersReducedMotion ? "visible" : undefined}
+      whileInView={prefersReducedMotion ? undefined : "visible"}
+      viewport={VIEWPORT_CONFIG}
       variants={cardVariants}
       whileHover={
         prefersReducedMotion
@@ -74,53 +80,62 @@ export function SkillCategory({
             }
       }
       className={cn(
-        "group flex h-full flex-col rounded-2xl border p-5 transition-[color,background-color,border-color] duration-200 hover:border-border-accent sm:p-6",
-        isPrimary
-          ? "border-border border-t-accent/55 bg-surface [box-shadow:var(--shadow-card-accent-inset)] hover:bg-surface-elevated/80"
-          : "border-border bg-bg [box-shadow:var(--shadow-card-inset)] hover:bg-surface/65",
+        "group flex h-full flex-col border-t border-border pt-5",
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3.5">
-          <span
-            className={cn(
-              "mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors duration-200",
-              isPrimary
-                ? "border-border-accent/60 bg-accent/10 text-accent-secondary group-hover:border-accent-secondary/70"
-                : "border-border bg-surface text-accent-secondary group-hover:border-border-accent group-hover:text-text-primary",
-            )}
-          >
-            <CategoryIcon id={category.id} />
-          </span>
-
-          <div className="space-y-1.5">
-            <h3 className="text-[1.0625rem] font-semibold tracking-[-0.015em] text-text-primary sm:text-lg">
-              {category.title}
-            </h3>
-            <p className="text-sm leading-[1.6] text-text-secondary">
-              {category.description}
-            </p>
-          </div>
-        </div>
-
-        <span
-          aria-hidden="true"
-          className="mt-1 shrink-0 font-mono text-[0.6875rem] font-medium tracking-[0.06em] text-text-muted/75 tabular-nums transition-colors duration-200 group-hover:text-accent-secondary"
-        >
-          {skillCount}
+      <div className="flex items-start gap-3.5">
+        <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-bg-secondary text-text-muted transition-colors duration-200 group-hover:text-accent-secondary">
+          <CategoryIcon id={category.id} />
         </span>
+
+        <div className="space-y-1.5">
+          <h3 className="text-[1.0625rem] font-semibold tracking-[-0.015em] text-text-primary sm:text-lg">
+            {category.title}
+          </h3>
+          <p className="text-sm leading-[1.6] text-text-secondary">
+            {category.description}
+          </p>
+        </div>
       </div>
 
-      <div className="mt-5 flex-1 border-t border-border/80 pt-4">
-        <ul
-          aria-label={`${category.title} skills`}
-          className="flex flex-wrap gap-2"
-        >
-          {category.skills.map((skill) => (
-            <SkillItem key={skill.name} skill={skill} />
-          ))}
-        </ul>
+      <div className="mt-4 flex-1">
+        {category.skills.some((skill) => Boolean(skill.detail)) ? (
+          <ul
+            aria-label={`${category.title} tools`}
+            className="divide-y divide-border/80"
+          >
+            {category.skills.map((skill) => (
+              <li
+                key={skill.name}
+                className="py-2 text-[0.8125rem] leading-relaxed first:pt-0 last:pb-0"
+              >
+                <span className="font-semibold text-text-primary">
+                  {skill.name}
+                </span>
+                {skill.detail && (
+                  <span className="text-text-secondary"> — {skill.detail}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul
+            aria-label={`${category.title} skills`}
+            className="flex flex-wrap gap-x-3 gap-y-1.5"
+          >
+            {category.skills.map((skill) => (
+              <SkillItem key={skill.name} skill={skill} />
+            ))}
+          </ul>
+        )}
+
+        {category.projectsUsedIn && category.projectsUsedIn.length > 0 && (
+          <p className="mt-4 text-xs leading-relaxed text-text-muted">
+            <span className="font-medium text-accent-secondary">Applied in: </span>
+            <span>{category.projectsUsedIn.join(" · ")}</span>
+          </p>
+        )}
       </div>
     </motion.article>
   );

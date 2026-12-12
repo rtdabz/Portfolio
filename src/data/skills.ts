@@ -7,83 +7,123 @@ export interface SkillsHeaderData {
 }
 
 export const SKILLS_HEADER: SkillsHeaderData = {
-  eyebrow: "MY TECHNICAL TOOLKIT",
-  heading: "Technologies & tools I work with.",
+  eyebrow: "TECHNICAL SKILLS",
+  heading: "Skills across software, design, and IT.",
   description:
-    "From building digital applications to configuring systems and exploring network infrastructure, these are the technologies and tools I've learned and worked with.",
+    "Tools I use in software projects and technical skills I’ve developed through hands-on practice.",
 };
 
 export const SKILL_CATEGORIES: readonly SkillCategoryItem[] = [
   {
-    id: "frontend",
-    title: "Frontend Development",
+    id: "development",
+    title: "Software Development",
     description:
-      "Technologies used to build responsive and interactive user interfaces.",
+      "Building web and desktop interfaces, backend APIs, and relational databases.",
     tier: "primary",
+    projectsUsedIn: [
+      "Rice & Feeds POS",
+      "Barangay Information System",
+      "TCC Academic Scheduling (WICARS)",
+    ],
     skills: [
-      { name: "HTML", logo: "html" },
-      { name: "CSS", logo: "css" },
-      { name: "JavaScript", logo: "javascript" },
-      { name: "TypeScript", logo: "typescript" },
       { name: "React", logo: "react" },
       { name: "Next.js", logo: "nextjs" },
+      { name: "TypeScript", logo: "typescript" },
       { name: "Tailwind CSS", logo: "tailwind" },
+      { name: "Laravel", logo: "laravel" },
+      { name: "PHP" },
+      { name: "MySQL" },
+      { name: "SQLite" },
     ],
   },
   {
-    id: "backend",
-    title: "Backend & Database",
+    id: "design",
+    title: "UI/UX Design",
     description:
-      "Technologies used for server-side development, APIs, and data management.",
+      "Wireframing application workflows and designing clear, responsive interfaces.",
+    tier: "primary",
+    projectsUsedIn: [
+      "Rice & Feeds POS",
+      "Barangay Information System",
+      "Portfolio",
+    ],
+    skills: [
+      { name: "Figma", logo: "figma" },
+      { name: "Interface Design" },
+      { name: "Responsive Design" },
+      { name: "User Experience" },
+    ],
+  },
+  {
+    id: "ai-development",
+    title: "AI-Assisted Development",
+    description:
+      "I use AI to help build, analyze, debug, and improve applications. I review its suggestions and use my programming knowledge to make the final decisions.",
     tier: "primary",
     skills: [
-      { name: "PHP" },
-      { name: "Laravel", logo: "laravel" },
-      { name: "MySQL" },
-      { name: "SQLite" },
-      { name: "REST API Integration" },
+      {
+        name: "Claude",
+        detail: "Coding, system development, debugging, and code review.",
+      },
+      {
+        name: "OpenAI Codex",
+        detail: "Implementation, code analysis, debugging, and development tasks.",
+      },
+      {
+        name: "Google Gemini",
+        detail: "Programming, problem-solving, research, and development support.",
+      },
+    ],
+  },
+  {
+    id: "networking",
+    title: "Networking",
+    description:
+      "Hands-on practice with network topology, cabling, and connectivity troubleshooting.",
+    tier: "secondary",
+    skills: [
+      { name: "Network Configuration" },
+      { name: "Cisco Packet Tracer" },
+      { name: "Ethernet & Fiber-Optic Cable Setup" },
+      { name: "Internet Connectivity Configuration" },
     ],
   },
   {
     id: "systems",
     title: "System Administration",
     description:
-      "Knowledge and practical skills related to operating systems, server environments, and system configuration.",
+      "Practical experience setting up operating systems, servers, and applications.",
     tier: "secondary",
     skills: [
-      { name: "Windows", logo: "windows" },
-      { name: "Linux" },
-      { name: "Server Installation & Setup" },
-      { name: "Application Configuration" },
-      { name: "System Maintenance" },
-      { name: "Basic Troubleshooting" },
+      { name: "Windows & Linux Installation" },
+      { name: "Server Setup & Configuration" },
+      { name: "Application Installation & Configuration" },
+      { name: "Basic System Maintenance" },
     ],
   },
   {
-    id: "networking",
-    title: "Networking & Infrastructure",
+    id: "infrastructure",
+    title: "IT Infrastructure & Support",
     description:
-      "Technical skills related to network configuration, connectivity, and infrastructure.",
+      "Foundational practice with hardware and software setup, configuration, and troubleshooting.",
     tier: "secondary",
     skills: [
-      { name: "Cisco Packet Tracer" },
-      { name: "Network Configuration" },
-      { name: "Network Topology Design" },
-      { name: "Ethernet Cabling" },
-      { name: "Fiber-Optic Cabling" },
-      { name: "Network Troubleshooting" },
+      { name: "Hardware & Software Setup" },
+      { name: "System Troubleshooting" },
+      { name: "Technical Configuration" },
+      { name: "Infrastructure Fundamentals" },
     ],
   },
   {
-    id: "design-tools",
-    title: "Design & Technical Tools",
+    id: "tools",
+    title: "Developer Tools",
     description:
-      "Tools used for interface design, technical drafting, 3D modeling, and cloud development.",
+      "Version control, repository hosting, and collaborative coding.",
     tier: "secondary",
+    projectsUsedIn: ["TaskFlow", "ENEbill", "GitHub Repositories"],
     skills: [
-      { name: "Figma", logo: "figma" },
-      { name: "AutoCAD" },
-      { name: "SketchUp" },
+      { name: "Git", logo: "git" },
+      { name: "GitHub", logo: "github" },
       { name: "Replit", logo: "replit" },
     ],
   },

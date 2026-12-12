@@ -2,7 +2,7 @@ export const GITHUB_SECTION_CONTENT = {
   eyebrow: "GITHUB ACTIVITY",
   heading: "Code, commits, and contributions.",
   description:
-    "Live public repositories, recent commit history, and profile statistics synced from GitHub.",
+    "Explore my public software repositories, recent commits, and contribution activity on GitHub.",
   username: "rtdabz",
   profileUrl: "https://github.com/rtdabz",
   profileCtaLabel: "View @rtdabz on GitHub",

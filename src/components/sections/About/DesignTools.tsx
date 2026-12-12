@@ -68,8 +68,9 @@ export function DesignTools({ data }: DesignToolsProps) {
   return (
     <div className="border-t border-border pt-10 sm:pt-12">
       <motion.div
-        initial="hidden"
-        whileInView="visible"
+        initial={prefersReducedMotion ? false : "hidden"}
+        animate={prefersReducedMotion ? "visible" : undefined}
+        whileInView={prefersReducedMotion ? undefined : "visible"}
         viewport={VIEWPORT_CONFIG}
         variants={headerVariants}
         className="mb-7 max-w-2xl space-y-2"
@@ -83,8 +84,9 @@ export function DesignTools({ data }: DesignToolsProps) {
       </motion.div>
 
       <motion.div
-        initial="hidden"
-        whileInView="visible"
+        initial={prefersReducedMotion ? false : "hidden"}
+        animate={prefersReducedMotion ? "visible" : undefined}
+        whileInView={prefersReducedMotion ? undefined : "visible"}
         viewport={VIEWPORT_CONFIG}
         variants={groupStaggerVariants}
         className="flex flex-col gap-7 md:flex-row md:flex-wrap md:items-start md:gap-x-10 md:gap-y-6 lg:gap-x-14"

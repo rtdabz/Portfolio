@@ -15,6 +15,7 @@ interface SectionHeaderProps {
   heading: string;
   description?: string;
   headingId: string;
+  as?: "h1" | "h2";
   className?: string;
 }
 
@@ -23,9 +24,11 @@ export function SectionHeader({
   heading,
   description,
   headingId,
+  as = "h2",
   className,
 }: SectionHeaderProps) {
   const prefersReducedMotion = useReducedMotionPreference();
+  const HeadingTag = as === "h1" ? motion.h1 : motion.h2;
 
   const containerVariants = prefersReducedMotion
     ? reducedMotionVariants
@@ -45,8 +48,9 @@ export function SectionHeader({
 
   return (
     <motion.div
-      initial="hidden"
-      whileInView="visible"
+      initial={prefersReducedMotion ? false : "hidden"}
+      animate={prefersReducedMotion ? "visible" : undefined}
+      whileInView={prefersReducedMotion ? undefined : "visible"}
       viewport={VIEWPORT_CONFIG}
       variants={containerVariants}
       className={cn("max-w-2xl space-y-4", className)}
@@ -61,13 +65,13 @@ export function SectionHeader({
         </p>
       </motion.div>
 
-      <motion.h2
+      <HeadingTag
         id={headingId}
         variants={headingVariants}
         className="text-[1.75rem] font-semibold leading-[1.16] tracking-[-0.025em] text-text-primary sm:text-3xl lg:text-[2.25rem] xl:text-[2.5rem]"
       >
         {heading}
-      </motion.h2>
+      </HeadingTag>
 
       {description && (
         <motion.p

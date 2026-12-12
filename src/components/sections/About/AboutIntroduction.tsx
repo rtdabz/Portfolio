@@ -53,8 +53,9 @@ export function AboutIntroduction({
     <div className="grid grid-cols-1 gap-8 md:gap-10 lg:grid-cols-12 lg:items-start lg:gap-12 xl:gap-16">
       {/* Left Column — Eyebrow & Static Heading */}
       <motion.div
-        initial="hidden"
-        whileInView="visible"
+        initial={prefersReducedMotion ? false : "hidden"}
+        animate={prefersReducedMotion ? "visible" : undefined}
+        whileInView={prefersReducedMotion ? undefined : "visible"}
         viewport={VIEWPORT_CONFIG}
         variants={headingContainerVariants}
         className="flex flex-col items-start space-y-4 lg:col-span-6"
@@ -88,8 +89,9 @@ export function AboutIntroduction({
 
       {/* Right Column — Introduction Narrative */}
       <motion.div
-        initial="hidden"
-        whileInView="visible"
+        initial={prefersReducedMotion ? false : "hidden"}
+        animate={prefersReducedMotion ? "visible" : undefined}
+        whileInView={prefersReducedMotion ? undefined : "visible"}
         viewport={VIEWPORT_CONFIG}
         variants={narrativeStaggerVariants}
         className="max-w-[66ch] space-y-5 lg:col-span-6 lg:pt-8"

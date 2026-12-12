@@ -7,9 +7,9 @@ export interface LearningJourneyData {
 }
 
 export const LEARNING_JOURNEY: LearningJourneyData = {
-  heading: "Always Learning",
+  heading: "Hands-on Learning",
   description:
-    "I'm continuously exploring new technologies, improving my development workflow, and expanding my understanding of different areas of information technology.",
+    "The areas I continue to practice alongside my software projects.",
   themes: [
     {
       id: "software",
@@ -21,7 +21,7 @@ export const LEARNING_JOURNEY: LearningJourneyData = {
       id: "systems",
       title: "Systems & Infrastructure",
       description:
-        "Developing practical knowledge of operating systems, server environments, network configuration, and troubleshooting.",
+        "Practicing operating system installation, server and application setup, network configuration, and basic troubleshooting.",
     },
     {
       id: "design",

@@ -16,17 +16,24 @@ export function About() {
       id={SECTION_IDS.about}
       surface="secondary"
       bordered="top"
-      spacing="default"
+      spacing="compact"
       aria-labelledby={ABOUT_HEADING_ID}
     >
       <Container>
-        <div className="space-y-12 sm:space-y-14 lg:space-y-16">
+        <div className="space-y-8">
           <AboutIntroduction
             content={ABOUT_CONTENT}
             headingId={ABOUT_HEADING_ID}
           />
-          <TechnicalExpertise data={TECHNICAL_EXPERTISE} />
-          <DesignTools data={DESIGN_TOOLS} />
+          <details className="border-t border-border">
+            <summary className="cursor-pointer rounded-sm py-5 font-medium hover:text-accent-secondary focus-ring">
+              Technical expertise and design tools
+            </summary>
+            <div className="space-y-8 pt-3">
+              <TechnicalExpertise data={TECHNICAL_EXPERTISE} />
+              <DesignTools data={DESIGN_TOOLS} />
+            </div>
+          </details>
         </div>
       </Container>
     </Section>

@@ -55,7 +55,7 @@ export function HeroVisual({ portraitAlt }: HeroVisualProps) {
     <motion.div
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative mx-auto aspect-square w-full max-w-[300px] select-none sm:max-w-[340px] md:max-w-none lg:max-w-[440px] xl:max-w-[470px]"
+      className="relative mx-auto aspect-square w-full max-w-[232px] select-none sm:max-w-[280px] md:max-w-[320px] lg:max-w-[375px] xl:ml-auto xl:mr-0"
     >
       {/* Subtle ambient violet radial light */}
       <div

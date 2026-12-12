@@ -13,13 +13,12 @@ export function Contact() {
   return (
     <Section
       id={SECTION_IDS.contact}
-      surface="secondary"
       bordered="top"
       spacing="default"
       aria-labelledby={CONTACT_HEADING_ID}
     >
       <Container>
-        <div className="grid grid-cols-1 gap-8 md:gap-10 lg:grid-cols-12 lg:items-center lg:gap-14 xl:gap-20">
+        <div className="showcase-light grid grid-cols-1 gap-8 rounded-[20px] border border-border p-5 sm:p-10 lg:grid-cols-12 lg:items-center lg:gap-14 lg:p-14 xl:gap-20">
           <div className="lg:col-span-6">
             <ContactHeader
               header={CONTACT_CONTENT}

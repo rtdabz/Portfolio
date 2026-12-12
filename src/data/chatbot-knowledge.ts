@@ -10,9 +10,9 @@ export const INQUIRY_TYPE_OPTIONS: readonly InquiryTypeOption[] = [
 
 export const CHATBOT_IDENTITY = {
   name: "Richie's Assistant",
-  subtitle: "Richie's personal portfolio guide",
+  subtitle: "Portfolio guide",
   launcherTooltip: "Chat with Richie's Assistant",
-  inputPlaceholder: "Ask me about Richie...",
+  inputPlaceholder: "Ask about Richie…",
 } as const;
 
 export const LAUNCHER_WELCOME_MESSAGES: readonly string[] = [
@@ -24,7 +24,7 @@ export const LAUNCHER_WELCOME_MESSAGES: readonly string[] = [
 ] as const;
 
 export const WELCOME_MESSAGE =
-  "Hello! I'm Richie's Assistant. I can help you explore his projects, technical skills, background, and ways to get in touch. What would you like to know?";
+  "Hi there! What would you like to know about Richie?";
 
 export const UNKNOWN_FALLBACK_MESSAGE =
   "I'm not sure about that yet. I can help you explore Richie's background, projects, technical skills, or contact information. Which would you like to know?";
@@ -37,15 +37,19 @@ export const APPOINTMENT_SCHEDULING = {
     "Meeting scheduling is still being implemented and integrated. Please contact Richie by email or start a contact inquiry in the meantime.",
 } as const;
 
-export const INITIAL_SUGGESTED_QUESTIONS: readonly string[] = [
-  "Who is Richie Dadubo?",
-  "What projects has Richie worked on?",
-  "What technologies does Richie use?",
-  "What does Richie know about networking?",
-  "What tools does Richie use for design?",
-  "How can I contact Richie?",
-  APPOINTMENT_SCHEDULING.suggestion,
+export const CHAT_TOPICS = [
+  { id: "about", label: "About Richie", question: "Who is Richie Dadubo?" },
+  { id: "projects", label: "Projects", question: "What projects has Richie worked on?" },
+  { id: "tech", label: "Tech stack", question: "What technologies does Richie use?" },
+  { id: "network", label: "Networking", question: "What does Richie know about networking?" },
+  { id: "design", label: "Design tools", question: "What tools does Richie use for design?" },
+  { id: "contact", label: "Get in touch", question: "How can I contact Richie?" },
 ] as const;
+
+export const INITIAL_SUGGESTED_QUESTIONS: readonly string[] = [
+  ...CHAT_TOPICS.map((topic) => topic.question),
+  ...(APPOINTMENT_SCHEDULING.enabled ? [APPOINTMENT_SCHEDULING.suggestion] : []),
+];
 
 export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
   {
@@ -223,7 +227,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "operating", weight: 5 },
     ],
     response:
-      "Richie has hands-on experience in System Administration as an area of ongoing technical learning (with Full-Stack Development and UI/UX Design as his primary focus).\n\nHis System Administration skills include:\n• Windows Installation and Configuration\n• Linux Installation and Configuration\n• Server Installation and Setup\n• Application Installation and Configuration\n• System Maintenance\n• Basic Troubleshooting",
+      "Richie has practiced Windows and Linux installation, server setup, application configuration, basic system maintenance, and troubleshooting as part of his IT learning.",
     followUps: [
       "What does Richie know about networking?",
       "What technologies does Richie use?",
@@ -258,7 +262,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "internet", weight: 6 },
     ],
     response:
-      "Richie has practical knowledge and growing hands-on skills in Networking & Infrastructure alongside his primary software development and UI/UX focus.\n\nHis networking areas include:\n• Internet and Network Configuration\n• Cisco Packet Tracer\n• Network Topology Design\n• Ethernet Cable Setup\n• Fiber-Optic Cable Setup\n• Network Connectivity Troubleshooting",
+      "Richie has hands-on practice configuring networks and internet connectivity, simulating network topologies with Cisco Packet Tracer, setting up Ethernet and fiber-optic cabling, and troubleshooting connectivity.",
     followUps: [
       "Does Richie know Linux?",
       "What technologies does Richie use?",
@@ -384,7 +388,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "toolkit", weight: 8 },
     ],
     response:
-      "Richie's primary toolkit focuses on Full-Stack Development & UI/UX Design, alongside growing skills in systems and networking:\n\n• Full-Stack Development: HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind CSS, PHP, Laravel, MySQL, SQLite, REST API Integration\n• System Administration: Windows & Linux installation/configuration, server setup, application configuration, maintenance, and basic troubleshooting\n• Networking & Infrastructure: Internet/network configuration, Cisco Packet Tracer, topology design, Ethernet & fiber-optic cabling, troubleshooting\n• Design & Technical Tools: Figma, AutoCAD, SketchUp, Replit",
+      "Richie’s skills span software development, design, and practical IT.\n\n• Software Development: React, Next.js, TypeScript, Laravel, PHP, MySQL, and SQLite\n• UI/UX Design: Figma, interface design, and responsive layouts\n• Networking: network configuration, Cisco Packet Tracer, Ethernet and fiber-optic cabling, and internet connectivity\n• System Administration: Windows and Linux installation, server and application setup, and basic maintenance\n• IT Infrastructure: hardware and software setup, configuration, and troubleshooting",
     followUps: [
       "What does Richie know about networking?",
       "Does Richie know Linux?",
@@ -416,7 +420,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "bio", weight: 8 },
     ],
     response:
-      "Richie Dadubo is primarily pursuing Full-Stack Development and UI/UX Design, with broad curiosity and hands-on learning across software development, system administration, and computer networking.\n\nRather than claiming established corporate titles in every IT domain, he builds practical web and desktop applications while continuously developing his skills in configuring systems, designing interfaces, and understanding network infrastructure.",
+      "Richie Dadubo is a BSIT student, software developer, and UI/UX designer. He builds practical web and desktop applications and has hands-on experience configuring networks, setting up systems and applications, and troubleshooting basic IT issues.",
     followUps: [
       "What projects has Richie worked on?",
       "What technologies does Richie use?",

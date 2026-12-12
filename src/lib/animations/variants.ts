@@ -25,7 +25,7 @@ export const NAV_INDICATOR_TRANSITION: Transition = {
 
 export const VIEWPORT_CONFIG = {
   once: true,
-  amount: 0.2,
+  amount: "some",
 } as const;
 
 export const fadeInVariants: Variants = {
@@ -41,7 +41,7 @@ export function createFadeSlideUpVariants(options?: {
   duration?: number;
   delay?: number;
 }): Variants {
-  const distance = options?.distance ?? 14;
+  const distance = options?.distance ?? 12;
   const duration = options?.duration ?? MOTION_DURATION.slow;
   const delay = options?.delay ?? 0;
 
@@ -64,63 +64,16 @@ export function createFadeSlideUpVariants(options?: {
 
 export const fadeSlideUpVariants: Variants = createFadeSlideUpVariants();
 
-export function createHeroEntranceVariants(options?: {
-  delay?: number;
-  distance?: number;
-  duration?: number;
-}): Variants {
-  return createFadeSlideUpVariants({
-    distance: options?.distance ?? 12,
-    duration: options?.duration ?? MOTION_DURATION.slow,
-    delay: options?.delay ?? 0,
-  });
-}
-
-export const heroCtaContainerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.3,
-    },
-  },
-};
-
-export const heroCtaItemVariants: Variants = createFadeSlideUpVariants({
-  distance: 10,
-  duration: MOTION_DURATION.normal,
-});
-
-export const heroVisualVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 16,
-    scale: 0.985,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.55,
-      delay: 0.16,
-      ease: MOTION_EASING,
-    },
-  },
-};
-
 export function createStaggerContainerVariants(options?: {
   staggerChildren?: number;
   delayChildren?: number;
 }): Variants {
-  const staggerChildren = options?.staggerChildren ?? 0.07;
-  const delayChildren = options?.delayChildren ?? 0.04;
+  const staggerChildren = options?.staggerChildren ?? 0.055;
+  const delayChildren = options?.delayChildren ?? 0.025;
 
   return {
-    hidden: { opacity: 0 },
+    hidden: {},
     visible: {
-      opacity: 1,
       transition: {
         staggerChildren,
         delayChildren,
@@ -135,21 +88,6 @@ export const staggerItemVariants: Variants = createFadeSlideUpVariants({
   distance: 10,
   duration: MOTION_DURATION.normal,
 });
-
-export const headerEntranceVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: -8,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: MOTION_DURATION.normal,
-      ease: MOTION_EASING,
-    },
-  },
-};
 
 export const mobileMenuBackdropVariants: Variants = {
   hidden: { opacity: 0 },
@@ -187,18 +125,8 @@ export const mobileMenuPanelVariants: Variants = {
 };
 
 export const mobileNavListVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.045,
-      delayChildren: 0.04,
-    },
-  },
-  exit: {
-    opacity: 0,
-    transition: { duration: 0.12 },
-  },
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.035, delayChildren: 0.025 } },
 };
 
 export const mobileNavItemVariants: Variants = {
@@ -213,10 +141,6 @@ export const mobileNavItemVariants: Variants = {
       duration: 0.22,
       ease: MOTION_EASING,
     },
-  },
-  exit: {
-    opacity: 0,
-    transition: { duration: 0.1 },
   },
 };
 

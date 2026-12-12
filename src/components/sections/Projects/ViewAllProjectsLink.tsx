@@ -24,8 +24,9 @@ export function ViewAllProjectsLink({ href, label }: ViewAllProjectsLinkProps) {
 
   return (
     <motion.div
-      initial="hidden"
-      whileInView="visible"
+      initial={prefersReducedMotion ? false : "hidden"}
+      animate={prefersReducedMotion ? "visible" : undefined}
+      whileInView={prefersReducedMotion ? undefined : "visible"}
       viewport={VIEWPORT_CONFIG}
       variants={variants}
       className="shrink-0"

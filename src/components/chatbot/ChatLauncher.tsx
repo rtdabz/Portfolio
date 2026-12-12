@@ -3,8 +3,8 @@
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { AssistantAvatar } from "@/components/chatbot/AssistantAvatar";
-import { usePortfolioChat } from "@/components/chatbot/chat-context";
 import { ChatWelcomePopup } from "@/components/chatbot/ChatWelcomePopup";
+import { usePortfolioChat } from "@/components/chatbot/chat-context";
 import { CHATBOT_IDENTITY } from "@/data/chatbot-knowledge";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { MOTION_EASING } from "@/lib/animations";
@@ -23,11 +23,8 @@ export function ChatLauncher() {
     >
       <ChatWelcomePopup
         isChatOpen={isOpen}
-        onOpenChat={(triggerElement) => {
-          openChat(launcherRef.current ?? triggerElement);
-        }}
+        onOpenChat={(trigger) => openChat(launcherRef.current ?? trigger)}
       />
-
       <motion.button
         ref={launcherRef}
         type="button"

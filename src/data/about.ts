@@ -28,21 +28,21 @@ export interface AboutContentData {
 }
 
 export const ABOUT_CONTENT: AboutContentData = {
-  eyebrow: "A LITTLE ABOUT ME",
+  eyebrow: "ABOUT ME",
   heading: {
-    lead: "Design-minded",
-    highlight: "Developer.",
-    tail: "Problem-solving enthusiast.",
+    lead: "An",
+    highlight: "IT student and developer",
+    tail: "with a broad technical foundation.",
   },
   paragraphs: [
-    "I'm Richie Dadubo, a technology enthusiast with interests and hands-on experience across software development, system administration, and computer networking. I enjoy building digital solutions, configuring systems, and understanding how technology works together to solve practical problems.",
-    "I believe technology is not just about writing code. It's about building useful applications, maintaining reliable systems, and creating network environments that help people and organizations work better.",
+    "I study Information Technology at Tagoloan Community College. Through capstone and personal projects, I’ve designed interfaces and built frontend and backend features for web and desktop applications. A short-term client engagement gave me experience in software testing, debugging, and UI refinement.",
+    "I’ve also practiced configuring networks, installing operating systems, and setting up servers and applications. That work helps me understand the systems that software runs on and how to troubleshoot when something goes wrong.",
   ],
   story: null,
   education: {
     institution: "Tagoloan Community College",
     degree: "Bachelor of Science in Information Technology (BSIT)",
     description:
-      "Currently pursuing a Bachelor of Science in Information Technology at Tagoloan Community College, developing knowledge and practical skills in software development, UI/UX design, system administration, and computer networking.",
+      "My studies cover software development, networking, and the systems that support applications.",
   },
 };

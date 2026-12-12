@@ -77,13 +77,15 @@ export function ChatWelcomePopup({
   onOpenChat,
 }: ChatWelcomePopupProps) {
   const prefersReducedMotion = useReducedMotionPreference();
+  const isDesktopOrTablet = useMediaQuery("(min-width: 640px)");
   const hasFinePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
   const isPageVisible = usePageVisible();
-  const canAnimateTyping = hasFinePointer && !prefersReducedMotion;
+  const canAnimateTyping =
+    isDesktopOrTablet && hasFinePointer && !prefersReducedMotion;
   const [state, setState] = useState<TypewriterState>(INITIAL_TYPEWRITER_STATE);
   const [hasCompletedEntrance, setHasCompletedEntrance] = useState(false);
 
-  const isVisible = !isChatOpen;
+  const isVisible = !isChatOpen && isDesktopOrTablet;
   const totalMessages = LAUNCHER_WELCOME_MESSAGES.length;
   const activeMessage =
     LAUNCHER_WELCOME_MESSAGES[state.messageIndex % totalMessages] ??

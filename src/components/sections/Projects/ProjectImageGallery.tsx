@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useSyncExternalStore,
   type RefObject,
@@ -10,7 +11,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent, type HTMLMotionProps, type Variants } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { MOTION_EASING } from "@/lib/animations";
@@ -32,8 +33,20 @@ interface ProjectImageGalleryProps {
   returnFocusToRef?: RefObject<HTMLButtonElement | null>;
 }
 
-const SLIDE_OFFSET_PX = 42;
+const SLIDE_OFFSET_PX = 28;
 const SWIPE_THRESHOLD_PX = 42;
+
+const imageVariants: Variants = {
+  enter: (direction: number) => ({ opacity: 0, x: direction * SLIDE_OFFSET_PX }),
+  center: { opacity: 1, x: 0 },
+  exit: (direction: number) => ({ opacity: 0, x: -direction * SLIDE_OFFSET_PX }),
+};
+
+function GalleryFrame(props: HTMLMotionProps<"div">) {
+  const isPresent = useIsPresent();
+
+  return <motion.div {...props} inert={!isPresent} />;
+}
 
 export function ProjectImageGallery({
   isOpen,
@@ -64,7 +77,7 @@ export function ProjectImageGallery({
   const handleClose = useCallback(() => {
     onClose();
     window.requestAnimationFrame(() => {
-      returnFocusToRef?.current?.focus();
+      returnFocusToRef?.current?.focus({ preventScroll: true });
     });
   }, [onClose, returnFocusToRef]);
 
@@ -93,6 +106,16 @@ export function ProjectImageGallery({
     [onNavigate, safeIndex, total],
   );
 
+  const stepImage = useEffectEvent((key: string) => {
+    if (key === "ArrowLeft") {
+      goToPrevious();
+    } else {
+      goToNext();
+    }
+  });
+
+  const closeFromKeyboard = useEffectEvent(handleClose);
+
   useEffect(() => {
     if (!isOpen || total === 0) {
       return;
@@ -102,25 +125,19 @@ export function ProjectImageGallery({
     document.body.style.overflow = "hidden";
 
     const focusTimer = window.requestAnimationFrame(() => {
-      closeButtonRef.current?.focus();
+      closeButtonRef.current?.focus({ preventScroll: true });
     });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        handleClose();
+        closeFromKeyboard();
         return;
       }
 
-      if (total > 1 && event.key === "ArrowLeft") {
+      if (total > 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
         event.preventDefault();
-        goToPrevious();
-        return;
-      }
-
-      if (total > 1 && event.key === "ArrowRight") {
-        event.preventDefault();
-        goToNext();
+        stepImage(event.key);
         return;
       }
 
@@ -154,7 +171,7 @@ export function ProjectImageGallery({
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [goToNext, goToPrevious, handleClose, isOpen, total]);
+  }, [isOpen, total]);
 
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     if (!hasMultipleImages || event.touches.length !== 1) {
@@ -261,6 +278,7 @@ export function ProjectImageGallery({
             }}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
+            onTouchCancel={() => { touchStartRef.current = null; }}
             className="relative z-10 flex min-h-0 flex-1 touch-pan-y items-center justify-center px-3 py-4 sm:px-16 sm:py-6"
           >
             {hasMultipleImages && (
@@ -268,66 +286,53 @@ export function ProjectImageGallery({
                 type="button"
                 onClick={goToPrevious}
                 aria-label="Previous image"
-                className="absolute left-2.5 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition-[transform,colors,border-color] duration-150 hover:scale-105 hover:border-accent-secondary/80 hover:bg-accent/35 active:scale-95 focus-ring sm:left-5 sm:h-11 sm:w-11"
+                className="absolute left-2.5 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition-[scale,background-color,border-color] duration-150 motion-safe:hover:scale-105 hover:border-accent-secondary/80 hover:bg-accent/35 motion-safe:active:scale-95 focus-ring sm:left-5 sm:h-11 sm:w-11"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
             )}
 
-            <AnimatePresence initial={false} custom={direction} mode="wait">
-              <motion.div
-                key={`${currentImage.src}-${safeIndex}`}
-                custom={direction}
-                initial={
-                  prefersReducedMotion
-                    ? { opacity: 0 }
-                    : {
-                        opacity: 0,
-                        x: direction === 0 ? 0 : direction > 0 ? SLIDE_OFFSET_PX : -SLIDE_OFFSET_PX,
-                        scale: 0.985,
-                      }
-                }
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={
-                  prefersReducedMotion
-                    ? { opacity: 0 }
-                    : {
-                        opacity: 0,
-                        x: direction === 0 ? 0 : direction > 0 ? -SLIDE_OFFSET_PX : SLIDE_OFFSET_PX,
-                        scale: 0.985,
-                      }
-                }
-                transition={{
-                  duration: prefersReducedMotion ? 0.01 : 0.22,
-                  ease: MOTION_EASING,
-                }}
-                onClick={(event) => {
-                  if (event.target === event.currentTarget) {
-                    handleClose();
-                  }
-                }}
-                className="relative flex max-h-full w-full max-w-5xl items-center justify-center"
-              >
-                <Image
-                  src={currentImage.src}
-                  alt={currentImage.alt}
-                  width={currentImage.width ?? 1600}
-                  height={currentImage.height ?? 900}
-                  sizes="(min-width: 1280px) 1024px, 92vw"
-                  loading="eager"
-                  draggable={false}
-                  onClick={(event) => event.stopPropagation()}
-                  className="h-auto max-h-[68vh] w-auto max-w-full rounded-xl border border-white/15 object-contain shadow-2xl select-none sm:max-h-[72vh]"
-                />
-              </motion.div>
-            </AnimatePresence>
+            <div className="grid h-full min-w-0 w-full max-w-5xl grid-cols-1 grid-rows-1">
+              <AnimatePresence initial={false} custom={prefersReducedMotion ? 0 : direction}>
+                <GalleryFrame
+                  key={`${currentImage.src}-${safeIndex}`}
+                  custom={prefersReducedMotion ? 0 : direction}
+                  variants={imageVariants}
+                  initial={prefersReducedMotion ? false : "enter"}
+                  animate="center"
+                  exit="exit"
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.26,
+                    ease: MOTION_EASING,
+                  }}
+                  onClick={(event) => {
+                    if (event.target === event.currentTarget) {
+                      handleClose();
+                    }
+                  }}
+                  className="relative col-start-1 row-start-1 flex min-h-0 min-w-0 items-center justify-center"
+                >
+                  <Image
+                    src={currentImage.src}
+                    alt={currentImage.alt}
+                    width={currentImage.width ?? 1600}
+                    height={currentImage.height ?? 900}
+                    sizes="(min-width: 1280px) 1024px, 92vw"
+                    loading="eager"
+                    draggable={false}
+                    onClick={(event) => event.stopPropagation()}
+                    className="h-auto max-h-full w-auto max-w-full rounded-xl border border-white/15 object-contain shadow-2xl select-none"
+                  />
+                </GalleryFrame>
+              </AnimatePresence>
+            </div>
 
             {hasMultipleImages && (
               <button
                 type="button"
                 onClick={goToNext}
                 aria-label="Next image"
-                className="absolute right-2.5 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition-[transform,colors,border-color] duration-150 hover:scale-105 hover:border-accent-secondary/80 hover:bg-accent/35 active:scale-95 focus-ring sm:right-5 sm:h-11 sm:w-11"
+                className="absolute right-2.5 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition-[scale,background-color,border-color] duration-150 motion-safe:hover:scale-105 hover:border-accent-secondary/80 hover:bg-accent/35 motion-safe:active:scale-95 focus-ring sm:right-5 sm:h-11 sm:w-11"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -362,9 +367,9 @@ export function ProjectImageGallery({
                         aria-label={`View photo ${idx + 1} of ${total}`}
                         aria-current={isActive ? "true" : undefined}
                         className={cn(
-                          "relative h-11 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border transition-all duration-150 focus-ring sm:h-12 sm:w-20",
+                          "relative h-11 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border transition-[border-color,opacity,box-shadow,scale] duration-150 focus-ring sm:h-12 sm:w-20",
                           isActive
-                            ? "scale-[1.03] border-accent-secondary opacity-100 ring-2 ring-accent/55"
+                            ? "motion-safe:scale-[1.03] border-accent-secondary opacity-100 ring-2 ring-accent/55"
                             : "border-white/15 opacity-55 hover:opacity-90",
                         )}
                       >

@@ -51,19 +51,11 @@ function buildContactResponse(): AssistantReplyPayload {
   }
 
   return {
-    content:
-      "You can reach Richie directly through any of the options below:\n\n" +
-      "• Send an Email — Open a direct email using the site's configured email integration.\n" +
-      `• Call Richie — Reach him directly by phone at ${phoneNumber}.\n` +
-      "• Start Contact Inquiry — Prepare and send a guided inquiry right here in this chat.\n" +
-      (APPOINTMENT_SCHEDULING.enabled
-        ? "• Schedule a Meeting — Request an appointment for an Online (Google Meet) or Face-to-Face session."
-        : `• Schedule a Meeting — ${APPOINTMENT_SCHEDULING.status}. ${APPOINTMENT_SCHEDULING.notice}`),
+    content: "Reach Richie directly or start an inquiry here. I’ll help you put together a message for him.",
     links: actionLinks,
     offerInquiry: true,
-    offerAppointment: true,
+    offerAppointment: APPOINTMENT_SCHEDULING.enabled,
     followUps: [
-      "Schedule a meeting with Richie",
       "What projects has Richie worked on?",
       "What technologies does Richie use?",
     ],

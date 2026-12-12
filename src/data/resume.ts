@@ -41,7 +41,7 @@ export const RESUME_DATA: ResumeData = {
   },
   firstName: "RICHIE",
   restName: "TAMPOY DADUBO",
-  headline: "INFORMATION TECHNOLOGY STUDENT - WEB DEVELOPER",
+  headline: "INFORMATION TECHNOLOGY STUDENT & SOFTWARE DEVELOPER",
   contact: {
     phone: "+63-985-189-3711",
     email: "daduborichie.13@gmail.com",
@@ -60,7 +60,7 @@ export const RESUME_DATA: ResumeData = {
   ],
   languages: ["English", "Tagalog", "Bisaya"],
   profile:
-    "A dedicated 3rd-year Information Technology student with a passion for building functional and user-friendly web applications. Proficient in React and TypeScript for frontend development and Laravel for backend systems, with a strong foundation in PHP, MySQL, and Git-based workflows. Eager to apply academic knowledge to real-world projects and grow through hands-on experience.",
+    "Information Technology student with project experience in software development and UI/UX design. I build interfaces and backend features with React, TypeScript, Laravel, and MySQL. I also have hands-on practice configuring networks, installing Windows and Linux, and setting up and troubleshooting systems.",
   academicProjects: [
     {
       title: "Internet Cafe Point-of-Sale System",

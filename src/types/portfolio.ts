@@ -44,6 +44,7 @@ export interface SocialLink {
 export type ProjectCategory =
   | "Web Application"
   | "Desktop Application"
+  | "Client Engagement"
   | "Console Application"
   | "AI / Personal Project"
   | "Academic Task Management"
@@ -73,6 +74,7 @@ export interface ProjectImageItem {
 }
 
 export interface ProjectItem {
+  selectedSummary?: string;
   slug: string;
   title: string;
   fullName?: string | null;
@@ -91,13 +93,17 @@ export interface ProjectItem {
   repoUrl?: string | null;
   repoVisibility?: "public" | "private";
   redirectUrl?: string | null;
+  caseStudyHref?: string | null;
 }
 
 export type SkillCategoryId =
-  | "frontend"
-  | "backend"
+  | "development"
+  | "design"
+  | "tools"
+  | "ai-development"
   | "systems"
   | "networking"
+  | "infrastructure"
   | "design-tools";
 
 export type SkillLogoKey =
@@ -111,10 +117,13 @@ export type SkillLogoKey =
   | "laravel"
   | "windows"
   | "figma"
+  | "git"
+  | "github"
   | "replit";
 
 export interface SkillEntry {
   name: string;
+  detail?: string;
   logo?: SkillLogoKey;
 }
 
@@ -123,6 +132,7 @@ export interface SkillCategoryItem {
   title: string;
   description: string;
   tier: "primary" | "secondary";
+  projectsUsedIn?: readonly string[];
   skills: readonly SkillEntry[];
 }
 

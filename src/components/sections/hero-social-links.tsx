@@ -46,7 +46,7 @@ export function HeroSocialLinks({ links, className }: HeroSocialLinksProps) {
                 <span>{link.label}</span>
                 {isHttp && (
                   <ArrowUpRight
-                    className="h-3.5 w-3.5 opacity-60 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
+                    className="h-3.5 w-3.5 opacity-60 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
                     aria-hidden="true"
                   />
                 )}

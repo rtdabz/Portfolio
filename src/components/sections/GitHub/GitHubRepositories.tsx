@@ -10,6 +10,19 @@ interface GitHubRepositoriesProps {
   repositories: readonly GitHubRepository[];
 }
 
+const REPO_CONTRIBUTION_NOTES: Record<string, string> = {
+  portfolio:
+    "Designed and built this Next.js, TypeScript, and Tailwind CSS portfolio with AI appointment scheduling and GitHub integration.",
+  "point-of-sale":
+    "Built the React + TypeScript checkout terminal, inventory views, and sales tracking prototype.",
+  "taskflow-ai-assitant":
+    "Developed Laravel + Inertia.js React task workflows, role permissions, and Docker setup.",
+  "facility-access":
+    "Implemented PHP & MySQL room reservation tracking and conflict prevention logic.",
+  bankingsystem:
+    "Created the Java console banking application for account creation and balance-checked transactions.",
+};
+
 function formatRepoUpdatedDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {
@@ -74,6 +87,13 @@ export function GitHubRepositories({ repositories }: GitHubRepositoriesProps) {
                 {repo.description && (
                   <p className="line-clamp-2 text-xs leading-[1.6] text-text-secondary">
                     {repo.description}
+                  </p>
+                )}
+
+                {REPO_CONTRIBUTION_NOTES[repo.name.toLowerCase()] && (
+                  <p className="text-xs leading-[1.55] text-text-muted">
+                    <span className="font-medium text-accent-secondary">Contribution: </span>
+                    {REPO_CONTRIBUTION_NOTES[repo.name.toLowerCase()]}
                   </p>
                 )}
               </div>

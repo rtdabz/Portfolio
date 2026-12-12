@@ -8,13 +8,13 @@ import { Skills } from "@/components/sections/Skills/Skills";
 
 export default function HomePage() {
   return (
-    <main className="flex flex-1 flex-col bg-bg">
+    <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col bg-bg outline-none">
       <HeroSection />
-      <About />
       <Projects />
-      <GitHubActivity />
+      <About />
       <Skills />
       <Experience />
+      <GitHubActivity />
       <Contact />
     </main>
   );

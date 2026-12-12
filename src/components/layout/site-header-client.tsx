@@ -14,8 +14,6 @@ import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preferenc
 import { useScrolled } from "@/hooks/use-scrolled";
 import {
   NAV_INDICATOR_TRANSITION,
-  headerEntranceVariants,
-  reducedMotionVariants,
   subtleButtonInteraction,
 } from "@/lib/animations";
 import { cn } from "@/lib/cn";
@@ -98,12 +96,7 @@ export function SiteHeaderClient({
             : "border-transparent bg-bg/85",
         )}
       >
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={prefersReducedMotion ? reducedMotionVariants : headerEntranceVariants}
-          className="h-full"
-        >
+        <div className="header-entrance h-full">
           <Container className="flex h-full items-center justify-end gap-6">
 
             <div className="hidden items-center gap-6 lg:flex">
@@ -119,7 +112,7 @@ export function SiteHeaderClient({
                           aria-current={isActive ? "location" : undefined}
                           onClick={(event) => handleNavClick(event, item)}
                           className={cn(
-                            "relative inline-flex items-center px-3 py-2 text-sm font-medium whitespace-nowrap rounded-md focus-ring",
+                            "relative inline-flex items-center px-3 py-2 text-sm font-medium whitespace-nowrap rounded-md transition-colors duration-150 focus-ring",
                             isActive
                               ? "text-text-primary"
                               : "text-text-secondary hover:text-text-primary",
@@ -167,15 +160,20 @@ export function SiteHeaderClient({
                 whileTap={prefersReducedMotion ? undefined : subtleButtonInteraction.whileTap}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-text-primary hover:border-border-accent hover:bg-surface-elevated focus-ring"
               >
-                {isMobileMenuOpen ? (
-                  <X className="h-5 w-5" aria-hidden="true" />
-                ) : (
-                  <Menu className="h-5 w-5" aria-hidden="true" />
-                )}
+                <span className="grid place-items-center" aria-hidden="true">
+                  <Menu className={cn(
+                    "col-start-1 row-start-1 size-5 motion-safe:transition-[opacity,rotate] motion-safe:duration-200",
+                    isMobileMenuOpen && "opacity-0 motion-safe:-rotate-45",
+                  )} />
+                  <X className={cn(
+                    "col-start-1 row-start-1 size-5 motion-safe:transition-[opacity,rotate] motion-safe:duration-200",
+                    !isMobileMenuOpen && "opacity-0 motion-safe:rotate-45",
+                  )} />
+                </span>
               </motion.button>
             </div>
           </Container>
-        </motion.div>
+        </div>
       </header>
 
       <MobileNavMenu

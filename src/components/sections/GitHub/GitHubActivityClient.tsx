@@ -174,19 +174,19 @@ export function GitHubActivityClient({
     >
       {/* Public Profile Statistics */}
       {stats.length > 0 && (
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
+        <dl className="grid grid-cols-2 overflow-hidden rounded-2xl border border-border bg-border gap-px sm:grid-cols-4">
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="rounded-xl border border-border bg-bg p-4 [box-shadow:var(--shadow-card-inset)] sm:p-5"
+              className="flex flex-col-reverse justify-end gap-1 bg-bg p-4 sm:px-6"
             >
-              <p className="text-xs font-medium text-text-muted">{stat.label}</p>
-              <p className="mt-2 font-mono text-2xl font-semibold tracking-[-0.02em] text-text-primary tabular-nums">
+              <dt className="text-xs font-medium text-text-muted">{stat.label}</dt>
+              <dd className="text-2xl font-semibold tracking-tight text-text-primary tabular-nums">
                 {stat.value.toLocaleString()}
-              </p>
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
       )}
 
       {/* Contribution Graph */}
@@ -197,15 +197,19 @@ export function GitHubActivityClient({
       />
 
       {/* Repositories & Recent Commits */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-7">
-        <div className="lg:col-span-7">
-          <GitHubRepositories repositories={data.repositories} />
+      <details className="border-t border-border">
+        <summary className="cursor-pointer rounded-sm py-5 font-medium hover:text-accent-secondary focus-ring">
+          Repositories and recent commits
+        </summary>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-7">
+          <div className="lg:col-span-7">
+            <GitHubRepositories repositories={data.repositories} />
+          </div>
+          <div className="lg:col-span-5">
+            <GitHubCommits commits={data.commits} />
+          </div>
         </div>
-
-        <div className="lg:col-span-5">
-          <GitHubCommits commits={data.commits} />
-        </div>
-      </div>
+      </details>
     </motion.div>
   );
 }

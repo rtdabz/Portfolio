@@ -24,8 +24,9 @@ export function TechnicalExpertise({ data }: TechnicalExpertiseProps) {
   return (
     <div className="border-t border-border pt-12 sm:pt-14 lg:pt-16">
       <motion.div
-        initial="hidden"
-        whileInView="visible"
+        initial={prefersReducedMotion ? false : "hidden"}
+        animate={prefersReducedMotion ? "visible" : undefined}
+        whileInView={prefersReducedMotion ? undefined : "visible"}
         viewport={VIEWPORT_CONFIG}
         variants={headerVariants}
         className="mb-8 max-w-2xl space-y-2.5 sm:mb-10"

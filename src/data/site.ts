@@ -2,9 +2,9 @@ import type { SiteMetadata } from "@/types/portfolio";
 
 export const siteConfig: SiteMetadata = {
   name: "Richie Dadubo",
-  role: "Full-Stack Developer & UI/UX Designer",
-  title: "Richie Dadubo — Full-Stack Developer & UI/UX Designer",
+  role: "BSIT Student • Software Developer • UI/UX Designer",
+  title: "Richie Dadubo — BSIT Student & Software Developer",
   description:
-    "Personal developer portfolio of Richie Dadubo, Full-Stack Developer & UI/UX Designer focused on clean engineering, thoughtful interfaces, and dependable web software.",
+    "Portfolio of Richie Dadubo, a BSIT student and software developer with hands-on experience in UI/UX design, networking, and system administration.",
   locale: "en_US",
 };

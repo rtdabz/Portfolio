@@ -64,14 +64,14 @@ export function MobileNavMenu({
 
     const focusTimer = window.requestAnimationFrame(() => {
       const firstLink = panelRef.current?.querySelector<HTMLElement>("a[href]");
-      firstLink?.focus();
+      firstLink?.focus({ preventScroll: true });
     });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         onClose();
-        toggleButtonRef.current?.focus();
+        toggleButtonRef.current?.focus({ preventScroll: true });
         return;
       }
 
@@ -122,7 +122,10 @@ export function MobileNavMenu({
             animate="visible"
             exit="exit"
             variants={prefersReducedMotion ? reducedMotionVariants : mobileMenuBackdropVariants}
-            onClick={onClose}
+            onClick={() => {
+              onClose();
+              toggleButtonRef.current?.focus({ preventScroll: true });
+            }}
             className="fixed inset-x-0 top-16 bottom-0 z-40 bg-bg/80 backdrop-blur-sm lg:hidden"
           />
 
@@ -200,7 +203,7 @@ export function MobileNavMenu({
               </nav>
 
               <div className="mt-5 border-t border-border pt-5">
-                <ResumeAction resume={resume} fullWidth />
+                <ResumeAction resume={resume} fullWidth onAction={onClose} />
               </div>
             </Container>
           </motion.div>

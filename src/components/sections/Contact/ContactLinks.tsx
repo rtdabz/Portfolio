@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { usePortfolioChat } from "@/components/chatbot/chat-context";
 import { buttonVariants } from "@/components/ui/button";
+import { usePointerEffect } from "@/components/ui/interactive-card";
 import type {
   ContactChannelLink,
   ContactChannelPlatform,
@@ -62,6 +63,7 @@ function ChannelIcon({ platform }: { platform: ContactChannelPlatform }) {
 export function ContactLinks({ content, channels }: ContactLinksProps) {
   const prefersReducedMotion = useReducedMotionPreference();
   const { openChat } = usePortfolioChat();
+  const magnet = usePointerEffect("magnet");
 
   const cardVariants = prefersReducedMotion
     ? reducedMotionVariants
@@ -69,11 +71,12 @@ export function ContactLinks({ content, channels }: ContactLinksProps) {
 
   return (
     <motion.div
-      initial="hidden"
-      whileInView="visible"
+      initial={prefersReducedMotion ? false : "hidden"}
+      animate={prefersReducedMotion ? "visible" : undefined}
+      whileInView={prefersReducedMotion ? undefined : "visible"}
       viewport={VIEWPORT_CONFIG}
       variants={cardVariants}
-      className="rounded-2xl border border-border border-t-accent/55 bg-bg p-6 [box-shadow:var(--shadow-card-accent-inset)] sm:p-8"
+      className="min-w-0 border-t border-border pt-7 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10"
     >
       <div className="space-y-6">
         <div className="flex items-start gap-3.5">
@@ -92,6 +95,7 @@ export function ContactLinks({ content, channels }: ContactLinksProps) {
         </div>
 
         <motion.button
+          {...magnet}
           type="button"
           onClick={(event) => openChat(event.currentTarget)}
           whileHover={
@@ -104,7 +108,7 @@ export function ContactLinks({ content, channels }: ContactLinksProps) {
             variant: "primary",
             size: "lg",
             fullWidth: true,
-            className: "group sm:w-auto",
+            className: "group magnetic-action sm:w-auto",
           })}
         >
           <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -123,37 +127,43 @@ export function ContactLinks({ content, channels }: ContactLinksProps) {
 
             <nav aria-label={content.channelsHeading}>
               <ul className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                {channels.map((channel) => (
-                  <li key={channel.platform}>
-                    <motion.a
-                      href={channel.href}
-                      target={channel.external ? "_blank" : undefined}
-                      rel={channel.external ? "noopener noreferrer" : undefined}
-                      aria-label={channel.ariaLabel}
-                      title={channel.label}
-                      whileHover={
-                        prefersReducedMotion
-                          ? undefined
-                          : {
-                              y: -2,
-                              scale: 1.04,
-                              transition: { duration: 0.16, ease: MOTION_EASING },
-                            }
-                      }
-                      whileTap={
-                        prefersReducedMotion
-                          ? undefined
-                          : {
-                              scale: 0.96,
-                              transition: { duration: 0.1, ease: MOTION_EASING },
-                            }
-                      }
-                      className="group/channel inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg-secondary text-text-secondary [box-shadow:var(--shadow-card-inset)] transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-border-accent hover:bg-surface hover:text-accent-secondary hover:[box-shadow:var(--shadow-icon-hover)] focus-ring"
-                    >
-                      <ChannelIcon platform={channel.platform} />
-                    </motion.a>
-                  </li>
-                ))}
+                {channels.map((channel) => {
+                  const visibleText =
+                    channel.platform === "gmail"
+                      ? channel.href.replace(/^mailto:/i, "")
+                      : channel.label;
+
+                  return (
+                    <li key={channel.platform}>
+                      <motion.a
+                        href={channel.href}
+                        target={channel.external ? "_blank" : undefined}
+                        rel={channel.external ? "noopener noreferrer" : undefined}
+                        aria-label={channel.ariaLabel}
+                        whileHover={
+                          prefersReducedMotion
+                            ? undefined
+                            : {
+                                y: -2,
+                                transition: { duration: 0.16, ease: MOTION_EASING },
+                              }
+                        }
+                        whileTap={
+                          prefersReducedMotion
+                            ? undefined
+                            : {
+                                scale: 0.98,
+                                transition: { duration: 0.1, ease: MOTION_EASING },
+                              }
+                        }
+                        className="group/channel inline-flex items-center gap-2 rounded-xl border border-border bg-bg-secondary px-3.5 py-2.5 text-xs font-medium text-text-secondary [box-shadow:var(--shadow-card-inset)] transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-border-accent hover:bg-surface hover:text-text-primary hover:[box-shadow:var(--shadow-icon-hover)] focus-ring sm:text-[0.8125rem]"
+                      >
+                        <ChannelIcon platform={channel.platform} />
+                        <span className="break-all">{visibleText}</span>
+                      </motion.a>
+                    </li>
+                  );
+                })}
               </ul>
             </nav>
           </div>

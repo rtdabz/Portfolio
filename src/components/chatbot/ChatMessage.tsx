@@ -56,6 +56,7 @@ export function ChatMessage({
 
   return (
     <motion.div
+      data-chat-message={message.sender}
       initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
@@ -66,10 +67,10 @@ export function ChatMessage({
     >
       <div
         className={cn(
-          "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[0.8125rem] leading-[1.6] break-words sm:text-sm",
+          "max-w-[94%] rounded-2xl px-3.5 py-3 text-sm leading-[1.65] [overflow-wrap:anywhere]",
           isVisitor
             ? "rounded-br-sm border border-accent bg-accent text-on-accent [box-shadow:var(--shadow-accent-btn)]"
-            : "rounded-bl-sm border border-border bg-surface text-text-secondary",
+            : "rounded-bl-sm border border-border bg-surface text-text-primary",
         )}
       >
         <div className="space-y-2">

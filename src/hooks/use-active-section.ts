@@ -10,8 +10,7 @@ interface UseActiveSectionOptions<T extends string> {
 }
 
 /**
- * Tracks the active section ID via Intersection Observer when section elements
- * exist in the DOM, while supporting smooth manual updates on link clicks.
+ * Tracks the last section to cross a reading line below the sticky header.
  */
 export function useActiveSection<T extends string>({
   sectionIds,
@@ -20,7 +19,6 @@ export function useActiveSection<T extends string>({
 }: UseActiveSectionOptions<T>) {
   const pathname = usePathname();
   const [activeSection, setActiveSection] = useState<T>(defaultSection);
-  const visibilityRatiosRef = useRef<Map<T, number>>(new Map());
   const manualLockUntilRef = useRef<number>(0);
 
   const selectSection = useCallback((id: T) => {
@@ -46,13 +44,10 @@ export function useActiveSection<T extends string>({
   }, [enabled, pathname, sectionIds]);
 
   useEffect(() => {
-    if (!enabled || typeof IntersectionObserver === "undefined") {
+    if (!enabled) {
       return;
     }
 
-    const ratios = visibilityRatiosRef.current;
-    ratios.clear();
-    // Sections are server rendered; pathname changes resubscribe after navigation.
     const observedElements = sectionIds
       .map((id) => ({ id, element: document.getElementById(id) }))
       .filter((entry): entry is { id: T; element: HTMLElement } => entry.element !== null);
@@ -61,15 +56,12 @@ export function useActiveSection<T extends string>({
     }
     let scrollFrame: number | null = null;
 
-    const handleScrollBounds = () => {
-      if (Date.now() < manualLockUntilRef.current || observedElements.length === 0) {
+    const updateActiveSection = () => {
+      if (Date.now() < manualLockUntilRef.current) {
         return;
       }
 
-      if (
-        window.scrollY < 40 &&
-        observedElements.some((item) => item.id === defaultSection)
-      ) {
+      if (window.scrollY < 40) {
         setActiveSection(defaultSection);
         return;
       }
@@ -80,70 +72,39 @@ export function useActiveSection<T extends string>({
 
       if (reachedBottom) {
         setActiveSection(observedElements[observedElements.length - 1].id);
+        return;
       }
+
+      const readingLine = Math.max(96, window.innerHeight * 0.25);
+      let current = defaultSection;
+      for (const { id, element } of observedElements) {
+        if (element.getBoundingClientRect().top > readingLine) {
+          break;
+        }
+        current = id;
+      }
+      setActiveSection(current);
     };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = entry.target.id as T;
-          ratios.set(id, entry.isIntersecting ? entry.intersectionRatio : 0);
-        }
-
-        if (Date.now() < manualLockUntilRef.current) {
-          return;
-        }
-
-        if (
-          window.scrollY < 40 &&
-          observedElements.some((item) => item.id === defaultSection)
-        ) {
-          setActiveSection(defaultSection);
-          return;
-        }
-
-        let bestId: T | null = null;
-        let bestRatio = 0;
-
-        for (const id of sectionIds) {
-          const ratio = ratios.get(id) ?? 0;
-          if (ratio > bestRatio) {
-            bestRatio = ratio;
-            bestId = id;
-          }
-        }
-
-        if (bestId) {
-          setActiveSection(bestId);
-        }
-      },
-      {
-        rootMargin: "-20% 0px -55% 0px",
-        threshold: [0, 0.15, 0.35, 0.6],
-      },
-    );
-
-    for (const { element } of observedElements) {
-      observer.observe(element);
-    }
 
     const handleScroll = () => {
       if (scrollFrame === null) {
         scrollFrame = window.requestAnimationFrame(() => {
           scrollFrame = null;
-          handleScrollBounds();
+          updateActiveSection();
         });
       }
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll);
 
     return () => {
-      observer.disconnect();
       if (scrollFrame !== null) {
         window.cancelAnimationFrame(scrollFrame);
       }
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
     };
   }, [defaultSection, enabled, pathname, sectionIds]);
 

@@ -1,391 +1,197 @@
-"use client";
+﻿"use client";
 
-import {
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type TouchEvent,
-} from "react";
-import { animate } from "motion/react";
+import { useLayoutEffect, useRef, useState, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ProjectCard } from "@/components/sections/Projects/ProjectCard";
-import {
-  PROJECT_FILTERS,
-  filterProjects,
-  type ProjectFilterId,
-} from "@/data/projects";
+import { PROJECT_FILTERS, filterProjects, type ProjectFilterId } from "@/data/projects";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
-import { MOTION_EASING } from "@/lib/animations";
 import { wrapCircularIndex } from "@/lib/carousel";
 import { cn } from "@/lib/cn";
 
-const DESKTOP_VISIBLE_CARDS = 4;
-const TABLET_VISIBLE_CARDS = 2;
-const MOBILE_VISIBLE_CARDS = 1;
-const SWIPE_THRESHOLD_PX = 42;
-const SLIDE_DURATION_S = 0.34;
-
-function subscribeViewportWidth(callback: () => void) {
-  if (typeof window === "undefined") {
-    return () => {};
-  }
-  window.addEventListener("resize", callback);
-  return () => window.removeEventListener("resize", callback);
-}
-
-function getResponsiveVisibleCount(): number {
-  if (typeof window === "undefined") {
-    return DESKTOP_VISIBLE_CARDS;
-  }
-  if (window.innerWidth >= 1024) {
-    return DESKTOP_VISIBLE_CARDS;
-  }
-  if (window.innerWidth >= 768) {
-    return TABLET_VISIBLE_CARDS;
-  }
-  return MOBILE_VISIBLE_CARDS;
-}
-
-function getServerVisibleCount(): number {
-  return DESKTOP_VISIBLE_CARDS;
-}
+const controlClass =
+  "inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-text-primary transition-[scale,background-color,border-color] duration-150 hover:border-border-accent hover:bg-surface-elevated motion-safe:active:scale-95 focus-ring";
 
 export function ProjectsArchiveGrid() {
-  const prefersReducedMotion = useReducedMotionPreference();
-  const responsiveVisibleCount = useSyncExternalStore(
-    subscribeViewportWidth,
-    getResponsiveVisibleCount,
-    getServerVisibleCount,
-  );
+  const [filter, setFilter] = useState<ProjectFilterId>("all");
+  const [position, setPosition] = useState(0);
+  const isDesktop = useMediaQuery("(min-width: 1100px)");
+  const isTablet = useMediaQuery("(min-width: 720px)");
+  const reduced = useReducedMotionPreference();
+  const track = useRef<HTMLDivElement>(null);
+  const animation = useRef<Animation | null>(null);
+  const previous = useRef({ position, filter });
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const projects = filterProjects(filter);
+  const total = projects.length;
+  const index = wrapCircularIndex(position, total);
+  const columns = isDesktop ? 3 : isTablet ? 2 : 1;
+  const canNavigate = total > columns;
+  const buffer = canNavigate ? 2 : 0;
 
-  const [activeFilter, setActiveFilter] = useState<ProjectFilterId>("all");
-  const [carouselState, setCarouselState] = useState<{
-    index: number;
-    direction: number;
-    tick: number;
-  }>({ index: 0, direction: 0, tick: 0 });
-
-  const trackRef = useRef<HTMLDivElement>(null);
-  const animationRef = useRef<ReturnType<typeof animate> | null>(null);
-  const lastAnimatedTickRef = useRef(0);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-
-  const visibleProjects = useMemo(
-    () => filterProjects(activeFilter),
-    [activeFilter],
-  );
-
-  const counts = useMemo(
-    () => ({
-      all: filterProjects("all").length,
-      current: filterProjects("current").length,
-      previous: filterProjects("previous").length,
-    }),
-    [],
-  );
-
-  const total = visibleProjects.length;
-  const safeIndex = wrapCircularIndex(carouselState.index, total);
-  const visibleSlots = Math.min(responsiveVisibleCount, Math.max(total, 1));
-  const canNavigate = total > 1;
-  const bufferSlots = canNavigate ? visibleSlots + 2 : visibleSlots;
-  const stepPercent = 100 / bufferSlots;
-  const restPercent = canNavigate ? -stepPercent : 0;
-
-  const renderedSlides = useMemo(() => {
-    if (total === 0) {
-      return [];
-    }
-
-    const startOffset = canNavigate ? -1 : 0;
-    const endOffset = canNavigate ? visibleSlots + 1 : visibleSlots;
-    const slides = [];
-
-    for (let offset = startOffset; offset < endOffset; offset += 1) {
-      const projectIndex = wrapCircularIndex(safeIndex + offset, total);
-      slides.push({
-        offset,
-        projectIndex,
-        project: visibleProjects[projectIndex],
-      });
-    }
-
-    return slides;
-  }, [canNavigate, safeIndex, total, visibleProjects, visibleSlots]);
+  // A second neighbor keeps the track filled when a new step interrupts a slide.
+  const slideCount = canNavigate ? Math.max(total, columns + 2 * buffer) : total;
+  const slides = Array.from({ length: slideCount }, (_, slot) => {
+    const offset = slot - buffer;
+    const projectIndex = wrapCircularIndex(index + offset, total);
+    const project = projects[projectIndex];
+    const duplicate = offset < 0 && slot + total < slideCount;
+    const key = duplicate || offset >= total ? `copy-${offset}-${project.slug}` : project.slug;
+    return { project, projectIndex, offset, key };
+  });
 
   useLayoutEffect(() => {
-    const trackEl = trackRef.current;
-    if (!trackEl) {
-      return;
-    }
+    const element = track.current;
+    const last = previous.current;
+    previous.current = { position, filter };
+    if (!element) return;
 
-    animationRef.current?.stop();
+    const step = position - last.position;
+    const changedFilter = filter !== last.filter;
+    const currentTransform = getComputedStyle(element).transform;
+    const remaining = currentTransform === "none" ? 0 : new DOMMatrix(currentTransform).m41;
+    animation.current?.cancel();
+    if (reduced) return;
+    if (!changedFilter && step === 0) return;
 
-    const hasNewNavigation =
-      carouselState.tick > 0 &&
-      carouselState.tick !== lastAnimatedTickRef.current &&
-      canNavigate &&
-      !prefersReducedMotion;
-
-    lastAnimatedTickRef.current = carouselState.tick;
-
-    if (!hasNewNavigation || carouselState.direction === 0) {
-      trackEl.style.transform = `translateX(${restPercent}%)`;
-      return;
-    }
-
-    const startPercent =
-      carouselState.direction > 0 ? 0 : -(2 * stepPercent);
-
-    animationRef.current = animate(
-      trackEl,
-      { transform: [`translateX(${startPercent}%)`, `translateX(${restPercent}%)`] },
-      { duration: SLIDE_DURATION_S, ease: MOTION_EASING },
+    const stride = element.getBoundingClientRect().width / columns;
+    const offset = step * stride + Math.max(-stride, Math.min(stride, remaining));
+    animation.current = element.animate(
+      changedFilter || Math.abs(step) > 1
+        ? [{ opacity: 0.45, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }]
+        : [{ transform: `translateX(${offset}px)` }, { transform: "translateX(0)" }],
+      { duration: changedFilter ? 240 : 350, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
     );
+  }, [position, filter, columns, reduced]);
 
-    return () => {
-      animationRef.current?.stop();
-    };
-  }, [
-    canNavigate,
-    carouselState.direction,
-    carouselState.tick,
-    prefersReducedMotion,
-    restPercent,
-    stepPercent,
-  ]);
+  function move(step: number) {
+    if (canNavigate) setPosition((current) => current + step);
+  }
 
-  const handleFilterChange = (filterId: ProjectFilterId) => {
-    setActiveFilter(filterId);
-    setCarouselState({ index: 0, direction: 0, tick: 0 });
-  };
-
-  const handlePrevious = useCallback(() => {
-    if (total <= 1) {
-      return;
+  function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    const end = event.changedTouches[0];
+    if (!start || !end) return;
+    const dx = end.clientX - start.x;
+    const dy = end.clientY - start.y;
+    if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      move(dx < 0 ? 1 : -1);
     }
-    setCarouselState((previous) => ({
-      index: wrapCircularIndex(previous.index - 1, total),
-      direction: -1,
-      tick: previous.tick + 1,
-    }));
-  }, [total]);
-
-  const handleNext = useCallback(() => {
-    if (total <= 1) {
-      return;
-    }
-    setCarouselState((previous) => ({
-      index: wrapCircularIndex(previous.index + 1, total),
-      direction: 1,
-      tick: previous.tick + 1,
-    }));
-  }, [total]);
-
-  const handleSelectStart = useCallback(
-    (targetIndex: number) => {
-      if (total <= 1) {
-        return;
-      }
-      const normalized = wrapCircularIndex(targetIndex, total);
-      if (normalized === safeIndex) {
-        return;
-      }
-
-      const forwardDist = (normalized - safeIndex + total) % total;
-      const backwardDist = (safeIndex - normalized + total) % total;
-      const direction = forwardDist <= backwardDist ? 1 : -1;
-
-      setCarouselState((previous) => ({
-        index: normalized,
-        direction: forwardDist === 1 || backwardDist === 1 ? direction : 0,
-        tick: previous.tick + 1,
-      }));
-    },
-    [safeIndex, total],
-  );
-
-  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    if (!canNavigate || event.touches.length !== 1) {
-      touchStartRef.current = null;
-      return;
-    }
-    const touch = event.touches[0];
-    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
-  };
-
-  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
-    if (!canNavigate || !touchStartRef.current || event.changedTouches.length === 0) {
-      touchStartRef.current = null;
-      return;
-    }
-    const touch = event.changedTouches[0];
-    const deltaX = touch.clientX - touchStartRef.current.x;
-    const deltaY = touch.clientY - touchStartRef.current.y;
-    touchStartRef.current = null;
-
-    if (
-      Math.abs(deltaX) >= SWIPE_THRESHOLD_PX &&
-      Math.abs(deltaX) > Math.abs(deltaY) * 1.2
-    ) {
-      if (deltaX < 0) {
-        handleNext();
-      } else {
-        handlePrevious();
-      }
-    }
-  };
+  }
 
   return (
     <div
       role="region"
       aria-roledescription="carousel"
       aria-label="All projects carousel"
-      className="space-y-6 sm:space-y-8"
+      onKeyDown={(event) => {
+        if (!canNavigate || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        if (!(event.target instanceof Element) || !event.target.closest("[data-navigation]")) return;
+        event.preventDefault();
+        move(event.key === "ArrowLeft" ? -1 : 1);
+      }}
     >
-      {/* Filter Tabs + Carousel Previous/Next Controls */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div
-          role="group"
-          aria-label="Filter projects by status"
-          className="inline-flex w-fit flex-wrap items-center gap-1.5 rounded-xl border border-border bg-bg-secondary p-1.5"
-        >
-          {PROJECT_FILTERS.map((filter) => {
-            const isSelected = activeFilter === filter.id;
-            return (
-              <button
-                key={filter.id}
-                type="button"
-                onClick={() => handleFilterChange(filter.id)}
-                aria-pressed={isSelected}
-                className={cn(
-                  "inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors duration-150 focus-ring sm:text-sm",
-                  isSelected
-                    ? "border border-border-accent/65 bg-surface-elevated text-text-primary [box-shadow:var(--shadow-card-inset)]"
-                    : "border border-transparent text-text-secondary hover:bg-surface/70 hover:text-text-primary",
-                )}
-              >
-                <span>{filter.label}</span>
-                <span
-                  className={cn(
-                    "rounded-md px-1.5 py-0.5 text-[0.6875rem] tabular-nums",
-                    isSelected
-                      ? "bg-accent/15 text-accent-secondary"
-                      : "bg-bg text-text-muted",
-                  )}
-                >
-                  {counts[filter.id]}
-                </span>
-              </button>
-            );
-          })}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div role="group" aria-label="Filter projects" className="flex w-full max-w-full gap-1 rounded-xl border border-border bg-bg-secondary p-1 sm:w-auto">
+          {PROJECT_FILTERS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={filter === option.id}
+              aria-label={option.label}
+              onClick={() => {
+                if (filter === option.id) return;
+                setFilter(option.id);
+                setPosition(0);
+              }}
+              className={cn(
+                "inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium whitespace-nowrap transition-colors focus-ring sm:flex-none sm:px-4 sm:text-sm",
+                filter === option.id
+                  ? "bg-surface-elevated text-text-primary shadow-sm"
+                  : "text-text-muted hover:text-text-primary",
+              )}
+            >
+              <span className="sm:hidden">{option.label.split(" ")[0]}</span>
+              <span className="hidden sm:inline">{option.label}</span>
+              <span className="text-xs text-text-muted tabular-nums">{filterProjects(option.id).length}</span>
+            </button>
+          ))}
         </div>
-
         {canNavigate && (
-          <span
-            aria-live="polite"
-            className="text-xs font-medium text-text-muted tabular-nums"
-          >
-            Showing {visibleSlots} of {total} &middot; Start{" "}
-            <span className="text-text-primary">
-              {safeIndex + 1}/{total}
+          <div data-navigation className="flex w-full items-center gap-2 sm:w-auto">
+            <span aria-live="polite" aria-atomic="true" className="mr-auto text-sm text-text-muted tabular-nums sm:mr-3">
+              <span className="sr-only">{projects[index].title}, </span>
+              {index + 1} of {total}
             </span>
-          </span>
+            <button type="button" aria-label="Previous project" className={controlClass} onClick={() => move(-1)}>
+              <ChevronLeft className="size-5" aria-hidden="true" />
+            </button>
+            <button type="button" aria-label="Next project" className={controlClass} onClick={() => move(1)}>
+              <ChevronRight className="size-5" aria-hidden="true" />
+            </button>
+          </div>
         )}
       </div>
 
-      {/* Responsive Looping Card Track (4 cards on desktop, 2 on tablet, 1 on mobile) */}
       {total > 0 ? (
-        <div className="relative">
-          {canNavigate && (
-            <>
-              <button
-                type="button"
-                onClick={handlePrevious}
-                aria-label="Previous project"
-                className="absolute top-1/2 left-1.5 z-30 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border-accent/65 bg-bg-secondary/95 text-text-primary shadow-md backdrop-blur-md transition-[transform,colors,border-color,box-shadow] duration-150 hover:scale-105 hover:border-accent-secondary hover:bg-surface-elevated active:scale-95 focus-ring sm:-left-3.5 sm:h-11 sm:w-11 xl:-left-5"
-              >
-                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleNext}
-                aria-label="Next project"
-                className="absolute top-1/2 right-1.5 z-30 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border-accent/65 bg-bg-secondary/95 text-text-primary shadow-md backdrop-blur-md transition-[transform,colors,border-color,box-shadow] duration-150 hover:scale-105 hover:border-accent-secondary hover:bg-surface-elevated active:scale-95 focus-ring sm:-right-3.5 sm:h-11 sm:w-11 xl:-right-5"
-              >
-                <ChevronRight className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </>
-          )}
-
+        <div
+          className="-mx-2.5 touch-pan-y overflow-clip py-6"
+          onTouchStart={(event) => {
+            if (!event.currentTarget.contains(event.target as Node)) return;
+            const touch = event.touches[0];
+            touchStart.current = event.touches.length === 1
+              ? { x: touch.clientX, y: touch.clientY }
+              : null;
+          }}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={() => { touchStart.current = null; }}
+        >
           <div
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-            className="-mx-2.5 overflow-hidden py-2 xl:-mx-3"
+            ref={track}
+            className="flex items-stretch [--card-width:100%] min-[720px]:[--card-width:50%] min-[1100px]:[--card-width:calc(100%/3)]"
+            style={{ translate: `calc(-${buffer} * var(--card-width)) 0` }}
           >
-            <div
-              ref={trackRef}
-              className="flex items-stretch"
-              style={{
-                width: `${(bufferSlots / visibleSlots) * 100}%`,
-                transform: `translateX(${restPercent}%)`,
-              }}
-            >
-              {renderedSlides.map(({ offset, projectIndex, project }) => {
-                const isOffscreen =
-                  canNavigate && (offset < 0 || offset >= visibleSlots);
-                return (
-                  <div
-                    key={`${activeFilter}-${offset}-${project.slug}`}
-                    aria-hidden={isOffscreen || undefined}
-                    inert={isOffscreen || undefined}
-                    className="flex shrink-0 items-stretch px-2.5 xl:px-3"
-                    style={{ width: `${stepPercent}%` }}
-                  >
-                    <div className="flex w-full flex-col">
-                      <ProjectCard
-                        project={project}
-                        index={projectIndex}
-                        disableEntranceAnimation
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            {slides.map(({ project, projectIndex, offset, key }) => {
+              const hidden = offset < 0 || offset >= columns;
+              return (
+                <div
+                  key={key}
+                  inert={hidden}
+                  aria-hidden={hidden || undefined}
+                  className="w-[var(--card-width)] min-w-0 shrink-0 px-2.5"
+                >
+                  <ProjectCard project={project} index={projectIndex} disableEntranceAnimation />
+                </div>
+              );
+            })}
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl border border-border bg-bg-secondary p-8 text-center text-sm text-text-muted">
-          No projects match this filter right now.
-        </div>
+        <p className="py-8 text-text-muted">No projects match this filter right now.</p>
       )}
 
-      {/* Carousel Position Indicators */}
       {canNavigate && (
-        <div className="flex items-center justify-center gap-2 pt-1">
-          {visibleProjects.map((project, idx) => {
-            const isActive = idx === safeIndex;
-            return (
-              <button
-                key={project.slug}
-                type="button"
-                onClick={() => handleSelectStart(idx)}
-                aria-label={`Show projects starting at ${project.title}`}
-                aria-current={isActive ? "true" : undefined}
-                className={cn(
-                  "h-2 cursor-pointer rounded-full transition-all duration-200 focus-ring",
-                  isActive
-                    ? "w-7 bg-accent"
-                    : "w-2 bg-border hover:bg-accent-secondary/60",
-                )}
-              />
-            );
-          })}
+        <div data-navigation className="flex items-center justify-center">
+          {projects.map((project, target) => (
+            <button
+              key={project.slug}
+              type="button"
+              onClick={() => {
+                const forward = wrapCircularIndex(target - index, total);
+                move(forward > total / 2 ? forward - total : forward);
+              }}
+              aria-label={`Show projects starting at ${project.title}`}
+              aria-current={target === index ? "true" : undefined}
+              className="group flex h-10 w-8 cursor-pointer items-center justify-center rounded-md focus-ring"
+            >
+              <span className={cn(
+                "h-1.5 w-5 rounded-full transition-[scale,background-color] duration-200 motion-reduce:transition-none",
+                target === index ? "bg-accent" : "scale-x-[0.3] bg-text-muted/50 group-hover:bg-accent-secondary",
+              )} />
+            </button>
+          ))}
         </div>
       )}
     </div>

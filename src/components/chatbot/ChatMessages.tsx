@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { INITIAL_SUGGESTED_QUESTIONS } from "@/data/chatbot-knowledge";
+import { Calendar, Code2, FolderOpen, Mail, Network, PenTool, UserRound } from "lucide-react";
+import { APPOINTMENT_SCHEDULING, CHAT_TOPICS } from "@/data/chatbot-knowledge";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { usePortfolioChat } from "@/components/chatbot/chat-context";
 import { ChatMessage } from "@/components/chatbot/ChatMessage";
@@ -26,6 +27,15 @@ import { SuggestedQuestions } from "@/components/chatbot/SuggestedQuestions";
 import { TypingIndicator } from "@/components/chatbot/TypingIndicator";
 import type { ChatMessageData } from "@/types/portfolio";
 
+const topicIcons = {
+  about: UserRound,
+  projects: FolderOpen,
+  tech: Code2,
+  network: Network,
+  design: PenTool,
+  contact: Mail,
+};
+
 interface ChatMessagesProps {
   messages: readonly ChatMessageData[];
   isTyping: boolean;
@@ -47,31 +57,44 @@ export function ChatMessages({
     startAppointmentFlow,
     startContactFlow,
   } = usePortfolioChat();
-  const bottomAnchorRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
+  const isIdle = contactStep === "idle";
+  const showWelcome = isIdle && messages.length === 1 && messages[0].id === "assistant-welcome" && !isTyping;
+  const latestMessage = messages[messages.length - 1];
   const reviewError =
     contactStep === "reviewing" ? inquiryValidationError : schedulingError;
 
   useEffect(() => {
-    bottomAnchorRef.current?.scrollIntoView({
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-      block: "end",
+    const log = messagesRef.current;
+    if (!log) return;
+    let top = log.scrollHeight;
+    if (showWelcome) {
+      top = 0;
+    } else if (isIdle && !isTyping && latestMessage?.sender === "assistant") {
+      // Keep the beginning of a long reply visible above its follow-up actions.
+      const reply = log.querySelectorAll<HTMLElement>("[data-chat-message]").item(messages.length - 1);
+      if (reply) top = reply.offsetTop - 16;
+    }
+    log.scrollTo({
+      top,
+      behavior: prefersReducedMotion || showWelcome ? "instant" : "smooth",
     });
   }, [
     availability,
     contactStep,
     isLoadingAvailability,
+    isIdle,
+    latestMessage,
     isTyping,
     messages.length,
     prefersReducedMotion,
     reviewError,
+    showWelcome,
   ]);
 
-  const isIdle = contactStep === "idle";
-  const showInitialSuggestions = isIdle && messages.length === 1 && !isTyping;
-  const latestMessage = messages[messages.length - 1];
   const contextualFollowUps =
     isIdle &&
-    !showInitialSuggestions &&
+    !showWelcome &&
     !isTyping &&
     latestMessage?.sender === "assistant" &&
     latestMessage.followUps
@@ -80,12 +103,48 @@ export function ChatMessages({
 
   return (
     <div
+      ref={messagesRef}
       role="log"
       aria-live="polite"
       aria-label="Conversation messages"
-      className="flex-1 space-y-3.5 overflow-y-auto overscroll-contain px-4 py-4"
+      className="assistant-log relative min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5 sm:px-5"
     >
-      {messages.map((message, index) => (
+      {showWelcome && (
+        <div className="chat-welcome flex min-h-full flex-col justify-center gap-6">
+          <div>
+            <h3 className="max-w-[22ch] text-balance text-[1.375rem] font-semibold leading-tight tracking-[-0.03em] text-text-primary">
+              {messages[0].content}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-text-muted">
+              Pick a topic or ask your own question.
+            </p>
+          </div>
+          <div role="group" aria-label="Explore topics" className="grid grid-cols-2 gap-2.5">
+            {CHAT_TOPICS.map(({ id, label, question }) => {
+              const Icon = topicIcons[id];
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  title={question}
+                  onClick={() => onSelectQuestion(question)}
+                  className="group flex min-h-14 cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-3 text-left text-xs font-medium text-text-primary transition-[border-color,background-color,translate] duration-200 hover:border-border-accent hover:bg-surface-elevated motion-safe:hover:-translate-y-0.5 focus-ring sm:gap-3 sm:px-4 sm:text-sm"
+                >
+                  <Icon aria-hidden="true" className="size-4 shrink-0 text-accent-secondary transition-transform motion-safe:group-hover:scale-110" />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          {APPOINTMENT_SCHEDULING.enabled && (
+            <button type="button" onClick={startAppointmentFlow} className="flex cursor-pointer items-center gap-2 rounded-sm text-sm font-medium text-accent-secondary focus-ring">
+              <Calendar className="size-4" aria-hidden="true" />
+              {APPOINTMENT_SCHEDULING.suggestion}
+            </button>
+          )}
+        </div>
+      )}
+      {!showWelcome && messages.map((message, index) => (
         <ChatMessage
           key={message.id}
           message={message}
@@ -148,16 +207,6 @@ export function ChatMessages({
 
       {contactStep === "cancelling_confirm" && <CancelConfirmCard />}
 
-      {showInitialSuggestions && (
-        <div className="pt-1">
-          <SuggestedQuestions
-            questions={INITIAL_SUGGESTED_QUESTIONS}
-            onSelect={onSelectQuestion}
-            disabled={isTyping}
-          />
-        </div>
-      )}
-
       {contextualFollowUps.length > 0 && (
         <div className="pt-1">
           <SuggestedQuestions
@@ -169,7 +218,6 @@ export function ChatMessages({
         </div>
       )}
 
-      <div ref={bottomAnchorRef} aria-hidden="true" />
     </div>
   );
 }

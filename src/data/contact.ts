@@ -27,12 +27,12 @@ export const CONTACT_CONTENT: ContactSectionData = {
   eyebrow: "GET IN TOUCH",
   heading: "Let's start a conversation.",
   description:
-    "Have a question, a project idea, or an opportunity to collaborate? Start a conversation with Richie's Assistant or reach me through my available contact channels.",
-  chatButtonLabel: "Chat with Me",
+    "Have a project in mind? Tell me what you’re building and where you could use a hand.",
+  chatButtonLabel: "Open assistant",
   assistantTitle: "Richie's Assistant",
   assistantNote:
-    "Ask about my background, ongoing projects, technical toolkit, or available channels directly inside the portfolio guide.",
-  channelsHeading: "Available Channels",
+    "Explore my projects and skills or send a project inquiry.",
+  channelsHeading: "Reach me directly",
   unavailableChannelsNote:
     "Direct email and social profile links will appear here once configured.",
 };

@@ -478,12 +478,15 @@ export function ProjectVisual({
 }: ProjectVisualProps) {
   const prefersReducedMotion = useReducedMotionPreference();
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const [isFocused, setIsFocused] = useState(false);
   const [galleryState, setGalleryState] = useState({
     isOpen: false,
     hasOpened: false,
     index: 0,
     direction: 0,
   });
+
+  const isEngaged = isHovered || isFocused;
 
   const formattedIndex = String(index + 1).padStart(2, "0");
   const projectImages = getProjectImages(project);
@@ -528,19 +531,22 @@ export function ProjectVisual({
             ref={triggerRef}
             type="button"
             onClick={handleOpenGallery}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
             aria-label={
               hasMultipleImages
                 ? `Open ${project.title} image gallery (${projectImages.length} photos)`
-                : `View ${project.title} screenshot`
+                : `Expand ${project.title} screenshot preview`
             }
             className="group/visual relative z-20 block h-full w-full cursor-pointer overflow-hidden rounded-xl text-left focus-ring"
           >
             <motion.div
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.025 }}
               animate={
                 prefersReducedMotion
                   ? undefined
-                  : isHovered
-                    ? { scale: 1.02 }
+                  : isEngaged
+                    ? { scale: 1.025 }
                     : { scale: 1 }
               }
               transition={{ duration: 0.35, ease: MOTION_EASING }}
@@ -570,12 +576,19 @@ export function ProjectVisual({
               )}
             </motion.div>
 
-            {/* Subtle hover preview affordance */}
+            {/* Subtle edge scrim on hover/focus for clear control contrast */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-2.5 right-2.5 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border border-border-accent/60 bg-bg-secondary/90 text-text-primary opacity-0 shadow-sm backdrop-blur-md transition-opacity duration-200 group-hover/visual:opacity-100 group-focus-visible/visual:opacity-100"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/45 via-transparent to-bg/45 opacity-0 transition-opacity duration-200 group-hover/visual:opacity-100 group-focus-visible/visual:opacity-100 motion-reduce:transition-none"
+            />
+
+            {/* Visible expand pill across touch, pointer hover, and keyboard focus */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-border-accent/65 bg-bg-secondary/92 px-2.5 py-1 text-[0.6875rem] font-medium text-text-primary opacity-90 shadow-sm backdrop-blur-md transition-[opacity,transform,border-color,background-color] duration-200 group-hover/visual:scale-[1.03] group-hover/visual:border-accent/80 group-hover/visual:bg-bg-secondary/98 group-hover/visual:opacity-100 group-focus-visible/visual:scale-[1.03] group-focus-visible/visual:border-accent/80 group-focus-visible/visual:opacity-100 motion-reduce:transition-none motion-reduce:group-hover/visual:scale-100 motion-reduce:group-focus-visible/visual:scale-100"
             >
-              <Expand className="h-3.5 w-3.5 text-accent-secondary" />
+              <Expand className="h-3 w-3 shrink-0 text-accent-secondary" />
+              <span>Preview</span>
             </span>
 
             {/* Multi-screenshot count indicator (hidden when only 1 image exists) */}

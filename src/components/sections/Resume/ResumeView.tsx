@@ -28,15 +28,6 @@ export function ResumeView() {
               />
               <span>Back to Portfolio</span>
             </Link>
-
-            <span
-              aria-hidden="true"
-              className="hidden h-4 w-px bg-border sm:inline-block"
-            />
-
-            <span className="inline-flex items-center rounded-full border border-border-accent/55 bg-accent/10 px-2.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-accent-secondary">
-              Sample Resume
-            </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -68,7 +59,7 @@ export function ResumeView() {
 
         {/* Resume Document Sheet */}
         <article
-          aria-label="Richie Tampoy Dadubo sample resume"
+          aria-label="Richie Tampoy Dadubo resume"
           className="overflow-hidden rounded-2xl border border-border bg-white text-[#1e293b] [box-shadow:var(--shadow-resume-sheet)] print:rounded-none print:border-none print:shadow-none"
         >
           <div className="grid grid-cols-1 md:grid-cols-12 print:grid-cols-12">

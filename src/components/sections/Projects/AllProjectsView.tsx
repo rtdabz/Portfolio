@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { ProjectsArchiveGrid } from "@/components/sections/Projects/ProjectsArchiveGrid";
-import { ProjectsHeader } from "@/components/sections/Projects/ProjectsHeader";
+import { MotionReveal } from "@/components/ui/motion";
 import {
   PROJECTS_ARCHIVE_HEADER,
   PROJECTS_NAVIGATION,
@@ -19,7 +19,7 @@ export function AllProjectsView() {
       className="flex-1 pt-8 pb-16 sm:pt-12 sm:pb-20 lg:pt-14 lg:pb-24"
     >
       <Container>
-        <div className="space-y-10 sm:space-y-12 lg:space-y-14">
+        <div className="space-y-7 sm:space-y-9">
           <div className="space-y-6">
             <div>
               <Link
@@ -34,10 +34,14 @@ export function AllProjectsView() {
               </Link>
             </div>
 
-            <ProjectsHeader
-              header={PROJECTS_ARCHIVE_HEADER}
-              headingId={ALL_PROJECTS_HEADING_ID}
-            />
+            <MotionReveal inView={false} distance={8}>
+              <h1 id={ALL_PROJECTS_HEADING_ID} className="text-4xl font-semibold tracking-tight sm:text-5xl">
+                {PROJECTS_ARCHIVE_HEADER.heading}
+              </h1>
+              <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-text-secondary sm:text-base">
+                {PROJECTS_ARCHIVE_HEADER.description}
+              </p>
+            </MotionReveal>
           </div>
 
           <ProjectsArchiveGrid />

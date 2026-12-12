@@ -16,7 +16,7 @@ export function ChatHeader({ canClear, onClear, onClose }: ChatHeaderProps) {
       <div className="flex min-w-0 items-center gap-3">
         <AssistantAvatar
           size="header"
-          alt={CHATBOT_IDENTITY.name}
+          decorative
           className="border border-border-accent/70"
         />
 
@@ -30,30 +30,31 @@ export function ChatHeader({ canClear, onClear, onClose }: ChatHeaderProps) {
               aria-hidden="true"
             />
           </div>
-          <p className="truncate text-xs text-text-muted">
+          <p className="mt-0.5 truncate text-xs text-text-muted">
             {CHATBOT_IDENTITY.subtitle}
           </p>
         </div>
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        <button
-          type="button"
-          onClick={onClear}
-          disabled={!canClear}
-          aria-label="Clear conversation"
-          title="Clear conversation"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-text-muted transition-[color,background-color,border-color] duration-150 hover:border-border hover:bg-surface-elevated hover:text-text-primary focus-ring disabled:pointer-events-none disabled:opacity-35"
-        >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-        </button>
+        {canClear && (
+          <button
+            type="button"
+            onClick={onClear}
+            aria-label="Clear conversation"
+            title="Clear conversation"
+            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-elevated hover:text-text-primary focus-ring"
+          >
+            <RotateCcw className="size-4" aria-hidden="true" />
+          </button>
+        )}
 
         <button
           type="button"
           onClick={onClose}
           aria-label="Close Richie's Assistant"
           title="Close"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-text-muted transition-[color,background-color,border-color] duration-150 hover:border-border hover:bg-surface-elevated hover:text-text-primary focus-ring"
+          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-elevated hover:text-text-primary focus-ring"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

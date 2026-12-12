@@ -13,16 +13,15 @@ export function GitHubActivity() {
       id="github"
       surface="secondary"
       bordered="top"
-      spacing="default"
+      spacing="compact"
       aria-labelledby={GITHUB_HEADING_ID}
     >
       <Container>
-        <div className="space-y-10 sm:space-y-12 lg:space-y-14">
+        <div className="space-y-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <SectionHeader
               eyebrow={GITHUB_SECTION_CONTENT.eyebrow}
               heading={GITHUB_SECTION_CONTENT.heading}
-              description={GITHUB_SECTION_CONTENT.description}
               headingId={GITHUB_HEADING_ID}
             />
 

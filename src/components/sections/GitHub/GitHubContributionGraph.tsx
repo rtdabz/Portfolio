@@ -65,8 +65,8 @@ export function GitHubContributionGraph({
         <div className="space-y-3">
           <div className="overflow-x-auto pb-1">
             <div
-              role="grid"
-              aria-label="GitHub contribution activity heatmap"
+              role="region"
+              aria-label={`GitHub contribution activity heatmap showing ${contributions.totalContributions.toLocaleString()} contributions over the last 52 weeks`}
               className="inline-flex min-w-full justify-between gap-1"
             >
               {contributions.weeks.map((week, weekIndex) => (

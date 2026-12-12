@@ -1,10 +1,13 @@
 import { SECTION_IDS } from "@/data/navigation";
+import { RESUME_DATA } from "@/data/resume";
+import { siteConfig } from "@/data/site";
 import type { SectionId } from "@/types/portfolio";
 
 export interface HeroCtaItem {
   label: string;
   href: string;
-  targetSectionId: SectionId;
+  targetSectionId?: SectionId;
+  download?: string;
 }
 
 export interface HeroPortrait {
@@ -22,22 +25,22 @@ export interface HeroContent {
 }
 
 export const HERO_CONTENT: HeroContent = {
-  eyebrow: "HELLO, I'M RICHIE",
-  heading: "Exploring technology. Creating solutions. Designing experiences.",
-  title: "IT Student | Developer | UI/UX Designer",
+  eyebrow: "Richie Dadubo",
+  heading: "I build software for everyday operations.",
+  title: siteConfig.role,
   description:
-    "Passionate about exploring different areas of IT, from software development and interface design to system administration and computer networking, while continuously learning and building practical solutions.",
+    "I design and develop web and desktop applications for workflows like retail inventory, community services, and academic scheduling.",
   portrait: {
-    alt: "Richie Dadubo — IT Student, Developer, and UI/UX Designer",
+    alt: "Portrait of Richie Dadubo",
   },
   primaryCta: {
-    label: "Explore Projects",
+    label: "View Selected Work",
     href: `/#${SECTION_IDS.projects}`,
     targetSectionId: SECTION_IDS.projects,
   },
   secondaryCta: {
-    label: "Get in Touch",
-    href: `/#${SECTION_IDS.contact}`,
-    targetSectionId: SECTION_IDS.contact,
+    label: "Download Résumé",
+    href: RESUME_DATA.pdfHref,
+    download: RESUME_DATA.downloadName,
   },
 };

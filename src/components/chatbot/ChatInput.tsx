@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from "react";
-import { SendHorizontal } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { CHATBOT_IDENTITY } from "@/data/chatbot-knowledge";
 
 interface ChatInputProps {
@@ -43,6 +43,7 @@ export function ChatInput({
     const activeTextarea = textareaRef.current;
     if (activeTextarea) {
       activeTextarea.style.height = "auto";
+      activeTextarea.focus({ preventScroll: true });
     }
   };
 
@@ -57,7 +58,7 @@ export function ChatInput({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       submitMessage();
     }
@@ -66,9 +67,9 @@ export function ChatInput({
   return (
     <form
       onSubmit={handleSubmit}
-      className="shrink-0 border-t border-border bg-bg-secondary px-3.5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      className="shrink-0 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5 sm:pb-5"
     >
-      <div className="flex items-end gap-2 rounded-xl border border-border bg-bg px-3 py-2 transition-colors duration-150 focus-within:border-accent/70">
+      <div className="flex items-end gap-2 rounded-2xl border border-border bg-surface p-2 pl-4 transition-[border-color,box-shadow] duration-200 focus-within:border-accent/60 focus-within:ring-3 focus-within:ring-accent/10">
         <label htmlFor="portfolio-assistant-input" className="sr-only">
           {CHATBOT_IDENTITY.inputPlaceholder}
         </label>
@@ -80,7 +81,7 @@ export function ChatInput({
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           placeholder={CHATBOT_IDENTITY.inputPlaceholder}
-          className="max-h-28 min-h-[24px] flex-1 resize-none bg-transparent py-0.5 text-sm leading-relaxed text-text-primary placeholder:text-text-muted focus:outline-none"
+          className="max-h-28 min-h-9 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-base leading-6 text-text-primary placeholder:text-text-muted focus:outline-none sm:text-sm sm:leading-6"
         />
 
         <button
@@ -88,9 +89,9 @@ export function ChatInput({
           disabled={!canSend}
           aria-label="Send message"
           title="Send message"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent bg-accent text-on-accent transition-[color,background-color,border-color,opacity] duration-150 hover:bg-accent/90 focus-ring disabled:pointer-events-none disabled:border-border disabled:bg-surface disabled:text-text-muted disabled:opacity-50"
+          className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-accent text-on-accent transition-[color,background-color,scale] duration-150 hover:bg-accent/90 motion-safe:active:scale-95 focus-ring disabled:pointer-events-none disabled:bg-surface-elevated disabled:text-text-muted"
         >
-          <SendHorizontal className="h-4 w-4" aria-hidden="true" />
+          <ArrowUp className="size-5" aria-hidden="true" />
         </button>
       </div>
     </form>

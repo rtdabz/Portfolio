@@ -18,13 +18,12 @@ export function Skills() {
   return (
     <Section
       id={SECTION_IDS.skills}
-      surface="secondary"
       bordered="top"
-      spacing="default"
+      spacing="compact"
       aria-labelledby={SKILLS_HEADING_ID}
     >
       <Container>
-        <div className="space-y-10 sm:space-y-12 lg:space-y-14">
+        <div className="space-y-8">
           <SkillsHeader
             header={SKILLS_HEADER}
             headingId={SKILLS_HEADING_ID}
@@ -32,23 +31,11 @@ export function Skills() {
 
           <div className="space-y-6 lg:space-y-7">
             {primaryCategories.length > 0 && (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-7">
-                {primaryCategories.map((category, index) => (
-                  <SkillCategory
-                    key={category.id}
-                    category={category}
-                    index={index}
-                  />
-                ))}
-              </div>
-            )}
-
-            {secondaryCategories.length > 0 && (
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
-                {secondaryCategories.map((category, index) => {
+                {primaryCategories.map((category, index) => {
                   const isOddLastOnTablet =
-                    secondaryCategories.length % 2 === 1 &&
-                    index === secondaryCategories.length - 1;
+                    primaryCategories.length % 2 === 1 &&
+                    index === primaryCategories.length - 1;
 
                   return (
                     <SkillCategory
@@ -61,6 +48,18 @@ export function Skills() {
                     />
                   );
                 })}
+              </div>
+            )}
+
+            {secondaryCategories.length > 0 && (
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-7">
+                {secondaryCategories.map((category, index) => (
+                  <SkillCategory
+                    key={category.id}
+                    category={category}
+                    index={index}
+                  />
+                ))}
               </div>
             )}
           </div>

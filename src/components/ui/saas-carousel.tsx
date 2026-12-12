@@ -9,7 +9,15 @@ import {
   type ReactNode,
   type TouchEvent,
 } from "react";
-import { AnimatePresence, motion, useInView, type Variants } from "motion/react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import {
+  AnimatePresence,
+  motion,
+  useInView,
+  useIsPresent,
+  type HTMLMotionProps,
+  type Variants,
+} from "motion/react";
 import { usePageVisible } from "@/hooks/use-page-visible";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import {
@@ -23,7 +31,11 @@ import { cn } from "@/lib/cn";
 
 const AUTOPLAY_INTERVAL_MS = 5000;
 const SLIDE_OFFSET_PX = 28;
+const PREVIEW_OFFSET_PX = 18;
+const DETAILS_OFFSET_PX = 8;
 const SWIPE_THRESHOLD_PX = 42;
+
+const crossfadeTransition = { duration: 0.3, ease: MOTION_EASING };
 
 const slideVariants: Variants = {
   enter: (direction: number) => ({
@@ -39,6 +51,36 @@ const slideVariants: Variants = {
     x: direction >= 0 ? -SLIDE_OFFSET_PX : SLIDE_OFFSET_PX,
   }),
 };
+
+const crossfadeVariants: Variants = {
+  enter: { opacity: 0 },
+  center: {
+    opacity: 1,
+    transition: crossfadeTransition,
+  },
+  exit: {
+    opacity: 0,
+    transition: { duration: 0.2, ease: MOTION_EASING },
+  },
+};
+
+const previewSlideVariants: Variants = {
+  enter: (direction: number) => ({ x: direction * PREVIEW_OFFSET_PX }),
+  center: { x: 0 },
+  exit: (direction: number) => ({ x: -direction * (PREVIEW_OFFSET_PX * 0.75) }),
+};
+
+const detailsSlideVariants: Variants = {
+  enter: (direction: number) => ({ x: direction * DETAILS_OFFSET_PX }),
+  center: { x: 0 },
+  exit: (direction: number) => ({ x: -direction * DETAILS_OFFSET_PX }),
+};
+
+function CarouselSlide(props: HTMLMotionProps<"article">) {
+  const isPresent = useIsPresent();
+
+  return <motion.article {...props} inert={!isPresent} />;
+}
 
 export interface SaasCarouselSlideMeta {
   id: string;
@@ -58,28 +100,30 @@ interface SaasCarouselProps<T> {
   getItemMeta: (item: T) => SaasCarouselSlideMeta;
   ariaLabel: string;
   paginationAriaLabel: string;
+  mode?: "autoplay" | "manual";
   renderMedia: (item: T, helpers: SaasCarouselRenderHelpers) => ReactNode;
   renderDetails: (item: T, helpers: SaasCarouselRenderHelpers) => ReactNode;
 }
 
-/**
- * Shared SaaS-style automatic featured carousel used across Journey and Selected Work.
- * Provides 5-second looping while visible, pausing for focus, touch and reduced motion,
- * synchronized slide transitions, touch swipe, and minimal clickable pagination pills.
- */
 export function SaasCarousel<T>({
   items,
   getItemMeta,
   ariaLabel,
   paginationAriaLabel,
+  mode = "autoplay",
   renderMedia,
   renderDetails,
 }: SaasCarouselProps<T>) {
   const prefersReducedMotion = useReducedMotionPreference();
   const isPageVisible = usePageVisible();
   const containerRef = useRef<HTMLDivElement>(null);
+  const slideContentRef = useRef<HTMLDivElement>(null);
+  const previousButtonRef = useRef<HTMLButtonElement>(null);
+  const nextButtonRef = useRef<HTMLButtonElement>(null);
+  const playbackButtonRef = useRef<HTMLButtonElement>(null);
   const isInView = useInView(containerRef);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const isManual = mode === "manual";
 
   const [{ index, direction }, setSlideState] = useState({
     index: 0,
@@ -90,10 +134,13 @@ export function SaasCarousel<T>({
   const [isFocused, setIsFocused] = useState(false);
   const [isTouching, setIsTouching] = useState(false);
   const [isExternallyPaused, setIsExternallyPaused] = useState(false);
+  const [isPlaybackPaused, setIsPlaybackPaused] = useState(false);
+  const [slideHeight, setSlideHeight] = useState<number>();
 
   const total = items.length;
   const activeIndex = wrapCircularIndex(index, total);
   const activeItem = items[activeIndex] ?? null;
+  const canAutoplay = !isManual && total > 1 && !prefersReducedMotion;
 
   const formattedCurrent = String(activeIndex + 1).padStart(2, "0");
   const formattedTotal = String(total).padStart(2, "0");
@@ -137,15 +184,27 @@ export function SaasCarousel<T>({
   const handlePauseChange = useCallback((isPaused: boolean) => {
     setIsExternallyPaused(isPaused);
     if (!isPaused) {
-      setIsHovered(false);
       setResetTick((tick) => tick + 1);
     }
   }, []);
 
   useEffect(() => {
+    const content = slideContentRef.current;
+    if (!content || prefersReducedMotion || typeof ResizeObserver === "undefined") {
+      return;
+    }
+
+    const observer = new ResizeObserver(([entry]) => {
+      setSlideHeight(entry.contentRect.height);
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [prefersReducedMotion, total]);
+
+  useEffect(() => {
     if (
-      total <= 1 ||
-      prefersReducedMotion ||
+      !canAutoplay ||
+      isPlaybackPaused ||
       isHovered ||
       isFocused ||
       isTouching ||
@@ -172,25 +231,30 @@ export function SaasCarousel<T>({
     isHovered,
     isFocused,
     isTouching,
+    canAutoplay,
+    isPlaybackPaused,
     isPageVisible,
     isInView,
-    prefersReducedMotion,
     resetTick,
     total,
   ]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (total <= 1 || isExternallyPaused) {
+    if (
+      total <= 1 ||
+      isExternallyPaused ||
+      (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
+    ) {
       return;
     }
 
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      stepSlide(-1);
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      stepSlide(1);
+    event.preventDefault();
+    const step = event.key === "ArrowLeft" ? -1 : 1;
+    if (isManual && event.target instanceof Element && event.target.closest("article")) {
+      const buttonRef = step === -1 ? previousButtonRef : nextButtonRef;
+      buttonRef.current?.focus({ preventScroll: true });
     }
+    stepSlide(step);
   };
 
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
@@ -238,25 +302,23 @@ export function SaasCarousel<T>({
   const containerVariants = prefersReducedMotion
     ? reducedMotionVariants
     : createFadeSlideUpVariants({ distance: 14, duration: 0.45 });
+  const activeMedia = renderMedia(activeItem, helpers);
+  const slideLabel = activeMeta.slideAriaLabelPrefix.toLowerCase();
+  const navigationButtonClass =
+    "inline-flex size-9 cursor-pointer items-center justify-center rounded-md border border-border bg-bg-secondary text-text-secondary transition-[color,background-color,border-color,transform] duration-150 hover:border-border-accent hover:bg-surface-elevated hover:text-text-primary active:scale-95 motion-reduce:active:scale-100 focus-ring";
 
   return (
     <motion.div
       ref={containerRef}
-      initial="hidden"
-      whileInView="visible"
+      initial={prefersReducedMotion ? false : "hidden"}
+      animate={prefersReducedMotion ? "visible" : undefined}
+      whileInView={prefersReducedMotion ? undefined : "visible"}
       viewport={VIEWPORT_CONFIG}
       variants={containerVariants}
       role="region"
       aria-roledescription="carousel"
       aria-label={ariaLabel}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseMove={() => {
-        if (!isExternallyPaused && !isHovered) {
-          setIsHovered(true);
-        }
-      }}
-      onMouseLeave={() => setIsHovered(false)}
-      onFocus={() => setIsFocused(true)}
+      onFocus={(event) => setIsFocused(!playbackButtonRef.current?.contains(event.target))}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setIsFocused(false);
@@ -274,18 +336,40 @@ export function SaasCarousel<T>({
           </span>
         </div>
 
-        <span
-          aria-live={isHovered || prefersReducedMotion ? "polite" : "off"}
-          className="inline-flex items-center rounded-full border border-border bg-bg-secondary px-3 py-1 font-mono text-xs font-medium text-text-secondary tabular-nums"
-        >
-          <span className="text-text-primary">{formattedCurrent}</span>
-          <span className="mx-1 text-text-muted">/</span>
-          <span>{formattedTotal}</span>
-        </span>
+        <div className="flex items-center gap-2">
+          {canAutoplay && (
+            <button
+              ref={playbackButtonRef}
+              type="button"
+              aria-label={isPlaybackPaused ? "Play milestone rotation" : "Pause milestone rotation"}
+              title={isPlaybackPaused ? "Play milestone rotation" : "Pause milestone rotation"}
+              onClick={() => setIsPlaybackPaused((paused) => !paused)}
+              className={navigationButtonClass}
+            >
+              {isPlaybackPaused ? (
+                <Play className="size-3.5" aria-hidden="true" />
+              ) : (
+                <Pause className="size-3.5" aria-hidden="true" />
+              )}
+            </button>
+          )}
+          <span
+            aria-live={!canAutoplay || isPlaybackPaused || isFocused || isHovered ? "polite" : "off"}
+            aria-atomic="true"
+            className="inline-flex items-center rounded-full border border-border bg-bg-secondary px-3 py-1 font-mono text-xs font-medium text-text-secondary tabular-nums"
+          >
+            <span className="sr-only">{activeMeta.label}, </span>
+            <span className="text-text-primary">{formattedCurrent}</span>
+            <span className="mx-1 text-text-muted">/</span>
+            <span>{formattedTotal}</span>
+          </span>
+        </div>
       </div>
 
       {/* Main Featured Two-Column Carousel Card */}
       <div
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={() => {
@@ -294,37 +378,77 @@ export function SaasCarousel<T>({
         }}
         className="relative touch-pan-y overflow-hidden rounded-2xl border border-border border-t-border-accent/60 bg-surface [box-shadow:var(--shadow-card-accent-inset)]"
       >
-        <AnimatePresence initial={false} custom={direction} mode="popLayout">
-          <motion.article
-            key={activeMeta.id}
-            custom={direction}
-            variants={prefersReducedMotion ? reducedMotionVariants : slideVariants}
-            initial={prefersReducedMotion ? "hidden" : "enter"}
-            animate={prefersReducedMotion ? "visible" : "center"}
-            exit="exit"
-            transition={{
-              duration: prefersReducedMotion ? 0.01 : 0.32,
-              ease: MOTION_EASING,
-            }}
-            aria-label={`${activeMeta.slideAriaLabelPrefix} ${formattedCurrent} of ${formattedTotal}: ${activeMeta.label}`}
-            className="grid grid-cols-1 md:grid-cols-12 lg:min-h-[27.5rem]"
-          >
-            {/* Left/Top Media Column */}
-            <div className="flex min-w-0 flex-col justify-center border-b border-border/80 bg-bg-secondary/65 p-4 sm:p-5 md:col-span-5 md:border-r md:border-b-0 lg:col-span-6 lg:p-6">
-              {renderMedia(activeItem, helpers)}
-            </div>
+        <motion.div
+          initial={false}
+          animate={{ height: prefersReducedMotion ? "auto" : (slideHeight ?? "auto") }}
+          transition={prefersReducedMotion ? { duration: 0 } : crossfadeTransition}
+        >
+          <div ref={slideContentRef} className="relative">
+            <AnimatePresence
+              initial={false}
+              custom={direction}
+              mode="popLayout"
+            >
+              <CarouselSlide
+                key={activeMeta.id}
+                custom={direction}
+                variants={
+                  prefersReducedMotion ? reducedMotionVariants : isManual ? crossfadeVariants : slideVariants
+                }
+                initial={prefersReducedMotion ? "hidden" : "enter"}
+                animate={prefersReducedMotion ? "visible" : "center"}
+                exit="exit"
+                transition={crossfadeTransition}
+                aria-label={`${activeMeta.slideAriaLabelPrefix} ${formattedCurrent} of ${formattedTotal}: ${activeMeta.label}`}
+                className="grid grid-cols-1 md:grid-cols-12 lg:min-h-[27.5rem]"
+              >
+                {/* Left/Top Media Column */}
+                <div className="flex min-w-0 flex-col justify-center border-b border-border/80 bg-bg-secondary/65 p-4 sm:p-5 md:col-span-5 md:border-r md:border-b-0 lg:col-span-6 lg:p-6">
+                  {isManual ? (
+                    <motion.div
+                      custom={direction}
+                      variants={prefersReducedMotion ? undefined : previewSlideVariants}
+                      transition={crossfadeTransition}
+                    >
+                      {activeMedia}
+                    </motion.div>
+                  ) : activeMedia}
+                </div>
 
-            {/* Right/Bottom Details Column */}
-            <div className="flex min-w-0 flex-col justify-between gap-6 p-5 sm:p-6 md:col-span-7 lg:col-span-6 lg:p-8">
-              {renderDetails(activeItem, helpers)}
-            </div>
-          </motion.article>
-        </AnimatePresence>
+                {/* Right/Bottom Details Column */}
+                <div className="flex min-w-0 flex-col justify-between gap-6 p-5 sm:p-6 md:col-span-7 lg:col-span-6 lg:p-8">
+                  {isManual ? (
+                    <motion.div
+                      custom={direction}
+                      variants={prefersReducedMotion ? undefined : detailsSlideVariants}
+                      transition={crossfadeTransition}
+                      className="flex h-full flex-col justify-between gap-6"
+                    >
+                      {renderDetails(activeItem, helpers)}
+                    </motion.div>
+                  ) : (
+                    renderDetails(activeItem, helpers)
+                  )}
+                </div>
+              </CarouselSlide>
+            </AnimatePresence>
+          </div>
+        </motion.div>
       </div>
 
-      {/* Minimal Clickable Pagination Indicators */}
       {total > 1 && (
-        <div className="flex items-center justify-center pt-1">
+        <div className="flex items-center justify-center gap-3 pt-1">
+          {isManual && (
+            <button
+              ref={previousButtonRef}
+              type="button"
+              aria-label={`Previous ${slideLabel}`}
+              onClick={() => stepSlide(-1)}
+              className={navigationButtonClass}
+            >
+              <ChevronLeft className="size-4" aria-hidden="true" />
+            </button>
+          )}
           <div
             role="group"
             aria-label={paginationAriaLabel}
@@ -343,20 +467,31 @@ export function SaasCarousel<T>({
                   aria-label={`View ${meta.slideAriaLabelPrefix.toLowerCase()} ${labelPrefix}: ${meta.label}`}
                   title={meta.label}
                   onClick={() => goToIndex(idx)}
-                  className="group/dot inline-flex h-8 cursor-pointer items-center rounded-md px-1 focus-ring"
+                  className="group/dot inline-flex size-8 cursor-pointer items-center justify-center rounded-md focus-ring"
                 >
                   <span
                     className={cn(
-                      "block h-2 rounded-full transition-[width,background-color] duration-200 motion-reduce:transition-none",
+                      "block h-2 w-6 rounded-full transition-[scale,background-color] duration-200 motion-reduce:transition-none",
                       isActive
-                        ? "w-8 bg-accent"
-                        : "w-2 bg-border-accent/55 group-hover/dot:w-3.5 group-hover/dot:bg-accent-secondary/75",
+                        ? "bg-accent"
+                        : "scale-x-[0.33] bg-border-accent/55 group-hover/dot:bg-accent-secondary/75",
                     )}
                   />
                 </button>
               );
             })}
           </div>
+          {isManual && (
+            <button
+              ref={nextButtonRef}
+              type="button"
+              aria-label={`Next ${slideLabel}`}
+              onClick={() => stepSlide(1)}
+              className={navigationButtonClass}
+            >
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
       )}
     </motion.div>
