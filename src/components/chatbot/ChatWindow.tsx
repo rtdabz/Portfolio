@@ -93,6 +93,7 @@ export function ChatWindow() {
 
           {contactStep === "idle" ? (
             <ChatInput
+              busy={isTyping}
               onSend={sendMessage}
               inputRef={inputRef}
             />

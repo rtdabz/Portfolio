@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useState } from "react";
 import { motion } from "motion/react";
 import {
@@ -124,10 +125,10 @@ export function PendingAppointmentCard() {
           onClick={() => {
             void refreshAppointmentStatus();
           }}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-accent bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent transition-colors duration-150 hover:bg-accent/90 focus-ring disabled:pointer-events-none disabled:opacity-60"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-action bg-action px-3 py-1.5 text-xs font-semibold text-on-accent transition-colors duration-150 hover:bg-action-hover focus-ring disabled:pointer-events-none disabled:opacity-60"
         >
           <RefreshCw
-            className={`h-3.5 w-3.5 ${isSubmittingAppointmentAction ? "animate-spin" : ""}`}
+            className={`h-3.5 w-3.5 ${isSubmittingAppointmentAction ? "motion-safe:animate-spin" : ""}`}
             aria-hidden="true"
           />
           <span>
@@ -364,7 +365,7 @@ export function AvailabilitySlotPicker({
           className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-[0.6875rem] font-medium text-text-secondary hover:bg-bg hover:text-text-primary focus-ring disabled:opacity-50"
         >
           <RefreshCw
-            className={`h-3 w-3 ${isLoadingAvailability ? "animate-spin" : ""}`}
+            className={`h-3 w-3 ${isLoadingAvailability ? "motion-safe:animate-spin" : ""}`}
             aria-hidden="true"
           />
           <span>Refresh</span>
@@ -372,8 +373,9 @@ export function AvailabilitySlotPicker({
       </div>
 
       {isLoadingAvailability ? (
-        <div className="py-5 text-center text-text-muted">
-          Checking Richie&apos;s Google Calendar availability...
+        <div role="status" className="grid grid-cols-2 gap-2 py-4">
+          <span className="sr-only">Checking calendar availability</span>
+          {[1, 2, 3, 4].map(slot => <Skeleton key={slot} className="h-10 rounded-lg" />)}
         </div>
       ) : !availability ? (
         <div className="py-4 text-center text-text-muted">
@@ -440,7 +442,7 @@ export function AvailabilitySlotPicker({
                   }}
                   className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-medium transition-colors duration-150 focus-ring ${
                     isSelected
-                      ? "border-accent bg-accent/20 text-accent-secondary"
+                      ? "border-accent bg-accent/10 text-accent underline decoration-2 underline-offset-4"
                       : "border-border bg-bg text-text-secondary hover:border-border-accent hover:text-text-primary"
                   }`}
                 >
@@ -463,6 +465,7 @@ export function AvailabilitySlotPicker({
                   <button
                     key={slot.startIso}
                     type="button"
+                    aria-pressed={chosen}
                     disabled={isTyping || isSubmittingAppointmentAction}
                     onClick={() => {
                       if (mode === "reschedule") {
@@ -473,7 +476,7 @@ export function AvailabilitySlotPicker({
                     }}
                     className={`cursor-pointer rounded-lg border px-2.5 py-2 text-center text-[0.6875rem] font-medium transition-colors duration-150 focus-ring disabled:pointer-events-none disabled:opacity-50 ${
                       chosen
-                        ? "border-accent bg-accent text-on-accent"
+                        ? "border-action bg-action text-on-accent underline decoration-2 underline-offset-4 hover:bg-action-hover"
                         : "border-border bg-bg text-text-primary hover:border-border-accent hover:bg-surface-elevated"
                     }`}
                   >
@@ -500,7 +503,7 @@ export function AvailabilitySlotPicker({
                 type="button"
                 disabled={isSubmittingAppointmentAction}
                 onClick={() => confirmRescheduleSlot(pendingRescheduleSlot)}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-accent bg-accent px-3 py-2 text-xs font-semibold text-on-accent transition-colors duration-150 hover:bg-accent/90 focus-ring disabled:pointer-events-none disabled:opacity-60"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-action bg-action px-3 py-2 text-xs font-semibold text-on-accent transition-colors duration-150 hover:bg-action-hover focus-ring disabled:pointer-events-none disabled:opacity-60"
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
@@ -578,7 +581,7 @@ export function LocationAgreementCard() {
           type="button"
           disabled={isTyping}
           onClick={() => confirmAgreedLocation(true)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-accent bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent transition-colors duration-150 hover:bg-accent/90 focus-ring disabled:pointer-events-none disabled:opacity-50"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-action bg-action px-3 py-1.5 text-xs font-semibold text-on-accent transition-colors duration-150 hover:bg-action-hover focus-ring disabled:pointer-events-none disabled:opacity-50"
         >
           <Check className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Confirm Location</span>
@@ -736,7 +739,7 @@ export function SchedulingReviewCard() {
         onClick={() => {
           void confirmAppointmentBooking();
         }}
-        className="mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-accent bg-accent px-3 py-2 text-xs font-semibold text-on-accent transition-colors duration-150 hover:bg-accent/90 focus-ring disabled:pointer-events-none disabled:opacity-60"
+        className="mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-action bg-action px-3 py-2 text-xs font-semibold text-on-accent transition-colors duration-150 hover:bg-action-hover focus-ring disabled:pointer-events-none disabled:opacity-60"
       >
         <Check className="h-3.5 w-3.5" aria-hidden="true" />
         <span>
@@ -884,7 +887,7 @@ export function ConfirmedAppointmentCard() {
           type="button"
           disabled={isTyping}
           onClick={finishContactFlow}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-accent bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent transition-colors duration-150 hover:bg-accent/90 focus-ring disabled:opacity-50"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-action bg-action px-3 py-1.5 text-xs font-semibold text-on-accent transition-colors duration-150 hover:bg-action-hover focus-ring disabled:opacity-50"
         >
           <Check className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Done</span>
@@ -946,7 +949,7 @@ export function CancelConfirmCard() {
           onClick={() => {
             void confirmCancelAppointment();
           }}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-accent bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent transition-colors duration-150 hover:bg-accent/90 focus-ring disabled:opacity-60"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-action bg-action px-3 py-1.5 text-xs font-semibold text-on-accent transition-colors duration-150 hover:bg-action-hover focus-ring disabled:opacity-60"
         >
           <CalendarX className="h-3.5 w-3.5" aria-hidden="true" />
           <span>

@@ -37,14 +37,14 @@ function htmlPage(options: {
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>${escapeHtml(options.title)}</title>
 </head>
-<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background-color:#0b0b0f;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-  <main style="width:100%;max-width:480px;background-color:#17171f;border:1px solid rgba(139,92,246,0.45);border-radius:16px;padding:28px;box-sizing:border-box;">
-    <p style="margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#a78bfa;">${escapeHtml(options.eyebrow)}</p>
-    <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;font-weight:700;color:#f5f5f7;">${escapeHtml(options.heading)}</h1>
+<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background-color:#09090b;color:#fafafa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <main style="width:100%;max-width:480px;background-color:#151515;border:1px solid #292929;border-radius:16px;padding:28px;box-sizing:border-box;">
+    <p style="margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#a3e635;">${escapeHtml(options.eyebrow)}</p>
+    <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;font-weight:700;color:#fafafa;">${escapeHtml(options.heading)}</h1>
     <p style="margin:0;font-size:14px;line-height:1.65;color:#a1a1aa;">${escapeHtml(options.body)}</p>
-    ${options.detail ? `<p style="margin:14px 0 0;padding:12px 14px;border-radius:10px;background-color:#111116;border:1px solid #27272f;font-size:13px;line-height:1.5;color:#f5f5f7;">${escapeHtml(options.detail)}</p>` : ""}
+    ${options.detail ? `<p style="margin:14px 0 0;padding:12px 14px;border-radius:10px;background-color:#111113;border:1px solid #292929;font-size:13px;line-height:1.5;color:#fafafa;">${escapeHtml(options.detail)}</p>` : ""}
     <div style="margin-top:22px;">
-      <a href="${escapeHtml(options.homeUrl)}" style="display:inline-block;padding:10px 18px;border-radius:8px;background-color:#8b5cf6;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;">Return to Portfolio</a>
+      <a href="${escapeHtml(options.homeUrl)}" style="display:inline-block;padding:10px 18px;border-radius:8px;background-color:#84cc16;color:#09090b;text-decoration:none;font-size:13px;font-weight:600;">Return to Portfolio</a>
     </div>
   </main>
 </body>

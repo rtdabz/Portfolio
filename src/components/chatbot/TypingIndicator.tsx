@@ -30,7 +30,7 @@ export function TypingIndicator() {
           ) : (
             <motion.span
               key={dotIndex}
-              animate={{ y: [0, -2.5, 0], opacity: [0.35, 1, 0.35] }}
+              animate={{ opacity: [0.35, 1, 0.35] }}
               transition={{
                 duration: 0.9,
                 repeat: Infinity,

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SkeletonImage } from "@/components/ui/SkeletonImage";
 import Link from "next/link";
 import { ArrowLeft, Download, Mail, MapPin, Phone, Printer } from "lucide-react";
 import { Container } from "@/components/layout/container";
@@ -69,7 +69,7 @@ export function ResumeView() {
                 {/* Portrait Avatar */}
                 <div className="flex justify-center pb-1">
                   <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-white shadow-sm sm:h-36 sm:w-36">
-                    <Image
+                    <SkeletonImage
                       src={RESUME_DATA.photo.src}
                       alt={RESUME_DATA.photo.alt}
                       width={144}

@@ -184,13 +184,12 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const activeAppointmentTokenRef = useRef<string | null>(null);
   const isTypingRef = useRef(false);
   const replySequenceRef = useRef(0);
-  const pendingVisitorInputRef = useRef<string | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const typingTimerRef = useRef<number | null>(null);
   const messageCounterRef = useRef(0);
 
-  const nextId = useCallback((prefix: "visitor" | "assistant") => {
-    return `${prefix}-${++messageCounterRef.current}`;
+  const messageMeta = useCallback((prefix: "visitor" | "assistant") => {
+    return { id: `${prefix}-${++messageCounterRef.current}`, sentAt: Date.now() };
   }, []);
 
   const clearPendingTimer = useCallback(() => {
@@ -200,7 +199,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     }
     replySequenceRef.current += 1;
     isTypingRef.current = false;
-    pendingVisitorInputRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -212,7 +210,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const scheduleAssistantTurn = useCallback(
     (options: {
       content: string;
-      pendingInput?: string | null;
       onDeliver: () => void;
     }) => {
       clearPendingTimer();
@@ -222,7 +219,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         prefersReducedMotion,
       );
 
-      pendingVisitorInputRef.current = options.pendingInput ?? null;
       isTypingRef.current = true;
       setIsTyping(true);
 
@@ -232,7 +228,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         }
         typingTimerRef.current = null;
         isTypingRef.current = false;
-        pendingVisitorInputRef.current = null;
         options.onDeliver();
         setIsTyping(false);
       }, delayMs);
@@ -310,14 +305,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setMessages((prev) => [
           ...prev,
           {
-            id: nextId("assistant"),
+            ...messageMeta("assistant"),
             sender: "assistant",
             content: prompt,
           },
         ]);
       },
     });
-  }, [nextId, resetContactState, scheduleAssistantTurn]);
+  }, [messageMeta, resetContactState, scheduleAssistantTurn]);
 
   const startAppointmentFlow = useCallback(() => {
     if (
@@ -334,7 +329,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           setMessages((prev) => [
             ...prev,
             {
-              id: nextId("assistant"),
+              ...messageMeta("assistant"),
               sender: "assistant",
               content: APPOINTMENT_SCHEDULING.notice,
               offerInquiry: true,
@@ -355,14 +350,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setMessages((prev) => [
           ...prev,
           {
-            id: nextId("assistant"),
+            ...messageMeta("assistant"),
             sender: "assistant",
             content: prompt,
           },
         ]);
       },
     });
-  }, [nextId, resetContactState, scheduleAssistantTurn]);
+  }, [messageMeta, resetContactState, scheduleAssistantTurn]);
 
   const cancelContactFlow = useCallback(() => {
     if (submittingInquiryRef.current) return;
@@ -376,7 +371,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setMessages((prev) => [
           ...prev,
           {
-            id: nextId("assistant"),
+            ...messageMeta("assistant"),
             sender: "assistant",
             content: cancelMessage,
             followUps: INITIAL_SUGGESTED_QUESTIONS.slice(0, 3),
@@ -384,7 +379,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         ]);
       },
     });
-  }, [nextId, resetContactState, scheduleAssistantTurn]);
+  }, [messageMeta, resetContactState, scheduleAssistantTurn]);
 
   const finishContactFlow = useCallback(() => {
     if (isTypingRef.current) return;
@@ -398,7 +393,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setMessages((prev) => [
           ...prev,
           {
-            id: nextId("assistant"),
+            ...messageMeta("assistant"),
             sender: "assistant",
             content: doneMessage,
             followUps: INITIAL_SUGGESTED_QUESTIONS.slice(0, 3),
@@ -406,7 +401,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         ]);
       },
     });
-  }, [nextId, resetContactState, scheduleAssistantTurn]);
+  }, [messageMeta, resetContactState, scheduleAssistantTurn]);
 
   const goToPreviousContactStep = useCallback(() => {
     if (
@@ -450,7 +445,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             setMessages((prev) => [
               ...prev,
               {
-                id: nextId("assistant"),
+                ...messageMeta("assistant"),
                 sender: "assistant",
                 content: prompt,
               },
@@ -463,7 +458,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     contactStep,
     editingSingleField,
     inquiryMode,
-    nextId,
+    messageMeta,
     scheduleAssistantTurn,
     schedulingMode,
   ]);
@@ -495,7 +490,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           setMessages((prev) => [
             ...prev,
             {
-              id: nextId("assistant"),
+              ...messageMeta("assistant"),
               sender: "assistant",
               content: prompt,
             },
@@ -503,7 +498,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         },
       });
     },
-    [nextId, scheduleAssistantTurn],
+    [messageMeta, scheduleAssistantTurn],
   );
 
   const clearValidationError = useCallback(() => {
@@ -550,7 +545,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         mode === "online" ? "Online Session" : "Face-to-Face Session";
       setMessages((prev) => [
         ...prev,
-        { id: nextId("visitor"), sender: "visitor", content: visitorLabel },
+        { ...messageMeta("visitor"), sender: "visitor", content: visitorLabel },
       ]);
 
       if (mode === "online") {
@@ -561,7 +556,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             setContactStep("scheduling_platform");
             setMessages((prev) => [
               ...prev,
-              { id: nextId("assistant"), sender: "assistant", content: prompt },
+              { ...messageMeta("assistant"), sender: "assistant", content: prompt },
             ]);
           },
         });
@@ -574,13 +569,13 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             setContactStep("scheduling_slot");
             setMessages((prev) => [
               ...prev,
-              { id: nextId("assistant"), sender: "assistant", content: prompt },
+              { ...messageMeta("assistant"), sender: "assistant", content: prompt },
             ]);
           },
         });
       }
     },
-    [loadAvailabilityForToken, nextId, scheduleAssistantTurn],
+    [loadAvailabilityForToken, messageMeta, scheduleAssistantTurn],
   );
 
   const selectOnlinePlatform = useCallback(
@@ -595,7 +590,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         platform === "google_meet" ? "Google Meet" : "Another Online Platform";
       setMessages((prev) => [
         ...prev,
-        { id: nextId("visitor"), sender: "visitor", content: visitorLabel },
+        { ...messageMeta("visitor"), sender: "visitor", content: visitorLabel },
       ]);
 
       void loadAvailabilityForToken(null);
@@ -606,12 +601,12 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           setContactStep("scheduling_slot");
           setMessages((prev) => [
             ...prev,
-            { id: nextId("assistant"), sender: "assistant", content: prompt },
+            { ...messageMeta("assistant"), sender: "assistant", content: prompt },
           ]);
         },
       });
     },
-    [loadAvailabilityForToken, nextId, scheduleAssistantTurn],
+    [loadAvailabilityForToken, messageMeta, scheduleAssistantTurn],
   );
 
   const selectTimeSlot = useCallback(
@@ -629,7 +624,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       );
       setMessages((prev) => [
         ...prev,
-        { id: nextId("visitor"), sender: "visitor", content: formatted },
+        { ...messageMeta("visitor"), sender: "visitor", content: formatted },
       ]);
 
       const nextStep: ContactFlowStep =
@@ -643,12 +638,12 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           setContactStep(nextStep);
           setMessages((prev) => [
             ...prev,
-            { id: nextId("assistant"), sender: "assistant", content: prompt },
+            { ...messageMeta("assistant"), sender: "assistant", content: prompt },
           ]);
         },
       });
     },
-    [availability?.timezone, nextId, scheduleAssistantTurn, schedulingMode],
+    [availability?.timezone, messageMeta, scheduleAssistantTurn, schedulingMode],
   );
 
   const submitContactStepInput = useCallback(
@@ -677,7 +672,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setAppointmentDraft((prev) => ({ ...prev, fullName: result.value }));
         setMessages((prev) => [
           ...prev,
-          { id: nextId("visitor"), sender: "visitor", content: result.value },
+          { ...messageMeta("visitor"), sender: "visitor", content: result.value },
         ]);
 
         const nextStep: ContactFlowStep = editingSingleField
@@ -695,7 +690,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             setMessages((prev) => [
               ...prev,
               {
-                id: nextId("assistant"),
+                ...messageMeta("assistant"),
                 sender: "assistant",
                 content: prompt,
               },
@@ -716,7 +711,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setAppointmentDraft((prev) => ({ ...prev, email: result.value }));
         setMessages((prev) => [
           ...prev,
-          { id: nextId("visitor"), sender: "visitor", content: result.value },
+          { ...messageMeta("visitor"), sender: "visitor", content: result.value },
         ]);
 
         const nextStep: ContactFlowStep = editingSingleField
@@ -736,7 +731,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             setMessages((prev) => [
               ...prev,
               {
-                id: nextId("assistant"),
+                ...messageMeta("assistant"),
                 sender: "assistant",
                 content: prompt,
               },
@@ -756,7 +751,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setAppointmentDraft((prev) => ({ ...prev, contactNumber: result.value }));
         setMessages((prev) => [
           ...prev,
-          { id: nextId("visitor"), sender: "visitor", content: result.value },
+          { ...messageMeta("visitor"), sender: "visitor", content: result.value },
         ]);
 
         const nextStep: ContactFlowStep = editingSingleField
@@ -774,7 +769,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             setMessages((prev) => [
               ...prev,
               {
-                id: nextId("assistant"),
+                ...messageMeta("assistant"),
                 sender: "assistant",
                 content: prompt,
               },
@@ -796,7 +791,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         const visitorEcho = result.value || "Skipped subject";
         setMessages((prev) => [
           ...prev,
-          { id: nextId("visitor"), sender: "visitor", content: visitorEcho },
+          { ...messageMeta("visitor"), sender: "visitor", content: visitorEcho },
         ]);
 
         const nextStep: ContactFlowStep = editingSingleField
@@ -814,7 +809,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             setMessages((prev) => [
               ...prev,
               {
-                id: nextId("assistant"),
+                ...messageMeta("assistant"),
                 sender: "assistant",
                 content: prompt,
               },
@@ -837,7 +832,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         }));
         setMessages((prev) => [
           ...prev,
-          { id: nextId("visitor"), sender: "visitor", content: result.value },
+          { ...messageMeta("visitor"), sender: "visitor", content: result.value },
         ]);
 
         const nextStep: ContactFlowStep = editingSingleField
@@ -855,7 +850,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             setMessages((prev) => [
               ...prev,
               {
-                id: nextId("assistant"),
+                ...messageMeta("assistant"),
                 sender: "assistant",
                 content: prompt,
               },
@@ -876,7 +871,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setAppointmentDraft((prev) => ({ ...prev, message: result.value }));
         setMessages((prev) => [
           ...prev,
-          { id: nextId("visitor"), sender: "visitor", content: result.value },
+          { ...messageMeta("visitor"), sender: "visitor", content: result.value },
         ]);
 
         const prompt = CONTACT_FLOW_PROMPTS.reviewing;
@@ -888,7 +883,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             setMessages((prev) => [
               ...prev,
               {
-                id: nextId("assistant"),
+                ...messageMeta("assistant"),
                 sender: "assistant",
                 content: prompt,
               },
@@ -942,7 +937,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setLocationConfirmed(false);
         setMessages((prev) => [
           ...prev,
-          { id: nextId("visitor"), sender: "visitor", content: result.value },
+          { ...messageMeta("visitor"), sender: "visitor", content: result.value },
         ]);
 
         const prompt = CONTACT_FLOW_PROMPTS.scheduling_location_confirm;
@@ -952,7 +947,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             setContactStep("scheduling_location_confirm");
             setMessages((prev) => [
               ...prev,
-              { id: nextId("assistant"), sender: "assistant", content: prompt },
+              { ...messageMeta("assistant"), sender: "assistant", content: prompt },
             ]);
           },
         });
@@ -966,7 +961,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       contactStep,
       editingSingleField,
       inquiryMode,
-      nextId,
+      messageMeta,
       scheduleAssistantTurn,
       selectMeetingMode,
       selectOnlinePlatform,
@@ -987,7 +982,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       setAppointmentDraft((prev) => ({ ...prev, inquiryType: option }));
       setMessages((prev) => [
         ...prev,
-        { id: nextId("visitor"), sender: "visitor", content: option },
+        { ...messageMeta("visitor"), sender: "visitor", content: option },
       ]);
 
       const nextStep: ContactFlowStep = editingSingleField
@@ -1007,7 +1002,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           setMessages((prev) => [
             ...prev,
             {
-              id: nextId("assistant"),
+              ...messageMeta("assistant"),
               sender: "assistant",
               content: prompt,
             },
@@ -1015,7 +1010,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         },
       });
     },
-    [editingSingleField, inquiryMode, nextId, scheduleAssistantTurn],
+    [editingSingleField, inquiryMode, messageMeta, scheduleAssistantTurn],
   );
 
   const selectMeetingPurpose = useCallback(
@@ -1031,7 +1026,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       setAppointmentDraft((prev) => ({ ...prev, meetingPurpose: purpose }));
       setMessages((prev) => [
         ...prev,
-        { id: nextId("visitor"), sender: "visitor", content: purpose },
+        { ...messageMeta("visitor"), sender: "visitor", content: purpose },
       ]);
 
       const nextStep: ContactFlowStep = editingSingleField
@@ -1049,7 +1044,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           setMessages((prev) => [
             ...prev,
             {
-              id: nextId("assistant"),
+              ...messageMeta("assistant"),
               sender: "assistant",
               content: prompt,
             },
@@ -1057,7 +1052,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         },
       });
     },
-    [editingSingleField, nextId, scheduleAssistantTurn],
+    [editingSingleField, messageMeta, scheduleAssistantTurn],
   );
 
   const skipInquirySubject = useCallback(() => {
@@ -1068,7 +1063,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setInquiryDraft((prev) => ({ ...prev, subject: "" }));
     setMessages((prev) => [
       ...prev,
-      { id: nextId("visitor"), sender: "visitor", content: "Skipped subject" },
+      { ...messageMeta("visitor"), sender: "visitor", content: "Skipped subject" },
     ]);
 
     const nextStep: ContactFlowStep = editingSingleField
@@ -1086,14 +1081,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setMessages((prev) => [
           ...prev,
           {
-            id: nextId("assistant"),
+            ...messageMeta("assistant"),
             sender: "assistant",
             content: prompt,
           },
         ]);
       },
     });
-  }, [editingSingleField, nextId, scheduleAssistantTurn]);
+  }, [editingSingleField, messageMeta, scheduleAssistantTurn]);
 
   const confirmAndSendInquiry = useCallback(async () => {
     if (
@@ -1130,7 +1125,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             setMessages((prev) => [
               ...prev,
               {
-                id: nextId("assistant"),
+                ...messageMeta("assistant"),
                 sender: "assistant",
                 content: pendingPrompt,
               },
@@ -1157,7 +1152,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           setMessages((prev) => [
             ...prev,
             {
-              id: nextId("assistant"),
+              ...messageMeta("assistant"),
               sender: "assistant",
               content: sentPrompt,
             },
@@ -1177,7 +1172,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     contactStep,
     inquiryDraft,
     inquiryMode,
-    nextId,
+    messageMeta,
     scheduleAssistantTurn,
   ]);
 
@@ -1228,7 +1223,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setMessages((prev) => [
           ...prev,
           {
-            id: nextId("assistant"),
+            ...messageMeta("assistant"),
             sender: "assistant",
             content: `I couldn't open your appointment link: ${res.error}`,
             followUps: ["Schedule a meeting with Richie"],
@@ -1270,13 +1265,13 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       setMessages((prev) => [
         ...prev,
         {
-          id: nextId("assistant"),
+          ...messageMeta("assistant"),
           sender: "assistant",
           content: assistantText,
         },
       ]);
     },
-    [applySessionToState, clearPendingTimer, nextId],
+    [applySessionToState, clearPendingTimer, messageMeta],
   );
 
   const refreshAppointmentStatus = useCallback(async () => {
@@ -1304,7 +1299,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setMessages((prev) => [
           ...prev,
           {
-            id: nextId("assistant"),
+            ...messageMeta("assistant"),
             sender: "assistant",
             content: CONTACT_FLOW_PROMPTS.scheduling_mode,
           },
@@ -1314,7 +1309,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setMessages((prev) => [
           ...prev,
           {
-            id: nextId("assistant"),
+            ...messageMeta("assistant"),
             sender: "assistant",
             content: CONTACT_FLOW_PROMPTS.appointment_declined,
           },
@@ -1324,7 +1319,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setMessages((prev) => [
           ...prev,
           {
-            id: nextId("assistant"),
+            ...messageMeta("assistant"),
             sender: "assistant",
             content: CONTACT_FLOW_PROMPTS.appointment_confirmed,
           },
@@ -1336,7 +1331,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       submittingAppointmentRef.current = false;
       setIsSubmittingAppointmentAction(false);
     }
-  }, [appointmentToken, applySessionToState, nextId]);
+  }, [appointmentToken, applySessionToState, messageMeta]);
 
   const confirmAgreedLocation = useCallback(
     (agreed: boolean) => {
@@ -1354,7 +1349,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             setContactStep("scheduling_location");
             setMessages((prev) => [
               ...prev,
-              { id: nextId("assistant"), sender: "assistant", content: prompt },
+              { ...messageMeta("assistant"), sender: "assistant", content: prompt },
             ]);
           },
         });
@@ -1365,7 +1360,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       setMessages((prev) => [
         ...prev,
         {
-          id: nextId("visitor"),
+          ...messageMeta("visitor"),
           sender: "visitor",
           content: `Confirmed location: ${meetingLocationDraft}`,
         },
@@ -1378,12 +1373,12 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           setContactStep("scheduling_review");
           setMessages((prev) => [
             ...prev,
-            { id: nextId("assistant"), sender: "assistant", content: prompt },
+            { ...messageMeta("assistant"), sender: "assistant", content: prompt },
           ]);
         },
       });
     },
-    [meetingLocationDraft, nextId, scheduleAssistantTurn],
+    [meetingLocationDraft, messageMeta, scheduleAssistantTurn],
   );
 
   const confirmAppointmentBooking = useCallback(async () => {
@@ -1433,7 +1428,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       setMessages((prev) => [
         ...prev,
         {
-          id: nextId("assistant"),
+          ...messageMeta("assistant"),
           sender: "assistant",
           content: confirmSummary,
         },
@@ -1447,7 +1442,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     applySessionToState,
     locationConfirmed,
     meetingLocationDraft,
-    nextId,
+    messageMeta,
     schedulingMode,
     schedulingPlatform,
     selectedSlot,
@@ -1467,11 +1462,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setContactStep("rescheduling_slot");
         setMessages((prev) => [
           ...prev,
-          { id: nextId("assistant"), sender: "assistant", content: prompt },
+          { ...messageMeta("assistant"), sender: "assistant", content: prompt },
         ]);
       },
     });
-  }, [loadAvailabilityForToken, nextId, scheduleAssistantTurn]);
+  }, [loadAvailabilityForToken, messageMeta, scheduleAssistantTurn]);
 
   const confirmRescheduleSlot = useCallback(
     async (slot: AvailableTimeSlot) => {
@@ -1501,7 +1496,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setMessages((prev) => [
           ...prev,
           {
-            id: nextId("assistant"),
+            ...messageMeta("assistant"),
             sender: "assistant",
             content: `Your appointment has been rescheduled to ${formatClientAppointmentSlot(
               res.appointment.slotStart,
@@ -1515,7 +1510,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setIsSubmittingAppointmentAction(false);
       }
     },
-    [appointmentToken, applySessionToState, nextId],
+    [appointmentToken, applySessionToState, messageMeta],
   );
 
   const startCancelAppointment = useCallback(() => {
@@ -1530,11 +1525,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setContactStep("cancelling_confirm");
         setMessages((prev) => [
           ...prev,
-          { id: nextId("assistant"), sender: "assistant", content: prompt },
+          { ...messageMeta("assistant"), sender: "assistant", content: prompt },
         ]);
       },
     });
-  }, [nextId, scheduleAssistantTurn]);
+  }, [messageMeta, scheduleAssistantTurn]);
 
   const confirmCancelAppointment = useCallback(async () => {
     const token = activeAppointmentTokenRef.current ?? appointmentToken;
@@ -1558,7 +1553,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       setMessages((prev) => [
         ...prev,
         {
-          id: nextId("assistant"),
+          ...messageMeta("assistant"),
           sender: "assistant",
           content: CONTACT_FLOW_PROMPTS.appointment_cancelled,
         },
@@ -1567,7 +1562,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       submittingAppointmentRef.current = false;
       setIsSubmittingAppointmentAction(false);
     }
-  }, [appointmentToken, applySessionToState, nextId]);
+  }, [appointmentToken, applySessionToState, messageMeta]);
 
   const goToSchedulingStep = useCallback(
     (step: ContactFlowStep) => {
@@ -1591,8 +1586,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // Guard against duplicate consecutive submits of the exact same pending message.
-      if (isTypingRef.current && pendingVisitorInputRef.current === trimmed) {
+      if (isTypingRef.current) {
         return;
       }
 
@@ -1606,7 +1600,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         ) {
           setMessages((prev) => [
             ...prev,
-            { id: nextId("visitor"), sender: "visitor", content: trimmed },
+            { ...messageMeta("visitor"), sender: "visitor", content: trimmed },
           ]);
           startAppointmentFlow();
           return;
@@ -1618,7 +1612,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         ) {
           setMessages((prev) => [
             ...prev,
-            { id: nextId("visitor"), sender: "visitor", content: trimmed },
+            { ...messageMeta("visitor"), sender: "visitor", content: trimmed },
           ]);
           startContactFlow();
           return;
@@ -1626,7 +1620,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       }
 
       const visitorMessage: ChatMessageData = {
-        id: nextId("visitor"),
+        ...messageMeta("visitor"),
         sender: "visitor",
         content: trimmed,
       };
@@ -1635,12 +1629,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       const reply = getAssistantResponse(trimmed);
       scheduleAssistantTurn({
         content: reply.content,
-        pendingInput: trimmed,
         onDeliver: () => {
           setMessages((prev) => [
             ...prev,
             {
-              id: nextId("assistant"),
+              ...messageMeta("assistant"),
               sender: "assistant",
               content: reply.content,
               followUps: reply.followUps,
@@ -1655,7 +1648,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     [
       contactStep,
       messages,
-      nextId,
+      messageMeta,
       scheduleAssistantTurn,
       startAppointmentFlow,
       startContactFlow,

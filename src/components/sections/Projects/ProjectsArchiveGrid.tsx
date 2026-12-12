@@ -15,7 +15,7 @@ const controlClass =
 export function ProjectsArchiveGrid() {
   const [filter, setFilter] = useState<ProjectFilterId>("all");
   const [position, setPosition] = useState(0);
-  const isDesktop = useMediaQuery("(min-width: 1100px)");
+  const isDesktop = useMediaQuery("(min-width: 1300px)");
   const isTablet = useMediaQuery("(min-width: 720px)");
   const reduced = useReducedMotionPreference();
   const track = useRef<HTMLDivElement>(null);
@@ -109,7 +109,7 @@ export function ProjectsArchiveGrid() {
               className={cn(
                 "inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium whitespace-nowrap transition-colors focus-ring sm:flex-none sm:px-4 sm:text-sm",
                 filter === option.id
-                  ? "bg-surface-elevated text-text-primary shadow-sm"
+                  ? "bg-surface-elevated font-semibold text-accent underline decoration-2 underline-offset-4"
                   : "text-text-muted hover:text-text-primary",
               )}
             >
@@ -150,7 +150,7 @@ export function ProjectsArchiveGrid() {
         >
           <div
             ref={track}
-            className="flex items-stretch [--card-width:100%] min-[720px]:[--card-width:50%] min-[1100px]:[--card-width:calc(100%/3)]"
+            className="flex items-stretch [--card-width:100%] min-[720px]:[--card-width:50%] min-[1300px]:[--card-width:calc(100%/3)]"
             style={{ translate: `calc(-${buffer} * var(--card-width)) 0` }}
           >
             {slides.map(({ project, projectIndex, offset, key }) => {

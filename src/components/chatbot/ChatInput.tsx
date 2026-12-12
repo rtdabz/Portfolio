@@ -13,12 +13,14 @@ import { CHATBOT_IDENTITY } from "@/data/chatbot-knowledge";
 
 interface ChatInputProps {
   onSend: (message: string) => void;
+  busy?: boolean;
   disabled?: boolean;
   inputRef?: RefObject<HTMLTextAreaElement | null>;
 }
 
 export function ChatInput({
   onSend,
+  busy = false,
   disabled = false,
   inputRef,
 }: ChatInputProps) {
@@ -26,7 +28,7 @@ export function ChatInput({
   const localRef = useRef<HTMLTextAreaElement>(null);
   const textareaRef = inputRef ?? localRef;
 
-  const canSend = value.trim().length > 0 && !disabled;
+  const canSend = value.trim().length > 0 && !disabled && !busy;
 
   const resizeTextarea = (element: HTMLTextAreaElement) => {
     element.style.height = "auto";
@@ -35,7 +37,7 @@ export function ChatInput({
 
   const submitMessage = () => {
     const trimmed = value.trim();
-    if (!trimmed || disabled) {
+    if (!canSend) {
       return;
     }
     onSend(trimmed);
@@ -69,7 +71,7 @@ export function ChatInput({
       onSubmit={handleSubmit}
       className="shrink-0 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5 sm:pb-5"
     >
-      <div className="flex items-end gap-2 rounded-2xl border border-border bg-surface p-2 pl-4 transition-[border-color,box-shadow] duration-200 focus-within:border-accent/60 focus-within:ring-3 focus-within:ring-accent/10">
+      <div className="flex items-end gap-2 rounded-2xl border border-border-control bg-surface p-2 pl-4 transition-[border-color,box-shadow] duration-200 has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-accent">
         <label htmlFor="portfolio-assistant-input" className="sr-only">
           {CHATBOT_IDENTITY.inputPlaceholder}
         </label>
@@ -89,7 +91,7 @@ export function ChatInput({
           disabled={!canSend}
           aria-label="Send message"
           title="Send message"
-          className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-accent text-on-accent transition-[color,background-color,scale] duration-150 hover:bg-accent/90 motion-safe:active:scale-95 focus-ring disabled:pointer-events-none disabled:bg-surface-elevated disabled:text-text-muted"
+          className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-action text-on-accent transition-[color,background-color,scale] duration-150 hover:bg-action-hover motion-safe:active:scale-95 focus-ring disabled:pointer-events-none disabled:bg-surface-elevated disabled:text-text-muted"
         >
           <ArrowUp className="size-5" aria-hidden="true" />
         </button>

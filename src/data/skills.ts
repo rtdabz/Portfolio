@@ -1,37 +1,64 @@
-import { Network, Server, Wrench } from "lucide-react";
+import { CodeXml, Network, PenTool, Server, Sparkles, Terminal } from "lucide-react";
 
 export const TOOL_GROUPS = [
   {
     title: "Software Development",
+    icon: CodeXml,
     tools: [
-      "HTML", "CSS", "JavaScript", "Vite",
-      "TypeScript", "React", "Next.js",
-      "Tailwind CSS", "Bootstrap", "Node.js",
-      "PHP", "Laravel", "MySQL", "SQLite",
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Vite",
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Tailwind CSS",
+      "Bootstrap",
+      "Node.js",
+      "PHP",
+      "Laravel",
+      "MySQL",
+      "SQLite",
     ],
   },
   {
     title: "Developer Tools",
+    icon: Terminal,
     tools: ["Git", "GitHub", "Replit", "VS Code", "Antigravity", "Postman"],
   },
-  { title: "Design & Modeling", tools: ["Figma", "AutoCAD", "SketchUp"] },
-  { title: "AI Assistants", tools: ["Claude", "Codex", "Gemini"] },
+  {
+    title: "Design & Modeling",
+    icon: PenTool,
+    tools: ["Figma", "AutoCAD", "SketchUp"],
+    workflows: true,
+  },
+  {
+    title: "AI Tools & Assistants",
+    icon: Sparkles,
+    tools: ["Claude", "Codex", "Gemini"],
+  },
 ] as const;
 
 export const IT_SKILLS = [
   {
-    title: "Networking",
+    title: "Networking & Infrastructure",
     icon: Network,
-    tasks: ["Network simulation in Cisco Packet Tracer", "Ethernet and fiber cabling", "Connectivity troubleshooting"],
+    tasks: [
+      "Network simulation in Cisco Packet Tracer",
+      "Ethernet setup",
+      "Fiber cabling",
+      "Connectivity troubleshooting",
+    ],
   },
   {
-    title: "System Administration",
+    title: "System Administration & IT Support",
     icon: Server,
-    tasks: ["Windows and Linux installation", "Server configuration", "System maintenance"],
-  },
-  {
-    title: "IT Infrastructure & Support",
-    icon: Wrench,
-    tasks: ["Hardware setup", "Application installation and setup", "Hardware and software troubleshooting"],
+    tasks: [
+      "Windows and Linux installation",
+      "Server configuration and system maintenance",
+      "Hardware setup",
+      "Application installation and configuration",
+      "Hardware and software troubleshooting",
+    ],
   },
 ] as const;

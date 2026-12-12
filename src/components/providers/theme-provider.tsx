@@ -14,7 +14,6 @@ import {
   THEME_BACKGROUND_COLORS,
   THEME_STORAGE_KEY,
   getStoredTheme,
-  getSystemTheme,
   isValidTheme,
   readDocumentTheme,
   type Theme,
@@ -121,31 +120,20 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const initial = getStoredTheme() ?? getSystemTheme();
+    const initial = getStoredTheme() ?? "dark";
     applyTheme(initial, false);
-
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: light)");
-
-    const handleSystemChange = (event: MediaQueryListEvent) => {
-      if (getStoredTheme() !== null) {
-        return;
-      }
-      applyTheme(event.matches ? "light" : "dark");
-    };
 
     const handleStorage = (event: StorageEvent) => {
       if (event.key !== THEME_STORAGE_KEY) {
         return;
       }
-      const next = isValidTheme(event.newValue) ? event.newValue : getSystemTheme();
+      const next = isValidTheme(event.newValue) ? event.newValue : "dark";
       applyTheme(next);
     };
 
-    mediaQuery.addEventListener("change", handleSystemChange);
     window.addEventListener("storage", handleStorage);
 
     return () => {
-      mediaQuery.removeEventListener("change", handleSystemChange);
       window.removeEventListener("storage", handleStorage);
       if (transitionFrameRef.current !== null) {
         window.cancelAnimationFrame(transitionFrameRef.current);

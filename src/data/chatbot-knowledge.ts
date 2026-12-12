@@ -1,3 +1,6 @@
+import { PROJECTS } from "./projects";
+import { services } from "./services";
+import { TOOL_GROUPS } from "./skills";
 import type { ChatbotKnowledgeEntry, InquiryTypeOption } from "@/types/portfolio";
 
 export const INQUIRY_TYPE_OPTIONS: readonly InquiryTypeOption[] = [
@@ -51,111 +54,99 @@ export const INITIAL_SUGGESTED_QUESTIONS: readonly string[] = [
   ...(APPOINTMENT_SCHEDULING.enabled ? [APPOINTMENT_SCHEDULING.suggestion] : []),
 ];
 
+export const PORTFOLIO_QUESTIONS = [
+  "What projects has Richie developed?",
+  "What services does he offer?",
+  "What technologies does he use?",
+  "Tell me about his background.",
+  "What experience does he have?",
+  "How can I contact him?",
+] as const;
+
+const projectAliases: Record<string, string[]> = {
+  "tcc-academic-scheduling": ["WICARS", "TCCSched", "TCC Sched", "academic scheduling", "capstone", "conflict detection", "scheduling recommendations"],
+  "rice-and-feeds-pos": ["rice and feeds", "rice feeds", "rice", "POS", "offline first", "inventory management"],
+  "barangay-information-system": ["barangay", "barangay system"],
+  friday: ["voice assistant"],
+};
+
+const serviceAliases: Record<string, string[]> = {
+  web: ["web development", "web apps"],
+  desktop: ["desktop development", "desktop apps"],
+  design: ["design services"],
+  ai: ["AI integration", "AI assisted development"],
+  networking: ["network setup", "networking setup"],
+  systems: ["IT support", "system setup"],
+};
+
 export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
-  {
-    id: "project-wicars",
+  ...PROJECTS.map((project) => ({
+    id: "project-" + project.slug,
+    priority: 4,
+    exactPhrases: [project.title, ...(projectAliases[project.slug] ?? [])],
+    keywords: [],
+    response: [
+      project.title + " (" + project.status + ")",
+      project.description,
+      ...(project.contribution ? ["Richie’s role — " + project.contribution] : []),
+      "Technologies — " + project.technologies.join(", "),
+    ].join("\n\n"),
+    followUps: ["What other projects has Richie worked on?", "How can I contact Richie?"],
+    links: [{
+      platform: "website" as const,
+      label: project.caseStudyHref ? "Read case study" : project.featured ? "View project" : "Explore projects",
+      href: project.caseStudyHref ?? (project.featured ? "/projects/" + project.slug : "/projects"),
+    }],
+  })),
+  ...services.map(service => ({
+    id: "service-" + service.slug,
     priority: 3,
-    minimumScore: 8,
-    exactPhrases: [
-      "tell me about wicars",
-      "about wicars",
-      "what is wicars",
-      "tcc academic scheduling",
-      "academic scheduling",
-      "conflict detection",
-      "scheduling recommendations",
-    ],
-    keywords: [
-      { term: "wicars", weight: 14 },
-      { term: "scheduling", weight: 6 },
-      { term: "conflict", weight: 5 },
-      { term: "capstone", weight: 5 },
-    ],
-    response:
-      "WICARS (Web-Based Intelligent Conflict Detection and Recommendation System for Academic Scheduling) is an academic scheduling system currently In Development.\n\nIt focuses on detecting scheduling conflicts and providing scheduling recommendations to support better class scheduling decisions (rather than claiming full automation). Richie contributes to its Backend Development using Laravel, PHP, React, TypeScript, and MySQL.",
-    followUps: [
-      "What other projects has Richie worked on?",
-      "What backend technologies does Richie use?",
-      "How can I contact Richie?",
-    ],
+    exactPhrases: [service.title, ...(serviceAliases[service.slug] ?? [])],
+    keywords: [],
+    response: service.title + "\n\n" + service.summary,
+    followUps: ["What services does he offer?", "How can I contact him?"],
+  })),
+  {
+    id: "services",
+    priority: 2,
+    exactPhrases: ["what does he offer", "what can richie do", "what does richie offer"],
+    keywords: [{ term: "services", weight: 10 }, { term: "service", weight: 7 }],
+    response: "Richie offers these services\n\n" +
+      services.map(service => "• " + (service.slug === "systems" ? "System Administration & IT Support" : service.title)).join("\n"),
+    followUps: ["Web application development", "AI integration", "How can I contact him?"],
   },
   {
-    id: "project-rice-feeds-pos",
-    priority: 3,
-    minimumScore: 8,
-    exactPhrases: [
-      "rice and feeds pos",
-      "rice and feeds",
-      "point of sale",
-      "offline first",
-      "inventory management",
-      "retail and wholesale",
-    ],
-    keywords: [
-      { term: "rice", weight: 8 },
-      { term: "feeds", weight: 8 },
-      { term: "pos", weight: 10 },
-      { term: "electron", weight: 7 },
-      { term: "inventory", weight: 6 },
-      { term: "wholesale", weight: 6 },
-    ],
-    response:
-      "Rice & Feeds POS is an offline-first desktop point-of-sale and inventory management system currently In Development.\n\nIt is designed to support daily retail and wholesale operations. Richie is handling Full-Stack Development using React, TypeScript, Vite, Electron, Laravel, and SQLite.",
-    followUps: [
-      "Tell me about WICARS.",
-      "Tell me about Barangay Information System.",
-      "What technologies does Richie use?",
-    ],
+    id: "unpublished",
+    priority: 4,
+    exactPhrases: ["how many years", "years of experience", "hourly rate", "how much", "salary", "pricing", "rates", "availability"],
+    keywords: [],
+    response: "I don’t have that detail in Richie’s portfolio. You can ask him directly.",
+    followUps: ["How can I contact him?"],
   },
   {
-    id: "project-barangay",
+    id: "experience",
     priority: 3,
-    minimumScore: 8,
-    exactPhrases: [
-      "barangay information system",
-      "barangay records",
-      "administrative operations",
-      "information management platform",
-    ],
-    keywords: [
-      { term: "barangay", weight: 14 },
-      { term: "records", weight: 5 },
-      { term: "administrative", weight: 5 },
-    ],
-    response:
-      "Barangay Information System is a web-based information management platform currently In Development.\n\nIt is designed to organize barangay records and support administrative operations. Richie works on both Full-Stack Development and UI/UX Design for this project using Next.js, React, and TypeScript.",
-    followUps: [
-      "Tell me about FRIDAY.",
-      "What tools does Richie use for design?",
-      "What technologies does Richie use?",
-    ],
+    exactPhrases: ["his experience", "client work", "work history"],
+    keywords: [{ term: "experience", weight: 10 }, { term: "clients", weight: 8 }],
+    response: "Richie spent six days testing ENEbill, investigating bugs and refining the interface with a supervising developer for an Australia-based client. His project work also includes offline retail software and a team capstone on academic scheduling.",
+    followUps: ["Tell me about ENEbill.", "Tell me about TCCSched."],
   },
   {
-    id: "project-friday",
+    id: "tools",
     priority: 3,
-    minimumScore: 8,
-    exactPhrases: [
-      "tell me about friday",
-      "personal ai assistant",
-      "ai assistant",
-      "ai project",
-      "voice interaction",
-      "voice based interaction",
-      "gemini live",
-    ],
-    keywords: [
-      { term: "friday", weight: 14 },
-      { term: "ai", weight: 7 },
-      { term: "voice", weight: 6 },
-      { term: "assistant", weight: 4 },
-    ],
-    response:
-      "FRIDAY is a personal AI assistant concept currently In Development.\n\nIt is designed around voice-based interaction and a more natural desktop and mobile experience. Richie works on its Full-Stack Development and UI/UX Design using Next.js, TypeScript, and SQLite (with Gemini Live API exploration in the project stack).",
-    followUps: [
-      "What projects has Richie worked on?",
-      "What technologies does Richie use?",
-      "How can I contact Richie?",
-    ],
+    exactPhrases: ["developer tools", "ai tools", "ai development tools", "development tools"],
+    keywords: ["Codex", "Gemini", "Claude", "Git", "Postman", "VS Code"].map(term => ({ term, weight: 9 })),
+    response: TOOL_GROUPS.filter(group => group.title.includes("Tools"))
+      .map(group => group.title + " — " + group.tools.join(", ")).join("\n"),
+    followUps: ["What tools does Richie use for design?", "AI integration"],
+  },
+  {
+    id: "assistant",
+    priority: 3,
+    exactPhrases: ["who are you", "are you richie", "are you ai", "are you an ai"],
+    keywords: [],
+    response: "I'm Richie's virtual portfolio assistant. I use rule-based replies drawn from his portfolio. I can also help you reach him directly.",
+    followUps: PORTFOLIO_QUESTIONS.slice(0, 3),
   },
   {
     id: "tools-design",
@@ -361,7 +352,8 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "work", weight: 4 },
     ],
     response:
-      "Richie has worked on four main projects (all currently In Development):\n\n1. WICARS — Web-based academic scheduling conflict detection and recommendation system (Backend Development; Laravel, PHP, React, TypeScript, MySQL).\n2. Rice & Feeds POS — Offline-first desktop POS and inventory management system (Full-Stack Development; React, TypeScript, Vite, Electron, Laravel, SQLite).\n3. Barangay Information System — Web platform for organizing barangay records and administrative operations (Full-Stack & UI/UX; Next.js, React, TypeScript).\n4. FRIDAY — Personal AI assistant concept centered on voice interaction (Full-Stack & UI/UX; Next.js, TypeScript, SQLite).",
+      "Richie’s projects include " + PROJECTS.map(project => project.title).join(", ") +
+      ".\n\nAsk me about any of them by name for details and technologies.",
     followUps: [
       "Tell me about WICARS.",
       "Tell me about Rice & Feeds POS.",
@@ -381,6 +373,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       "what skills",
     ],
     keywords: [
+      { term: "frameworks", weight: 9 },
       { term: "technologies", weight: 9 },
       { term: "technology", weight: 6 },
       { term: "skills", weight: 8 },
@@ -388,7 +381,8 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "toolkit", weight: 8 },
     ],
     response:
-      "Richie’s skills span software development, design, and practical IT.\n\n• Software Development: React, Next.js, TypeScript, Laravel, PHP, MySQL, and SQLite\n• UI/UX Design: Figma, interface design, and responsive layouts\n• Networking: network configuration, Cisco Packet Tracer, Ethernet and fiber-optic cabling, and internet connectivity\n• System Administration: Windows and Linux installation, server and application setup, and basic maintenance\n• IT Infrastructure: hardware and software setup, configuration, and troubleshooting",
+      TOOL_GROUPS.map(group => group.title + " — " + group.tools.join(", ")).join("\n") +
+      "\n\nHe also works with Windows, Linux and Cisco Packet Tracer.",
     followUps: [
       "What does Richie know about networking?",
       "Does Richie know Linux?",
@@ -406,7 +400,12 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       "tell me about him",
       "richie background",
       "his background",
-      "his experience",
+      "education",
+      "college",
+      "school",
+      "study",
+      "studying",
+      "BSIT",
       "his journey",
     ],
     keywords: [
@@ -415,12 +414,12 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "dadubo", weight: 6 },
       { term: "about", weight: 5 },
       { term: "background", weight: 8 },
-      { term: "experience", weight: 7 },
+
       { term: "journey", weight: 7 },
       { term: "bio", weight: 8 },
     ],
     response:
-      "Richie Dadubo is a BSIT student, AI-assisted software developer, and UI/UX designer. He uses AI tools to help build and debug web and desktop applications. He also has hands-on experience configuring networks, setting up systems and applications, and troubleshooting IT issues.",
+      "Richie Dadubo is a BSIT student at Tagoloan Community College, AI-assisted software developer, and UI/UX designer. He uses AI tools to help build and debug web and desktop applications. He also has hands-on experience configuring networks, setting up systems and applications, and troubleshooting IT issues.",
     followUps: [
       "What projects has Richie worked on?",
       "What technologies does Richie use?",
@@ -452,6 +451,8 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       "email address",
     ],
     keywords: [
+      { term: "facebook", weight: 10 },
+      { term: "whatsapp", weight: 10 },
       { term: "contact", weight: 10 },
       { term: "proposal", weight: 11 },
       { term: "collaborating", weight: 10 },
@@ -530,7 +531,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "hey", weight: 6 },
     ],
     response:
-      "Hello! Feel free to ask about Richie's background, his four projects, the technologies and tools he works with, or how to reach him.",
+      "Hello! I'm Richie's portfolio assistant. Feel free to ask about Richie's background, his projects and services, the technologies and tools he works with, or how to reach him.",
     followUps: [
       "Who is Richie Dadubo?",
       "What projects has Richie worked on?",
@@ -564,7 +565,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "options", weight: 6 },
     ],
     response:
-      "I can answer questions about:\n• Richie's background and direction\n• Projects (WICARS, Rice & Feeds POS, Barangay Information System, FRIDAY)\n• Full-Stack Development, System Administration, and Networking skills\n• Design & Technical Tools (Figma, AutoCAD, SketchUp)\n• Contact information",
+      "I can answer questions about:\n• Richie's background and direction\n• Projects and services\n• Full-Stack Development, System Administration, and Networking skills\n• Design & Technical Tools (Figma, AutoCAD, SketchUp)\n• Contact information",
     followUps: [
       "Who is Richie Dadubo?",
       "What projects has Richie worked on?",

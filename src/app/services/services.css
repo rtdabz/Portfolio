@@ -1,0 +1,123 @@
+.services-page {
+  display: grid;
+  gap: clamp(20px, 2vw, 28px);
+}
+
+.services-intro h1 {
+  font-size: clamp(1.5rem, 2.25vw, 2rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+}
+
+.services-intro p {
+  max-width: 72ch;
+  margin-top: 9px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.services-page .info-grid {
+  grid-auto-rows: 1fr;
+}
+
+.services-page .service {
+  padding: clamp(18px, 1.75vw, 25px);
+}
+
+.services-page .service h2 {
+  gap: 13px;
+  min-height: 2.7em;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.service-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-accent-tint);
+}
+
+.services-page .service p {
+  margin-top: 15px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.services-page .service:is(:hover, :focus-visible) .service-icon {
+  background: var(--color-surface);
+}
+
+.services-page .services-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px clamp(20px, 2vw, 30px);
+  background: var(--color-surface-elevated);
+}
+
+.services-banner h2 {
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.services-page .services-banner p {
+  margin-top: 4px;
+}
+
+.services-banner a {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding-inline: 18px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .service-icon {
+    transition: background-color 160ms ease;
+  }
+
+  .services-page .service > span svg {
+    transition: transform 160ms ease;
+  }
+
+  .services-page .service:is(:hover, :focus-visible) > span svg {
+    transform: translateX(3px);
+  }
+}
+
+@media (max-width: 720px) {
+  .services-page .info-grid {
+    grid-auto-rows: auto;
+  }
+
+  .services-intro p {
+    font-size: 0.875rem;
+  }
+
+  .services-page .service h2 {
+    min-height: auto;
+    font-size: 1rem;
+  }
+
+  .services-page .service p {
+    margin-top: 12px;
+  }
+
+  .services-page .services-banner {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 18px;
+  }
+
+  .services-banner a {
+    width: 100%;
+  }
+}

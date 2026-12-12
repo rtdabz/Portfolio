@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SkeletonImage } from "@/components/ui/SkeletonImage";
 import { cn } from "@/lib/cn";
 import assistantAvatar from "../../../public/images/richie-assistant-avatar.png";
 
@@ -14,7 +14,7 @@ interface AssistantAvatarProps {
 }
 
 const AVATAR_SIZE_CLASSES: Record<AssistantAvatarSize, string> = {
-  header: "h-10 w-10",
+  header: "h-10 w-10 bg-white/90 ring-1 ring-inset ring-border",
   launcher: "h-full w-full",
 };
 
@@ -37,12 +37,12 @@ export function AssistantAvatar({
     <span
       aria-hidden={decorative ? true : undefined}
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f6f3ff] ring-1 ring-inset ring-accent/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full",
         AVATAR_SIZE_CLASSES[size],
         className,
       )}
     >
-      <Image
+      <SkeletonImage
         src={assistantAvatar}
         alt={decorative ? "" : alt}
         fill

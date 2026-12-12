@@ -74,6 +74,7 @@ export interface ProjectImageItem {
 }
 
 export interface ProjectItem {
+  dashboardSummary?: string;
   selectedSummary?: string;
   slug: string;
   title: string;
@@ -198,6 +199,7 @@ export interface ContactInquiryDraft {
 }
 
 export interface ChatMessageData {
+  sentAt?: number;
   id: string;
   sender: ChatSender;
   content: string;
@@ -220,6 +222,7 @@ export interface ChatbotKnowledgeEntry {
   keywords: readonly ChatbotKeywordWeight[];
   response: string;
   followUps?: readonly string[];
+  links?: readonly SocialLink[];
   includeConfiguredLinks?: boolean;
   offerInquiry?: boolean;
   offerAppointment?: boolean;

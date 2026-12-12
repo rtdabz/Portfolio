@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight, Download } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { usePointerEffect } from "@/components/ui/interactive-card";
+import { useMagneticPointer } from "@/components/ui/interactive-card";
 import { HeroSocialLinks } from "@/components/sections/hero-social-links";
 import { HeroVisual } from "@/components/sections/hero-visual";
 import type { HeroContent } from "@/data/hero";
@@ -24,7 +24,7 @@ export function HeroSectionClient({
   socialLinks,
 }: HeroSectionClientProps) {
   const prefersReducedMotion = useReducedMotionPreference();
-  const magnet = usePointerEffect("magnet");
+  const magnet = useMagneticPointer();
 
   const handleCtaClick = (
     event: MouseEvent<HTMLAnchorElement>,

@@ -10,7 +10,7 @@ import {
   type TouchEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
+import { SkeletonImage } from "@/components/ui/SkeletonImage";
 import { AnimatePresence, motion, useIsPresent, type HTMLMotionProps, type Variants } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
@@ -221,18 +221,8 @@ export function ProjectImageGallery({
             duration: prefersReducedMotion ? 0.01 : 0.2,
             ease: MOTION_EASING,
           }}
-          className="fixed inset-0 z-[110] flex flex-col bg-[#08080e]/92 text-white backdrop-blur-md"
+          className="fixed inset-0 z-[110] flex flex-col bg-(--color-media-overlay) [--color-focus:var(--color-action)] text-white backdrop-blur-md"
         >
-          {/* Subtle top purple atmospheric sheen */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse 65% 36% at 50% 0%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 74%)",
-            }}
-          />
-
           {/* Top Bar */}
           <header
             onClick={(event) => event.stopPropagation()}
@@ -262,7 +252,7 @@ export function ProjectImageGallery({
                 type="button"
                 onClick={handleClose}
                 aria-label="Close image gallery"
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors duration-150 hover:border-accent-secondary/80 hover:bg-accent/30 focus-ring"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors duration-150 hover:border-action hover:bg-white/15 focus-ring"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -286,7 +276,7 @@ export function ProjectImageGallery({
                 type="button"
                 onClick={goToPrevious}
                 aria-label="Previous image"
-                className="absolute left-2.5 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition-[scale,background-color,border-color] duration-150 motion-safe:hover:scale-105 hover:border-accent-secondary/80 hover:bg-accent/35 motion-safe:active:scale-95 focus-ring sm:left-5 sm:h-11 sm:w-11"
+                className="absolute left-2.5 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition-[scale,background-color,border-color] duration-150 motion-safe:hover:scale-105 hover:border-action hover:bg-black/80 motion-safe:active:scale-95 focus-ring sm:left-5 sm:h-11 sm:w-11"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -312,7 +302,7 @@ export function ProjectImageGallery({
                   }}
                   className="relative col-start-1 row-start-1 flex min-h-0 min-w-0 items-center justify-center"
                 >
-                  <Image
+                  <SkeletonImage
                     src={currentImage.src}
                     alt={currentImage.alt}
                     width={currentImage.width ?? 1600}
@@ -332,7 +322,7 @@ export function ProjectImageGallery({
                 type="button"
                 onClick={goToNext}
                 aria-label="Next image"
-                className="absolute right-2.5 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition-[scale,background-color,border-color] duration-150 motion-safe:hover:scale-105 hover:border-accent-secondary/80 hover:bg-accent/35 motion-safe:active:scale-95 focus-ring sm:right-5 sm:h-11 sm:w-11"
+                className="absolute right-2.5 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition-[scale,background-color,border-color] duration-150 motion-safe:hover:scale-105 hover:border-action hover:bg-black/80 motion-safe:active:scale-95 focus-ring sm:right-5 sm:h-11 sm:w-11"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -369,11 +359,11 @@ export function ProjectImageGallery({
                         className={cn(
                           "relative h-11 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border transition-[border-color,opacity,box-shadow,scale] duration-150 focus-ring sm:h-12 sm:w-20",
                           isActive
-                            ? "motion-safe:scale-[1.03] border-accent-secondary opacity-100 ring-2 ring-accent/55"
+                            ? "motion-safe:scale-[1.03] border-action opacity-100 ring-2 ring-action/55"
                             : "border-white/15 opacity-55 hover:opacity-90",
                         )}
                       >
-                        <Image
+                        <SkeletonImage
                           src={item.src}
                           alt=""
                           fill

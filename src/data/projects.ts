@@ -49,6 +49,7 @@ export const PROJECT_FILTERS: readonly ProjectFilterOption[] = [
 export const PROJECTS: readonly ProjectItem[] = [
   {
     slug: "rice-and-feeds-pos",
+    dashboardSummary: "I built an offline sales and inventory dashboard.",
     selectedSummary:
       "I built a desktop dashboard that shows daily sales and low-stock alerts, with local SQLite storage for use offline.",
     title: "Rice & Feeds POS",
@@ -77,6 +78,7 @@ export const PROJECTS: readonly ProjectItem[] = [
   },
   {
     slug: "barangay-information-system",
+    dashboardSummary: "I built the resident portal and staff dashboard.",
     selectedSummary:
       "I built the responsive Next.js portal for residents to find announcements and service advisories, along with the dashboard staff use to manage updates.",
     title: "Barangay Information System",
@@ -92,6 +94,8 @@ export const PROJECTS: readonly ProjectItem[] = [
     featured: true,
     image: {
       src: "/images/barangay-information-system.png",
+      width: 896,
+      height: 504,
       alt: "Barangay Cebole community portal landing page and advisory overview",
     },
     liveUrl: null,
@@ -100,6 +104,7 @@ export const PROJECTS: readonly ProjectItem[] = [
   },
   {
     slug: "tcc-academic-scheduling",
+    dashboardSummary: "I lead backend development for class scheduling.",
     selectedSummary:
       "TCCSched helps academic staff spot class scheduling conflicts and find alternative schedules. I lead backend development for our capstone team, building Laravel APIs, designing the MySQL schema, and writing conflict detection rules.",
     title: "TCC Academic Scheduling — WICARS",
@@ -112,7 +117,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     tag: "Capstone Project",
     status: "In Development",
     contribution:
-      "Backend Development: Laravel APIs, MySQL Schema, Role Access & CSP Conflict Detection Logic",
+      "I lead backend development for TCCSched. I build Laravel APIs, design the MySQL schema, and implement role-based access and scheduling rules that detect conflicts and suggest alternative time slots.",
     visualTheme: "scheduling",
     featured: true,
     image: {
@@ -125,6 +130,7 @@ export const PROJECTS: readonly ProjectItem[] = [
   },
   {
     slug: "enebill",
+    dashboardSummary: "I tested billing workflows and refined the interface.",
     title: "ENEbill",
     fullName: "Embedded Network Billing System (6-Day Engagement)",
     description:

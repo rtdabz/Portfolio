@@ -2,13 +2,14 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { ChatProvider } from "@/components/chatbot/chat-context";
 import { PortfolioAssistant } from "@/components/chatbot/PortfolioAssistant";
-import { Footer } from "@/components/layout/Footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { Shell } from "@/components/dashboard/Shell";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { siteConfig } from "@/data/site";
 import { THEME_BACKGROUND_COLORS, getThemeInitScript } from "@/lib/theme";
 import "./globals.css";
+import "./dashboard.css";
+import "./atmosphere.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -25,10 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: THEME_BACKGROUND_COLORS.light },
-    { media: "(prefers-color-scheme: dark)", color: THEME_BACKGROUND_COLORS.dark },
-  ],
+  themeColor: THEME_BACKGROUND_COLORS.dark,
   colorScheme: "dark light",
 };
 
@@ -55,9 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider>
           <MotionProvider>
             <ChatProvider>
-              <SiteHeader />
-              <div className="flex flex-1 flex-col">{children}</div>
-              <Footer />
+              <Shell>{children}</Shell>
               <PortfolioAssistant />
             </ChatProvider>
           </MotionProvider>

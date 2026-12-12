@@ -1,0 +1,161 @@
+.desk:has(> .workspace-atmosphere) {
+  position: relative;
+  isolation: isolate;
+}
+
+.workspace-atmosphere {
+  --atmosphere-ink: color-mix(in srgb, var(--color-action), var(--color-action-hover) var(--theme-light));
+  --secondary-light: color-mix(in srgb, var(--color-accent-deep), var(--color-action) var(--theme-light));
+  --wash-origin: 75% 16%;
+  --wash-size: 64% 78%;
+  --wash-strength: 21%;
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  block-size: min(100%, clamp(32rem, 78svh, 50rem));
+  overflow: clip;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse var(--wash-size) at var(--wash-origin),
+    color-mix(in srgb, var(--atmosphere-ink) calc(var(--wash-strength) + var(--theme-light) * 0.2), transparent),
+    transparent
+  );
+}
+
+/* Keep a visible edge of light above dense grids and full-width panels. */
+.workspace:not(.home-workspace) .toolbar {
+  background:
+    linear-gradient(105deg, transparent 25%, color-mix(in srgb, var(--color-action) calc(12% + var(--theme-light) * 0.12), transparent) 82%, transparent),
+    var(--color-bg);
+  border-bottom-color: var(--color-border-accent);
+}
+
+.workspace-atmosphere[data-atmosphere="services"] {
+  --wash-origin: 95% 17%;
+  --wash-strength: 18%;
+}
+
+.workspace-atmosphere[data-atmosphere="credentials"] {
+  --wash-origin: 42% 12%;
+  --wash-size: 67% 58%;
+  --wash-strength: 15%;
+}
+
+.workspace-atmosphere[data-atmosphere="overview"] {
+  --wash-origin: 86% 7%;
+  --wash-size: 65% 86%;
+  --wash-strength: 10%;
+  --drift-top: -8%;
+  --drift-left: 55%;
+}
+
+.workspace-atmosphere[data-atmosphere="journey"] {
+  --wash-origin: 64% 16%;
+  --wash-size: 72% 73%;
+  --wash-strength: 18%;
+  --drift-top: -4%;
+  --drift-left: 17%;
+}
+
+.workspace-atmosphere[data-atmosphere="about"] {
+  --wash-origin: 89% 15%;
+  --wash-size: 64% 72%;
+  --wash-strength: 16%;
+  --drift-top: -3%;
+  --drift-left: 61%;
+}
+
+.workspace-atmosphere[data-atmosphere="expertise"] {
+  --wash-origin: 92% 16%;
+  --wash-size: 62% 75%;
+  --wash-strength: 21%;
+}
+
+.workspace-atmosphere[data-atmosphere="testimonials"] {
+  --wash-origin: 70% 32%;
+  --wash-size: 57% 67%;
+  --wash-strength: 19%;
+}
+
+.workspace-atmosphere[data-drifting]::before,
+.workspace-atmosphere:is([data-atmosphere="overview"], [data-atmosphere="journey"])::after {
+  content: "";
+  position: absolute;
+  opacity: 0.76;
+}
+
+.workspace-atmosphere[data-drifting]::before {
+  --point: color-mix(in srgb, var(--color-action-hover) 12%, transparent);
+  --arc: color-mix(in srgb, var(--atmosphere-ink) 7%, transparent);
+  top: var(--drift-top);
+  left: var(--drift-left);
+  inline-size: clamp(17rem, 43vw, 33rem);
+  aspect-ratio: 1.12;
+  /* The points follow the same ellipse as the fine line. */
+  background:
+    radial-gradient(circle at 14% 27.2%, var(--point) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 77% 19.6%, var(--point) 1px, transparent 2px),
+    radial-gradient(circle at 86% 72.8%, var(--point) 1px, transparent 2px),
+    radial-gradient(ellipse 45% 38%, transparent calc(100% - 1.5px), var(--arc) calc(100% - 0.75px), transparent 100%),
+    radial-gradient(ellipse, color-mix(in srgb, var(--atmosphere-ink) 14%, transparent), transparent 70%);
+}
+
+.workspace-atmosphere:is([data-atmosphere="overview"], [data-atmosphere="journey"])::after {
+  top: 29%;
+  right: 10%;
+  inline-size: clamp(16rem, 35vw, 28rem);
+  aspect-ratio: 2.05;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--secondary-light) 30%, transparent),
+    transparent 70%
+  );
+}
+
+.workspace-atmosphere[data-atmosphere="overview"]::after {
+  top: 43%;
+  right: auto;
+  left: -6%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-atmosphere[data-drifting]::before {
+    animation: atmosphere-drift 26s ease-in-out -7s infinite alternate paused;
+  }
+
+  .workspace-atmosphere:is([data-atmosphere="overview"], [data-atmosphere="journey"])::after {
+    animation: atmosphere-counter-drift 39s ease-in-out infinite alternate paused;
+  }
+
+  .workspace-atmosphere[data-drifting="true"]::before,
+  .workspace-atmosphere[data-drifting="true"]::after {
+    animation-play-state: running;
+  }
+}
+
+@keyframes atmosphere-drift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-36px, 20px) rotate(-12deg) scale(1.07); opacity: 0.92; }
+}
+
+@keyframes atmosphere-counter-drift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(30px, -14px) scale(0.94); opacity: 0.57; }
+}
+
+@media (max-width: 600px) {
+  .workspace-atmosphere[data-atmosphere="testimonials"] {
+    --wash-origin: 80% 25%;
+    --wash-size: 85% 75%;
+  }
+
+  .workspace-atmosphere:is([data-atmosphere="overview"], [data-atmosphere="journey"])::after {
+    content: none;
+  }
+}
+
+@media print {
+  .workspace-atmosphere {
+    display: none;
+  }
+}

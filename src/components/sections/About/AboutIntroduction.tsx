@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import Image from "next/image";
+import { SkeletonImage } from "@/components/ui/SkeletonImage";
 import { AboutEducation } from "@/components/sections/About/AboutEducation";
 import type { AboutContentData } from "@/data/about";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
@@ -88,7 +88,7 @@ export function AboutIntroduction({
         variants={titleVariants}
         className="relative isolate aspect-square w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-bg sm:aspect-[6/5] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:aspect-auto lg:min-h-[26rem] xl:min-h-[31rem]"
       >
-        <Image
+        <SkeletonImage
           src="/images/richie-capstone-defense.webp"
           alt="Richie holding the project documentation and a laptop displaying TCCSched"
           fill
@@ -96,7 +96,7 @@ export function AboutIntroduction({
           className="object-cover object-[50%_55%]"
         />
         <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/95 via-black/65 to-transparent px-6 pt-20 pb-6 text-white sm:px-8 sm:pb-8">
-          <span className="block text-xs font-semibold tracking-[0.14em] text-violet-200 uppercase">TCCSched</span>
+          <span className="block text-xs font-semibold tracking-[0.14em] text-action-hover uppercase">TCCSched</span>
           <span className="mt-1 block text-xl font-semibold tracking-tight">Capstone final defense</span>
         </figcaption>
       </motion.figure>

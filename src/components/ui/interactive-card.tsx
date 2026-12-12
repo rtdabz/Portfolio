@@ -5,7 +5,7 @@ import { motion, type HTMLMotionProps } from "motion/react";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { cn } from "@/lib/cn";
 
-export function usePointerEffect(effect: "spotlight" | "magnet") {
+export function useMagneticPointer() {
   const reduced = useReducedMotionPreference();
   const frame = useRef<number | null>(null);
 
@@ -25,9 +25,8 @@ export function usePointerEffect(effect: "spotlight" | "magnet") {
       const rect = element.getBoundingClientRect();
       const x = clientX - rect.left;
       const y = clientY - rect.top;
-      const magnetic = effect === "magnet";
-      element.style.setProperty("--pointer-x", `${magnetic ? (x / rect.width - 0.5) * 6 : x}px`);
-      element.style.setProperty("--pointer-y", `${magnetic ? (y / rect.height - 0.5) * 4 : y}px`);
+      element.style.setProperty("--pointer-x", `${(x / rect.width - 0.5) * 6}px`);
+      element.style.setProperty("--pointer-y", `${(y / rect.height - 0.5) * 4}px`);
     });
   }
 
@@ -35,11 +34,9 @@ export function usePointerEffect(effect: "spotlight" | "magnet") {
 }
 
 export function InteractiveCard({ className, ...props }: HTMLMotionProps<"article">) {
-  const spotlight = usePointerEffect("spotlight");
   return (
     <motion.article
       {...props}
-      {...spotlight}
       className={cn("interactive-card", className)}
     />
   );

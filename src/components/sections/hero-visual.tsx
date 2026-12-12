@@ -57,23 +57,13 @@ export function HeroVisual({ portraitAlt }: HeroVisualProps) {
       onPointerLeave={handlePointerLeave}
       className="relative mx-auto aspect-square w-full max-w-[232px] select-none sm:max-w-[280px] md:max-w-[320px] lg:max-w-[375px] xl:ml-auto xl:mr-0"
     >
-      {/* Subtle ambient violet radial light */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-4 rounded-full opacity-90"
-        style={{
-          background:
-            "radial-gradient(circle at 55% 40%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 68%)",
-        }}
-      />
-
       {/* Masked architectural coordinate frame */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-2xl border border-border/50"
         style={{
           backgroundImage:
-            "radial-gradient(color-mix(in srgb, var(--color-accent-secondary) 20%, transparent) 1px, transparent 1px)",
+            "radial-gradient(var(--color-border) 1px, transparent 1px)",
           backgroundSize: "22px 22px",
           maskImage:
             "radial-gradient(ellipse 78% 78% at 50% 50%, #000 50%, transparent 100%)",
@@ -93,7 +83,7 @@ export function HeroVisual({ portraitAlt }: HeroVisualProps) {
         style={prefersReducedMotion ? undefined : { x: midLayerX, y: midLayerY }}
         className="absolute inset-x-7 top-4 bottom-6 rounded-2xl border border-border-accent/45 bg-surface p-2 [box-shadow:var(--shadow-hero-card)] sm:inset-x-8 sm:top-5 sm:bottom-7 sm:p-2.5"
       >
-        <div className="relative h-full w-full overflow-hidden rounded-xl border border-border/80 bg-[#0D0D12]">
+        <div className="relative h-full w-full overflow-hidden rounded-xl border border-border/80 bg-bg">
           <Image
             src={heroPortrait}
             alt={portraitAlt}
@@ -106,11 +96,11 @@ export function HeroVisual({ portraitAlt }: HeroVisualProps) {
           {/* Subtle dark studio vignette & rim harmonization */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(167,139,250,0.08),transparent_58%)] shadow-[inset_0_0_26px_rgba(11,11,15,0.55)]"
+            className="pointer-events-none absolute inset-0 shadow-[inset_0_0_26px_var(--color-backdrop)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0b0b0f]/65 via-[#0b0b0f]/20 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/65 via-black/20 to-transparent"
           />
         </div>
       </motion.div>

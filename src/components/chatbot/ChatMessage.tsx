@@ -69,7 +69,7 @@ export function ChatMessage({
         className={cn(
           "max-w-[94%] rounded-2xl px-3.5 py-3 text-sm leading-[1.65] [overflow-wrap:anywhere]",
           isVisitor
-            ? "rounded-br-sm border border-accent bg-accent text-on-accent [box-shadow:var(--shadow-accent-btn)]"
+            ? "rounded-br-sm border border-border bg-surface-elevated text-text-primary"
             : "rounded-bl-sm border border-border bg-surface text-text-primary",
         )}
       >
@@ -135,7 +135,7 @@ export function ChatMessage({
                       : undefined
                   }
                   onClick={onStartAppointment}
-                  className="group/appt inline-flex cursor-pointer flex-wrap items-center gap-1.5 rounded-lg border border-accent bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent [box-shadow:var(--shadow-accent-btn)] transition-[background-color,border-color] duration-150 enabled:hover:bg-accent/90 focus-ring disabled:cursor-not-allowed disabled:opacity-50"
+                  className="group/appt inline-flex cursor-pointer flex-wrap items-center gap-1.5 rounded-lg border border-action bg-action px-3 py-1.5 text-xs font-semibold text-on-accent [box-shadow:var(--shadow-accent-btn)] transition-[background-color,border-color] duration-150 enabled:hover:bg-action-hover focus-ring disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Schedule a Meeting</span>
@@ -154,6 +154,11 @@ export function ChatMessage({
             </div>
           )}
       </div>
+      {message.sentAt && (
+        <time className="mt-1 px-1 text-[11px] text-text-muted" dateTime={new Date(message.sentAt).toISOString()}>
+          {new Date(message.sentAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+        </time>
+      )}
     </motion.div>
   );
 }

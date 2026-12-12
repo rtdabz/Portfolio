@@ -14,7 +14,7 @@ const colors: Record<keyof typeof toolMarks, string> = {
   Codex: "currentColor",
 };
 
-function ToolLogo({ name }: { name: string }) {
+export function ToolLogo({ name }: { name: string }) {
   if (name === "VS Code" || name === "Antigravity") {
     return (
       <Image

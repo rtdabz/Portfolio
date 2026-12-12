@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SkeletonImage } from "@/components/ui/SkeletonImage";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Cpu, Layers, Wrench } from "lucide-react";
 import { Container } from "@/components/layout/container";
@@ -21,14 +21,14 @@ export function RiceFeedsCaseStudy() {
           <div className="space-y-6">
             <div>
               <Link
-                href="/#projects"
+                href="/projects"
                 className="group inline-flex items-center gap-2 rounded-md py-1 text-sm font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary focus-ring"
               >
                 <ArrowLeft
                   className="h-4 w-4 shrink-0 text-accent-secondary transition-transform duration-200 group-hover:-translate-x-1 motion-reduce:group-hover:translate-x-0"
                   aria-hidden="true"
                 />
-                <span>Back to Selected Work</span>
+                <span>Back to Projects</span>
               </Link>
             </div>
 
@@ -69,7 +69,7 @@ export function RiceFeedsCaseStudy() {
           <MotionReveal distance={12}>
             <figure className="overflow-hidden rounded-2xl border border-border border-t-border-accent/60 bg-surface p-3 [box-shadow:var(--shadow-card-accent-inset)] sm:p-5">
               <div className="overflow-hidden rounded-xl border border-border bg-bg">
-                <Image
+                <SkeletonImage
                   src={study.screenshot.src}
                   alt={study.screenshot.alt}
                   width={study.screenshot.width}

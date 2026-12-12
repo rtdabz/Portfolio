@@ -221,7 +221,7 @@ export function InquiryReviewCard() {
           type="button"
           onClick={confirmAndSendInquiry}
           disabled={isSubmittingInquiry || isTyping}
-          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-accent bg-accent px-3.5 py-2 text-xs font-semibold text-on-accent [box-shadow:var(--shadow-accent-btn)] transition-[background-color,border-color] duration-150 hover:bg-accent/90 focus-ring"
+          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-action bg-action px-3.5 py-2 text-xs font-semibold text-on-accent [box-shadow:var(--shadow-accent-btn)] transition-[background-color,border-color] duration-150 hover:bg-action-hover focus-ring"
         >
           <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>
@@ -568,7 +568,7 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
       {/* Step-Specific Input Control */}
       {SINGLE_LINE_STEPS.has(contactStep) && (
         <form onSubmit={handleSubmit} noValidate className="space-y-1.5">
-          <div className="flex items-center gap-2 rounded-xl border border-border bg-bg px-3 py-1.5 focus-within:border-accent/70">
+          <div className="flex items-center gap-2 rounded-xl border border-border-control bg-bg px-3 py-1.5 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent">
             <label htmlFor="contact-flow-input" className="sr-only">
               {meta?.label ?? getComposerStatusLabel(contactStep, inquiryMode)}
             </label>
@@ -619,7 +619,7 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
               disabled={isTyping || isBusy}
               aria-label="Submit step"
               title="Continue"
-              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-accent bg-accent text-on-accent transition-colors duration-150 hover:bg-accent/90 focus-ring disabled:pointer-events-none disabled:opacity-50"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-action bg-action text-on-accent transition-colors duration-150 hover:bg-action-hover focus-ring disabled:pointer-events-none disabled:opacity-50"
             >
               <SendHorizontal className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -635,7 +635,7 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
 
       {contactStep === "collecting_message" && (
         <form onSubmit={handleSubmit} noValidate className="space-y-1.5">
-          <div className="flex items-end gap-2 rounded-xl border border-border bg-bg px-3 py-2 focus-within:border-accent/70">
+          <div className="flex items-end gap-2 rounded-xl border border-border-control bg-bg px-3 py-2 has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-accent">
             <label htmlFor="contact-flow-message" className="sr-only">
               Inquiry message
             </label>
@@ -664,7 +664,7 @@ function ContactStepComposerInner({ initialValue }: { initialValue: string }) {
               disabled={isTyping || isBusy}
               aria-label="Review details"
               title="Continue to review"
-              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-accent bg-accent text-on-accent transition-colors duration-150 hover:bg-accent/90 focus-ring disabled:pointer-events-none disabled:opacity-50"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-action bg-action text-on-accent transition-colors duration-150 hover:bg-action-hover focus-ring disabled:pointer-events-none disabled:opacity-50"
             >
               <SendHorizontal className="h-4 w-4" aria-hidden="true" />
             </button>

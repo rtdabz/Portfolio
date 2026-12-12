@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { usePortfolioChat } from "@/components/chatbot/chat-context";
 import { buttonVariants } from "@/components/ui/button";
-import { usePointerEffect } from "@/components/ui/interactive-card";
+import { useMagneticPointer } from "@/components/ui/interactive-card";
 import type {
   ContactChannelLink,
   ContactChannelPlatform,
@@ -44,7 +44,7 @@ const CHANNEL_ICON_PATHS: Record<ContactChannelPlatform, readonly string[]> = {
   ],
 };
 
-function ChannelIcon({ platform }: { platform: ContactChannelPlatform }) {
+export function ChannelIcon({ platform }: { platform: ContactChannelPlatform }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -63,7 +63,7 @@ function ChannelIcon({ platform }: { platform: ContactChannelPlatform }) {
 export function ContactLinks({ content, channels }: ContactLinksProps) {
   const prefersReducedMotion = useReducedMotionPreference();
   const { openChat } = usePortfolioChat();
-  const magnet = usePointerEffect("magnet");
+  const magnet = useMagneticPointer();
 
   const cardVariants = prefersReducedMotion
     ? reducedMotionVariants

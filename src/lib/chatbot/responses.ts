@@ -26,12 +26,12 @@ function buildContactResponse(): AssistantReplyPayload {
 
   const actionLinks: SocialLink[] = [];
 
-  if (emailChannel) {
+  for (const channel of contactChannels) {
     actionLinks.push({
-      platform: "email",
-      label: "Send an Email",
-      ariaLabel: emailChannel.ariaLabel,
-      href: emailChannel.href,
+      platform: channel.platform === "gmail" ? "email" : channel.platform === "linkedin" ? "linkedin" : "website",
+      label: channel.platform === "gmail" ? "Email" : channel.label,
+      ariaLabel: channel.ariaLabel,
+      href: channel.href,
     });
   }
 
@@ -51,7 +51,9 @@ function buildContactResponse(): AssistantReplyPayload {
   }
 
   return {
-    content: "Reach Richie directly or start an inquiry here. I’ll help you put together a message for him.",
+    content: emailChannel
+      ? "Email Richie at " + emailChannel.href.slice(7) + " or use one of the links below. I can also help you draft an inquiry."
+      : "Use one of the links below or start an inquiry here.",
     links: actionLinks,
     offerInquiry: true,
     offerAppointment: APPOINTMENT_SCHEDULING.enabled,
@@ -103,6 +105,7 @@ export function getAssistantResponse(visitorMessage: string): AssistantReplyPayl
 
   return {
     content: entry.response,
+    links: entry.links,
     followUps: entry.followUps,
     offerInquiry: entry.offerInquiry,
     offerAppointment: entry.offerAppointment,

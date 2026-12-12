@@ -15,7 +15,7 @@ export function HeroSection() {
       aria-label="Introduction"
       className="relative flex items-center overflow-x-clip py-10 sm:py-14 lg:py-16"
     >
-      {/* Ambient black-purple-black lighting & subtle square grid backdrop */}
+      {/* Neutral background and subtle square grid */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"

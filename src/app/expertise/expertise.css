@@ -1,0 +1,162 @@
+.expertise-intro {
+  margin-bottom: 22px;
+}
+.expertise-intro h1 {
+  font-size: clamp(1.45rem, 2vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.3;
+}
+.expertise-intro p {
+  max-width: 76ch;
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.expertise-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.expertise-grid > section {
+  position: relative;
+  transition: border-color 180ms;
+}
+.expertise-grid > section:is(:hover, :focus-within) {
+  border-color: var(--color-border-accent);
+}
+.expertise-grid h2 svg,
+.expertise-tasks svg {
+  flex-shrink: 0;
+}
+.expertise-grid .tool-list {
+  gap: 8px;
+  margin-top: 16px;
+}
+.expertise-grid .tool-list li {
+  gap: 7px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  border-radius: 9px;
+  border-color: color-mix(in srgb, var(--muted) 14%, var(--color-border));
+}
+.expertise-tasks {
+  margin-top: 14px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.expertise-tasks li {
+  display: flex;
+  gap: 9px;
+  line-height: 1.5;
+}
+.expertise-tasks li + li {
+  margin-top: 9px;
+}
+.expertise-tasks svg {
+  margin-top: 3px;
+  color: var(--color-accent);
+}
+.expertise-trigger,
+.expertise-dialog button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.expertise-trigger {
+  gap: 4px;
+  margin: 10px 0 -7px;
+  min-height: 36px;
+  color: var(--color-accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.expertise-trigger:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.expertise-trigger + span {
+  position: absolute;
+  bottom: 49px;
+  left: 14px;
+  z-index: 1;
+  max-width: min(240px, 90%);
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  border: var(--line);
+  box-shadow: var(--shadow-floating);
+  font-size: 0.75rem;
+  visibility: hidden;
+}
+.expertise-trigger:is(:hover, :focus-visible) + span,
+.expertise-trigger + span:hover {
+  visibility: visible;
+}
+.expertise-dialog {
+  margin: auto;
+  width: min(32rem, 92vw);
+  max-height: 85dvh;
+  overscroll-behavior: contain;
+  color: var(--color-text-primary);
+  background: var(--color-bg-secondary);
+  border: var(--line);
+  border-radius: 18px;
+}
+.expertise-dialog::backdrop {
+  background: var(--color-backdrop);
+}
+.expertise-dialog > div {
+  padding: clamp(16px, 4vw, 28px);
+}
+.expertise-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.expertise-dialog button {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  background: var(--color-surface-elevated);
+}
+.expertise-dialog button:hover {
+  color: var(--color-accent);
+}
+.expertise-dialog section {
+  margin-top: 18px;
+  border-top: var(--line);
+  padding-top: 14px;
+  font-size: 0.875rem;
+}
+.expertise-dialog h3 {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+.expertise-dialog dt {
+  margin-top: 10px;
+  font-weight: 600;
+}
+.expertise-dialog dd {
+  color: var(--muted);
+}
+@media (min-width: 740px) {
+  .expertise-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .expertise-grid > section {
+    grid-column: span 6;
+  }
+  .expertise-grid > section:first-child,
+  .expertise-grid > section:last-child {
+    grid-column: span 7;
+  }
+  .expertise-grid > section:nth-child(2),
+  .expertise-grid > section:nth-child(5) {
+    grid-column: span 5;
+  }
+}

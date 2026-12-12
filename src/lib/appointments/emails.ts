@@ -40,22 +40,22 @@ function renderEmailShell(options: {
   return `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head>
-<body style="margin:0;padding:24px;background-color:#f3f2f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#111118;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background-color:#ffffff;border:1px solid #e1dfec;border-radius:16px;overflow:hidden;">
+<body style="margin:0;padding:24px;background-color:#f1f1f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#151515;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background-color:#ffffff;border:1px solid #dedee1;border-radius:16px;overflow:hidden;">
     <tr>
-      <td style="padding:24px 28px;background-color:#111116;border-bottom:2px solid #8b5cf6;">
-        <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#a78bfa;">${escapeHtml(options.eyebrow)}</p>
-        <h1 style="margin:0;font-size:20px;line-height:1.3;font-weight:700;color:#f5f5f7;">${escapeHtml(options.title)}</h1>
+      <td style="padding:24px 28px;background-color:#111113;border-bottom:2px solid #84cc16;">
+        <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#a3e635;">${escapeHtml(options.eyebrow)}</p>
+        <h1 style="margin:0;font-size:20px;line-height:1.3;font-weight:700;color:#fafafa;">${escapeHtml(options.title)}</h1>
       </td>
     </tr>
     <tr>
       <td style="padding:24px 28px;">
-        <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#4b4b5c;">${escapeHtml(options.intro)}</p>
-        <div style="background-color:#fbfbfe;border:1px solid #e1dfec;border-radius:12px;padding:16px 18px;">
+        <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#49494f;">${escapeHtml(options.intro)}</p>
+        <div style="background-color:#fafafa;border:1px solid #dedee1;border-radius:12px;padding:16px 18px;">
           ${options.detailsHtml}
         </div>
         ${options.actionsHtml ? `<div style="margin-top:22px;">${options.actionsHtml}</div>` : ""}
-        ${options.footerNote ? `<p style="margin:18px 0 0;font-size:12px;line-height:1.5;color:#646478;">${escapeHtml(options.footerNote)}</p>` : ""}
+        ${options.footerNote ? `<p style="margin:18px 0 0;font-size:12px;line-height:1.5;color:#595961;">${escapeHtml(options.footerNote)}</p>` : ""}
       </td>
     </tr>
   </table>
@@ -64,7 +64,7 @@ function renderEmailShell(options: {
 }
 
 function detailRow(label: string, value: string): string {
-  return `<p style="margin:0 0 10px;font-size:13px;line-height:1.5;"><strong style="color:#111118;">${escapeHtml(label)}:</strong> <span style="color:#4b4b5c;">${escapeHtml(value)}</span></p>`;
+  return `<p style="margin:0 0 10px;font-size:13px;line-height:1.5;"><strong style="color:#151515;">${escapeHtml(label)}:</strong> <span style="color:#49494f;">${escapeHtml(value)}</span></p>`;
 }
 
 export async function sendOwnerApprovalRequestEmail(options: {
@@ -113,17 +113,17 @@ export async function sendOwnerApprovalRequestEmail(options: {
     detailRow("Contact Number", record.contactNumber),
     detailRow("Inquiry Type", record.inquiryType),
     detailRow("Preferred Meeting Purpose", record.meetingPurpose),
-    `<p style="margin:12px 0 4px;font-size:13px;font-weight:700;color:#111118;">Inquiry:</p><p style="margin:0;font-size:13px;line-height:1.6;white-space:pre-line;color:#4b4b5c;">${escapeHtml(record.inquiryMessage)}</p>`,
+    `<p style="margin:12px 0 4px;font-size:13px;font-weight:700;color:#151515;">Inquiry:</p><p style="margin:0;font-size:13px;line-height:1.6;white-space:pre-line;color:#49494f;">${escapeHtml(record.inquiryMessage)}</p>`,
   ].join("");
 
   const actionsHtml = `
     <table role="presentation" cellspacing="0" cellpadding="0">
       <tr>
         <td style="padding-right:10px;">
-          <a href="${escapeHtml(acceptUrl)}" style="display:inline-block;padding:11px 20px;background-color:#7c3aed;color:#ffffff;text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;">Accept Request</a>
+          <a href="${escapeHtml(acceptUrl)}" style="display:inline-block;padding:11px 20px;background-color:#84cc16;color:#09090b;text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;">Accept Request</a>
         </td>
         <td>
-          <a href="${escapeHtml(declineUrl)}" style="display:inline-block;padding:11px 20px;background-color:#ffffff;color:#4b4b5c;text-decoration:none;border-radius:8px;border:1px solid #d4d1e2;font-size:13px;font-weight:600;">Decline</a>
+          <a href="${escapeHtml(declineUrl)}" style="display:inline-block;padding:11px 20px;background-color:#ffffff;color:#49494f;text-decoration:none;border-radius:8px;border:1px solid #dedee1;font-size:13px;font-weight:600;">Decline</a>
         </td>
       </tr>
     </table>
@@ -172,7 +172,7 @@ export async function sendVisitorApprovedEmail(options: {
   ].join("");
 
   const actionsHtml = `
-    <a href="${escapeHtml(scheduleUrl)}" style="display:inline-block;padding:12px 22px;background-color:#7c3aed;color:#ffffff;text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;">Continue Scheduling with AI Assistant</a>
+    <a href="${escapeHtml(scheduleUrl)}" style="display:inline-block;padding:12px 22px;background-color:#84cc16;color:#09090b;text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;">Continue Scheduling with AI Assistant</a>
   `;
 
   const html = renderEmailShell({
@@ -299,10 +299,10 @@ export async function sendAppointmentConfirmedEmails(options: {
   const actionsHtml = `
     ${
       record.meetingMode === "online" && record.meetingLink
-        ? `<a href="${escapeHtml(record.meetingLink)}" style="display:inline-block;margin-right:10px;margin-bottom:8px;padding:11px 18px;background-color:#7c3aed;color:#ffffff;text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;">Join Meeting</a>`
+        ? `<a href="${escapeHtml(record.meetingLink)}" style="display:inline-block;margin-right:10px;margin-bottom:8px;padding:11px 18px;background-color:#84cc16;color:#09090b;text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;">Join Meeting</a>`
         : ""
     }
-    <a href="${escapeHtml(manageUrl)}" style="display:inline-block;margin-bottom:8px;padding:11px 18px;background-color:#ffffff;color:#4b4b5c;text-decoration:none;border-radius:8px;border:1px solid #d4d1e2;font-size:13px;font-weight:600;">Reschedule or Cancel</a>
+    <a href="${escapeHtml(manageUrl)}" style="display:inline-block;margin-bottom:8px;padding:11px 18px;background-color:#ffffff;color:#49494f;text-decoration:none;border-radius:8px;border:1px solid #dedee1;font-size:13px;font-weight:600;">Reschedule or Cancel</a>
   `;
 
   const visitorHtml = renderEmailShell({

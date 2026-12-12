@@ -1,18 +1,14 @@
 "use client";
 
 import { useCallback, useRef, useState, type MouseEvent } from "react";
-import Image from "next/image";
-import dynamic from "next/dynamic";
+import { SkeletonImage } from "@/components/ui/SkeletonImage";
+import { LazyProjectGallery } from "@/components/sections/Projects/LazyProjectGallery";
 import { motion } from "motion/react";
 import { Expand, Images } from "lucide-react";
 import { getProjectImages } from "@/data/projects";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { MOTION_EASING } from "@/lib/animations";
 import type { ProjectItem, ProjectVisualTheme } from "@/types/portfolio";
-
-const ProjectImageGallery = dynamic(
-  () => import("./ProjectImageGallery").then((module) => module.ProjectImageGallery),
-);
 
 interface ProjectVisualProps {
   project: ProjectItem;
@@ -437,35 +433,21 @@ function AbstractThemeArtwork({ theme }: { theme: ProjectVisualTheme }) {
   }
 }
 
-function StageBackdrop({ featured }: { featured?: boolean }) {
+function StageBackdrop() {
   return (
-    <>
-      {/* Subtle architectural dot coordinate matrix matching portfolio aesthetic */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            "radial-gradient(color-mix(in srgb, var(--color-accent-secondary) 13%, transparent) 1px, transparent 1px)",
-          backgroundSize: "20px 20px",
-          maskImage:
-            "radial-gradient(ellipse 80% 78% at 50% 50%, #000 35%, transparent 100%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 80% 78% at 50% 50%, #000 35%, transparent 100%)",
-        }}
-      />
-
-      {/* Subtle atmospheric backdrop matching project domain */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: featured
-            ? "radial-gradient(ellipse 74% 68% at 50% 48%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 72%)"
-            : "radial-gradient(ellipse 70% 65% at 50% 48%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 72%)",
-        }}
-      />
-    </>
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0"
+      style={{
+        backgroundImage:
+          "radial-gradient(var(--color-border) 1px, transparent 1px)",
+        backgroundSize: "20px 20px",
+        maskImage:
+          "radial-gradient(ellipse 80% 78% at 50% 50%, #000 35%, transparent 100%)",
+        WebkitMaskImage:
+          "radial-gradient(ellipse 80% 78% at 50% 50%, #000 35%, transparent 100%)",
+      }}
+    />
   );
 }
 
@@ -523,7 +505,7 @@ export function ProjectVisual({
     <>
       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-bg">
         {(!coverImage || isContainedImage) && (
-          <StageBackdrop featured={project.featured} />
+          <StageBackdrop />
         )}
 
         {coverImage ? (
@@ -557,7 +539,7 @@ export function ProjectVisual({
               }
             >
               {isContainedImage ? (
-                <Image
+                <SkeletonImage
                   src={coverImage.src}
                   alt={coverImage.alt}
                   width={coverImage.width ?? 1018}
@@ -566,7 +548,7 @@ export function ProjectVisual({
                   className="h-auto max-h-full w-full rounded-lg border border-border/80 object-contain shadow-sm"
                 />
               ) : (
-                <Image
+                <SkeletonImage
                   src={coverImage.src}
                   alt={coverImage.alt}
                   fill
@@ -640,7 +622,7 @@ export function ProjectVisual({
       </div>
 
       {galleryState.hasOpened && projectImages.length > 0 && (
-        <ProjectImageGallery
+        <LazyProjectGallery
           isOpen={galleryState.isOpen}
           title={project.title}
           category={project.category}

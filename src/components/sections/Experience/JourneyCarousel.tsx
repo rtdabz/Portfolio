@@ -106,15 +106,6 @@ export function JourneyCarousel({ milestones }: JourneyCarouselProps) {
           style={{ x: dragX }}
           className="relative aspect-video w-[76%] sm:w-[62%] lg:w-[54%]"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-full mt-2.5 h-5 -translate-y-1/2 sm:mt-4 sm:h-8"
-            style={{
-              background: "radial-gradient(ellipse 38% 20%, var(--color-accent), transparent), radial-gradient(ellipse closest-side, var(--color-accent), transparent)",
-              opacity: 0.55,
-              filter: "blur(3px)",
-            }}
-          />
           {/* Keep a hidden slot on each edge so the same image travels through
               the center, including across the last-to-first boundary. */}
           {(total === 1 ? [0] : [-2, -1, 0, 1, 2]).map(offset => {

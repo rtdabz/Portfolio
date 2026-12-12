@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { Calendar, Code2, FolderOpen, Mail, Network, PenTool, UserRound } from "lucide-react";
 import { APPOINTMENT_SCHEDULING, CHAT_TOPICS } from "@/data/chatbot-knowledge";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
@@ -37,12 +37,14 @@ const topicIcons = {
 };
 
 interface ChatMessagesProps {
+  welcome?: ReactNode;
   messages: readonly ChatMessageData[];
   isTyping: boolean;
   onSelectQuestion: (question: string) => void;
 }
 
 export function ChatMessages({
+  welcome,
   messages,
   isTyping,
   onSelectQuestion,
@@ -109,7 +111,7 @@ export function ChatMessages({
       aria-label="Conversation messages"
       className="assistant-log relative min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5 sm:px-5"
     >
-      {showWelcome && (
+      {showWelcome && (welcome ?? (
         <div className="chat-welcome flex min-h-full flex-col justify-center gap-6">
           <div>
             <h3 className="max-w-[22ch] text-balance text-[1.375rem] font-semibold leading-tight tracking-[-0.03em] text-text-primary">
@@ -143,7 +145,7 @@ export function ChatMessages({
             </button>
           )}
         </div>
-      )}
+      ))}
       {!showWelcome && messages.map((message, index) => (
         <ChatMessage
           key={message.id}

@@ -1,15 +1,11 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import Image from "next/image";
-import dynamic from "next/dynamic";
+import { SkeletonImage } from "@/components/ui/SkeletonImage";
+import { LazyProjectGallery } from "@/components/sections/Projects/LazyProjectGallery";
 import { Expand } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { JourneyMilestone } from "@/types/portfolio";
-
-const ProjectImageGallery = dynamic(
-  () => import("../Projects/ProjectImageGallery").then((module) => module.ProjectImageGallery),
-);
 
 interface MilestoneVisualProps {
   milestone: JourneyMilestone;
@@ -18,33 +14,21 @@ interface MilestoneVisualProps {
   onGalleryOpenChange?: (isOpen: boolean) => void;
 }
 
-function StageBackdrop({ highlighted }: { highlighted?: boolean }) {
+function StageBackdrop() {
   return (
-    <>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            "radial-gradient(color-mix(in srgb, var(--color-accent-secondary) 13%, transparent) 1px, transparent 1px)",
-          backgroundSize: "20px 20px",
-          maskImage:
-            "radial-gradient(ellipse 82% 78% at 50% 50%, #000 35%, transparent 100%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 82% 78% at 50% 50%, #000 35%, transparent 100%)",
-        }}
-      />
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: highlighted
-            ? "radial-gradient(ellipse 74% 68% at 50% 48%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 72%)"
-            : "radial-gradient(ellipse 70% 65% at 50% 48%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 72%)",
-        }}
-      />
-    </>
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0"
+      style={{
+        backgroundImage:
+          "radial-gradient(var(--color-border) 1px, transparent 1px)",
+        backgroundSize: "20px 20px",
+        maskImage:
+          "radial-gradient(ellipse 82% 78% at 50% 50%, #000 35%, transparent 100%)",
+        WebkitMaskImage:
+          "radial-gradient(ellipse 82% 78% at 50% 50%, #000 35%, transparent 100%)",
+      }}
+    />
   );
 }
 
@@ -110,7 +94,7 @@ export function MilestoneVisual({
     <>
       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-bg">
         {(!screenshot || isContainedImage) && (
-          <StageBackdrop highlighted={milestone.highlighted} />
+          <StageBackdrop />
         )}
 
         {screenshot ? (
@@ -128,7 +112,7 @@ export function MilestoneVisual({
               )}
             >
               {isContainedImage ? (
-                <Image
+                <SkeletonImage
                   draggable={false}
                   src={screenshot.src}
                   alt={screenshot.alt}
@@ -138,7 +122,7 @@ export function MilestoneVisual({
                   className="h-auto max-h-full w-full rounded-lg border border-border/80 object-contain shadow-sm transition-transform duration-300 group-hover/visual:scale-[1.02] motion-reduce:group-hover/visual:scale-100"
                 />
               ) : (
-                <Image
+                <SkeletonImage
                   draggable={false}
                   src={screenshot.src}
                   alt={screenshot.alt}
@@ -183,7 +167,7 @@ export function MilestoneVisual({
       </div>
 
       {hasOpenedGallery && screenshot && (
-        <ProjectImageGallery
+        <LazyProjectGallery
           isOpen={isGalleryOpen}
           title={milestone.title}
           category={milestone.category}

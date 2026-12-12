@@ -1,7 +1,4 @@
-/* ==========================================================================
-   Design System Tokens — Richie Dadubo Portfolio
-   Minimal editorial Light & Dark palette with strategic violet accents.
-   ========================================================================== */
+/* Shared palette for CSS components and Tailwind utilities. */
 
 @property --theme-light {
   syntax: "<percentage>";
@@ -15,43 +12,44 @@
 
   --theme-light: 0%;
 
-  /* A shared blend keeps solid colors, SVGs, and gradient stops in sync. */
-  --color-bg: color-mix(in srgb, #0b0b0f, #fbfbfe var(--theme-light));
-  --color-bg-secondary: color-mix(in srgb, #111116, #f3f2f8 var(--theme-light));
-  --color-surface: color-mix(in srgb, #17171f, #ffffff var(--theme-light));
-  --color-surface-elevated: color-mix(in srgb, #1d1d26, #eae8f5 var(--theme-light));
+  --color-bg: color-mix(in srgb, #09090b, #fafafa var(--theme-light));
+  --color-bg-secondary: color-mix(in srgb, #111113, #f1f1f2 var(--theme-light));
+  --color-surface: color-mix(in srgb, #151515, #ffffff var(--theme-light));
+  --color-surface-elevated: color-mix(in srgb, #1c1c1f, #e8e8ea var(--theme-light));
 
-  --color-accent: color-mix(in srgb, #8b5cf6, #7c3aed var(--theme-light));
-  --color-accent-secondary: color-mix(in srgb, #a78bfa, #6d28d9 var(--theme-light));
-  --color-on-accent: #ffffff;
+  /* Filled actions stay lime in both modes. Accent ink follows the surface. */
+  --color-action: #84cc16;
+  --color-action-hover: #a3e635;
+  --color-on-accent: #09090b;
+  --color-accent-deep: #3f6212;
+  --color-accent: color-mix(in srgb, var(--color-action), var(--color-accent-deep) var(--theme-light));
+  --color-accent-secondary: color-mix(in srgb, var(--color-action-hover), #365314 var(--theme-light));
+  --color-accent-tint: color-mix(in srgb, var(--color-action) calc(10% + var(--theme-light) * 0.14), var(--color-surface));
+  --color-focus: var(--color-accent);
 
-  --color-text-primary: color-mix(in srgb, #f5f5f7, #111118 var(--theme-light));
-  --color-text-secondary: color-mix(in srgb, #b0b0ba, #4b4b5c var(--theme-light));
-  --color-text-muted: color-mix(in srgb, #9494a1, #525266 var(--theme-light));
+  --color-text-primary: color-mix(in srgb, #fafafa, #151515 var(--theme-light));
+  --color-text-secondary: color-mix(in srgb, #a1a1aa, #49494f var(--theme-light));
+  --color-text-muted: color-mix(in srgb, #909097, #595961 var(--theme-light));
 
-  --color-border: color-mix(in srgb, #27272f, #e1dfec var(--theme-light));
-  --color-border-subtle: color-mix(in srgb, rgba(39, 39, 47, 0.65), rgba(205, 203, 222, 0.7) var(--theme-light));
-  --color-border-accent: color-mix(in srgb, rgba(139, 92, 246, 0.45), rgba(124, 58, 237, 0.38) var(--theme-light));
-  --color-selection-bg: color-mix(in srgb, rgba(139, 92, 246, 0.28), rgba(124, 58, 237, 0.18) var(--theme-light));
+  --color-border: color-mix(in srgb, #292929, #dedee1 var(--theme-light));
+  --color-border-subtle: color-mix(in srgb, var(--color-border) 65%, transparent);
+  --color-border-accent: color-mix(in srgb, var(--color-accent) 38%, var(--color-border));
+  --color-border-control: color-mix(in srgb, #68686f, #85858a var(--theme-light));
+  --color-selection-bg: color-mix(in srgb, var(--color-accent) 22%, var(--color-surface));
+  --color-backdrop: rgb(9 9 11 / 70%);
+  --color-media-overlay: rgb(9 9 11 / 92%);
 
-  /* Hero Atmospheric Tokens */
-  --hero-glow-primary: calc(16% - var(--theme-light) * 0.07);
-  --hero-glow-secondary: calc(8% - var(--theme-light) * 0.03);
-  --hero-glow-tertiary: calc(4% - var(--theme-light) * 0.015);
-  --hero-grid-opacity: calc(5.5% + var(--theme-light) * 0.01);
-
-  /* Semantic Shadows */
-  --shadow-card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-  --shadow-card-accent-inset: inset 0 1px 0 rgba(167, 139, 250, 0.12);
-  --shadow-card-hover: inset 0 1px 0 rgba(167, 139, 250, 0.22), 0 16px 36px rgba(0, 0, 0, 0.4);
-  --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(139, 92, 246, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --shadow-chat-window: 0 24px 64px rgba(0, 0, 0, 0.46), 0 6px 16px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --shadow-launcher: 0 8px 24px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(139, 92, 246, 0.18);
-  --shadow-hero-card: inset 0 1px 0 rgba(167, 139, 250, 0.14), 0 24px 54px rgba(0, 0, 0, 0.5);
-  --shadow-surface-header: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --shadow-accent-btn: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --shadow-icon-hover: 0 6px 18px rgba(139, 92, 246, 0.14);
-  --shadow-resume-sheet: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --shadow-card-inset: inset 0 1px 0 rgb(255 255 255 / 3%);
+  --shadow-card-accent-inset: var(--shadow-card-inset);
+  --shadow-card-hover: 0 10px 24px rgb(0 0 0 / 28%);
+  --shadow-floating: 0 12px 32px rgb(0 0 0 / 45%);
+  --shadow-chat-window: 0 24px 64px rgb(0 0 0 / 46%);
+  --shadow-launcher: 0 8px 24px rgb(0 0 0 / 32%);
+  --shadow-hero-card: 0 20px 48px rgb(0 0 0 / 38%);
+  --shadow-surface-header: var(--shadow-card-inset);
+  --shadow-accent-btn: inset 0 1px 0 rgb(255 255 255 / 12%);
+  --shadow-icon-hover: 0 4px 12px rgb(0 0 0 / 15%);
+  --shadow-resume-sheet: 0 24px 60px rgb(0 0 0 / 42%);
 
   /* Layout & Spacing Tokens */
   --container-max-narrow: 48rem;   /* 768px */
@@ -83,21 +81,16 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-
   --theme-light: 100%;
 
-  /* Match inset layers across themes so the browser can interpolate each shadow. */
-  --shadow-card-inset: inset 0 1px 0 transparent, 0 1px 2px rgba(17, 17, 24, 0.04);
-  --shadow-card-accent-inset: inset 0 1px 0 rgba(124, 58, 237, 0.1), 0 2px 6px rgba(124, 58, 237, 0.07);
-  --shadow-card-hover: inset 0 1px 0 transparent, 0 14px 32px rgba(17, 17, 24, 0.08), 0 2px 8px rgba(124, 58, 237, 0.08);
-  --shadow-floating: 0 12px 32px rgba(17, 17, 24, 0.12), 0 0 0 1px rgba(124, 58, 237, 0.1), inset 0 1px 0 transparent;
-  --shadow-chat-window: 0 24px 60px rgba(17, 17, 24, 0.16), 0 0 0 1px rgba(124, 58, 237, 0.1), inset 0 1px 0 transparent;
-  --shadow-launcher: 0 8px 24px rgba(57, 39, 92, 0.14), 0 2px 6px rgba(124, 58, 237, 0.1);
-  --shadow-hero-card: inset 0 1px 0 transparent, 0 20px 48px rgba(17, 17, 24, 0.1), 0 2px 10px rgba(124, 58, 237, 0.08);
-  --shadow-surface-header: inset 0 -1px 0 rgba(17, 17, 24, 0.02);
-  --shadow-accent-btn: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(124, 58, 237, 0.22);
-  --shadow-icon-hover: 0 6px 18px rgba(124, 58, 237, 0.14);
-  --shadow-resume-sheet: 0 20px 48px rgba(17, 17, 24, 0.1);
+  --shadow-card-inset: inset 0 1px 0 transparent;
+  --shadow-card-hover: 0 10px 24px rgb(0 0 0 / 8%);
+  --shadow-floating: 0 12px 32px rgb(0 0 0 / 12%);
+  --shadow-chat-window: 0 24px 60px rgb(0 0 0 / 16%);
+  --shadow-launcher: 0 8px 24px rgb(0 0 0 / 14%);
+  --shadow-hero-card: 0 20px 48px rgb(0 0 0 / 10%);
+  --shadow-icon-hover: 0 4px 12px rgb(0 0 0 / 8%);
+  --shadow-resume-sheet: 0 20px 48px rgb(0 0 0 / 10%);
 }
 
 @theme inline {
@@ -109,6 +102,9 @@
 
   --color-accent: var(--color-accent);
   --color-accent-secondary: var(--color-accent-secondary);
+  --color-action: var(--color-action);
+  --color-action-hover: var(--color-action-hover);
+  --color-border-control: var(--color-border-control);
   --color-on-accent: var(--color-on-accent);
 
   --color-text-primary: var(--color-text-primary);

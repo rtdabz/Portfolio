@@ -15,7 +15,7 @@ export function GitHubActivityDeferred(props: { profileUrl: string; username: st
   const shouldLoad = useInView(containerRef, { once: true, margin: "400px" });
 
   return (
-    <div ref={containerRef} className={shouldLoad ? undefined : "[&_.animate-pulse]:animate-none"}>
+    <div ref={containerRef} className={shouldLoad ? undefined : "[&_.skeleton]:animate-none"}>
       {shouldLoad ? <GitHubActivityClient {...props} /> : <GitHubSkeleton />}
     </div>
   );
