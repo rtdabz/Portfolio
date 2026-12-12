@@ -48,6 +48,56 @@ export const PROJECT_FILTERS: readonly ProjectFilterOption[] = [
 
 export const PROJECTS: readonly ProjectItem[] = [
   {
+    slug: "tcc-academic-scheduling",
+    dashboardSummary: "I lead backend development for class scheduling.",
+    selectedSummary:
+      "TCCSched helps academic staff spot class scheduling conflicts and find alternative schedules. I lead backend development for our capstone team, building Laravel APIs, designing the MySQL schema, and writing conflict detection rules.",
+    title: "TCC Academic Scheduling — WICARS",
+    fullName:
+      "Web-Based Intelligent Conflict Detection and Recommendation System for Academic Scheduling",
+    description:
+      "Academic capstone system built with a team to detect class scheduling conflicts and generate schedule recommendations using rule-based validation, Constraint Satisfaction Problem (CSP) logic, and role-based access.",
+    technologies: ["Laravel", "PHP", "MySQL", "React", "TypeScript"],
+    category: "Web Application",
+    tag: "Capstone Project",
+    status: "In Development",
+    contribution:
+      "I lead backend development for TCCSched. I build Laravel APIs, design the MySQL schema, and implement role-based access and scheduling rules that detect conflicts and suggest alternative time slots.",
+    visualTheme: "scheduling",
+    featured: true,
+    image: {
+      src: "/images/tcc-academic-scheduling.png",
+      alt: "TCC Academic Scheduling web platform landing page and VPAA dashboard preview",
+    },
+    liveUrl: null,
+    repoUrl: null,
+    redirectUrl: "https://tccsched.site",
+  },
+  {
+    slug: "discover-quezon",
+    title: "Discover Quezon",
+    dashboardSummary: "I built a local guide to Quezon, Bukidnon.",
+    selectedSummary:
+      "I built an interactive guide to Quezon, Bukidnon, with maps, local stories, and a directory of all 31 barangays.",
+    description:
+      "An independent community and tourism guide to Quezon, Bukidnon. Visitors can explore destinations on a map, find local businesses and events, and browse all 31 barangays.",
+    technologies: ["Next.js", "TypeScript", "Leaflet", "Prisma", "MySQL"],
+    category: "Web Application",
+    status: "In Development",
+    contribution:
+      "I built the responsive guide, integrated OpenStreetMap with Leaflet, and created the dashboard editors use to manage local content.",
+    visualTheme: "records-system",
+    featured: true,
+    image: {
+      src: "/images/discover-quezon.jpg",
+      alt: "Discover Quezon homepage overlooking the green hills of Bukidnon",
+      width: 1440,
+      height: 760,
+    },
+    liveUrl: "https://discover-quezon-liard.vercel.app",
+    repoUrl: "https://github.com/rtdabz/Discover-Quezon",
+  },
+  {
     slug: "rice-and-feeds-pos",
     dashboardSummary: "I built an offline sales and inventory dashboard.",
     selectedSummary:
@@ -101,32 +151,6 @@ export const PROJECTS: readonly ProjectItem[] = [
     liveUrl: null,
     repoUrl: null,
     redirectUrl: null,
-  },
-  {
-    slug: "tcc-academic-scheduling",
-    dashboardSummary: "I lead backend development for class scheduling.",
-    selectedSummary:
-      "TCCSched helps academic staff spot class scheduling conflicts and find alternative schedules. I lead backend development for our capstone team, building Laravel APIs, designing the MySQL schema, and writing conflict detection rules.",
-    title: "TCC Academic Scheduling — WICARS",
-    fullName:
-      "Web-Based Intelligent Conflict Detection and Recommendation System for Academic Scheduling",
-    description:
-      "Academic capstone system built with a team to detect class scheduling conflicts and generate schedule recommendations using rule-based validation, Constraint Satisfaction Problem (CSP) logic, and role-based access.",
-    technologies: ["Laravel", "PHP", "MySQL", "React", "TypeScript"],
-    category: "Web Application",
-    tag: "Capstone Project",
-    status: "In Development",
-    contribution:
-      "I lead backend development for TCCSched. I build Laravel APIs, design the MySQL schema, and implement role-based access and scheduling rules that detect conflicts and suggest alternative time slots.",
-    visualTheme: "scheduling",
-    featured: true,
-    image: {
-      src: "/images/tcc-academic-scheduling.png",
-      alt: "TCC Academic Scheduling web platform landing page and VPAA dashboard preview",
-    },
-    liveUrl: null,
-    repoUrl: null,
-    redirectUrl: "https://tccsched.site",
   },
   {
     slug: "enebill",
