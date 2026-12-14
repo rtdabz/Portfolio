@@ -15,6 +15,7 @@ export const TOOL_GROUPS = [
       "Tailwind CSS",
       "Bootstrap",
       "Node.js",
+      "Electron",
       "PHP",
       "Laravel",
       "MySQL",

@@ -7,10 +7,16 @@
   --panel: var(--color-surface);
 }
 .rail {
+  --rail-top: 30px;
+  --rail-glow: color-mix(in srgb, var(--color-action) 26%, transparent);
   display: flex;
   flex-direction: column;
-  padding: 30px 16px 22px;
-  background: var(--color-bg-secondary);
+  padding: var(--rail-top) 16px min(22px, var(--rail-top));
+  background:
+    radial-gradient(ellipse 90% 185px at 50% 0, var(--rail-glow), transparent),
+    radial-gradient(ellipse 105% 260px at 0 105%, var(--rail-glow), transparent),
+    var(--color-bg-secondary);
+  background-attachment: local;
   height: 100dvh;
   overflow-y: auto;
 }
@@ -18,12 +24,14 @@
   position: fixed;
   inset: 0 auto 0 0;
   width: var(--rail);
-  border-right: var(--line);
+  border-right: 1px solid var(--color-border-accent);
 }
 .desk {
   margin-left: var(--rail);
 }
 .identity {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -32,12 +40,31 @@
   color: var(--muted);
   padding-bottom: 10px;
 }
-.identity img {
+.identity::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: calc(-1 * var(--rail-top)) -16px auto;
+  height: calc(var(--rail-top) + 94px);
+  background: radial-gradient(var(--color-accent-secondary) 0.8px, transparent 1px) center / 12px 12px;
+  mask-image: linear-gradient(black, transparent);
+  opacity: 0.36;
+}
+.identity-portrait {
   width: 80px;
+  height: 80px;
+  overflow: hidden;
   border-radius: 50%;
-  outline: 2px solid var(--color-border);
+  background: radial-gradient(ellipse at 72% 85%, var(--color-action-hover) 0%, var(--color-action) 29%, #365314 53%, #09090b 83%);
+  outline: 2px solid var(--color-action);
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px #09090b, 0 0 28px var(--rail-glow);
   margin-bottom: 10px;
+}
+/* Trace the silhouette at the sidebar's fixed 80px size. */
+.identity-portrait img {
+  clip-path: path("M 0 80 L 5.5 58 Q 6 55.5 9 55 L 25 48 L 31 41 L 30 36 Q 28.5 36 27.5 29 Q 27.5 26.5 28.5 27 L 26.4 18 Q 25.4 14.4 29.4 9.4 Q 31.4 6.4 36 6.4 Q 42 1 49 6 Q 59 11 58 17 L 55 28 Q 57.5 27.5 55.7 32 Q 55 36 53 36 L 51 42 L 56 48 L 71 55 Q 74 56 74.5 59 L 80 80 Z");
 }
 .identity strong {
   font-size: 18px;
@@ -62,6 +89,10 @@
   font-size: 12px;
   color: var(--color-text-muted);
 }
+.identity small svg,
+.rail-controls .resume-link svg {
+  color: var(--color-accent-secondary);
+}
 .rail nav {
   display: grid;
   gap: 5px;
@@ -77,7 +108,10 @@
   border-radius: 9px;
 }
 .rail nav a:hover,
-.socials a:hover,
+.rail .socials a:hover {
+  background: var(--color-accent-tint);
+  color: var(--color-accent-secondary);
+}
 .toolbar :is(button, a):hover {
   background: var(--color-surface-elevated);
   color: var(--color-text-primary);
@@ -86,24 +120,25 @@
   flex-shrink: 0;
 }
 .rail nav a[aria-current="page"] {
-  background: var(--color-accent-tint);
-  color: var(--color-accent);
+  background: linear-gradient(110deg, var(--color-action-hover), var(--color-action));
+  color: var(--color-on-accent);
+  box-shadow: 0 4px 18px #84cc161a;
   font-weight: 650;
 }
-.rail nav a[aria-current="page"]::before {
+.rail nav a[aria-current="page"]::after {
   content: "";
-  position: absolute;
-  inset-block: 9px;
-  inset-inline-start: 0;
-  width: 2px;
-  border-radius: var(--radius-full);
-  background: currentColor;
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid;
+  border-right: 2px solid;
+  transform: rotate(45deg);
 }
 .socials {
   justify-content: space-between;
   border-bottom: var(--line);
   padding-bottom: 16px;
-  gap: 0;
+  gap: 4px;
   color: var(--muted);
 }
 .socials a,
@@ -118,6 +153,17 @@
 .socials svg {
   width: 18px;
   height: 18px;
+}
+.rail .socials a {
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: var(--line);
+  color: var(--color-text-secondary);
+}
+.rail .socials a:hover {
+  border-color: var(--color-action);
 }
 .drawer {
   margin: 0;
@@ -134,6 +180,7 @@ body:has(.drawer[open]) {
 }
 .dismiss {
   position: absolute;
+  z-index: 1;
   right: 10px;
   top: 10px;
   cursor: pointer;
@@ -324,9 +371,9 @@ a.tile:is(:hover, :focus-visible) {
     transition: none;
   }
 }
-@media (max-height: 730px) {
+@media (max-height: 780px) {
   .rail {
-    padding-block: 16px;
+    --rail-top: 16px;
   }
   .identity {
     padding-bottom: 14px;

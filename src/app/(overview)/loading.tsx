@@ -1,4 +1,5 @@
-﻿import {
+﻿import { FridayTestimonial } from "../testimonials/FridayTestimonial";
+import {
   PageSkeleton,
   Skeleton,
   SkeletonLine as Line,
@@ -119,17 +120,9 @@ export default function OverviewSkeleton() {
         </section>
         <section className="tile feedback">
           <TileHeading title="Testimonials" />
-          <div>
-            <Skeleton className="size-[52px] rounded-full" />
-            <h3>
-              <Line>Worked with me?</Line>
-            </h3>
-            <p>
-              <Line>I’d love to hear about your experience.</Line>
-            </p>
-            <div className="overview-link">
-              <Line>Share feedback</Line>
-            </div>
+          <FridayTestimonial loading />
+          <div className="overview-link">
+            <Line>Share feedback</Line>
           </div>
         </section>
         <section className="tile overview-services">

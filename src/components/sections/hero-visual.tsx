@@ -9,7 +9,7 @@ import {
   useTransform,
 } from "motion/react";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
-import heroPortrait from "../../../public/images/richie-hero-photo.png";
+import heroPortrait from "../../../public/images/richie-portrait.webp";
 
 const SPRING_CONFIG = {
   stiffness: 180,

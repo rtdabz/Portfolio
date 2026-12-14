@@ -41,11 +41,12 @@ export default function ResumeSkeleton() {
     >
       <div className="flex-1 py-8 sm:py-12 lg:py-14">
         <Container className="max-w-[920px]">
-          <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-border bg-surface/85 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-border bg-surface/85 px-4 py-3.5 md:flex-row md:items-center md:justify-between sm:px-5">
             <Skeleton className="h-7 w-36" />
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-col gap-2.5 max-sm:[&>*]:w-full sm:flex-row sm:flex-wrap">
               <Skeleton className="h-9 w-20" />
               <Skeleton className="h-9 w-36" />
+              <Skeleton className="h-9 w-40" />
             </div>
           </div>
           <article className="grid overflow-hidden rounded-2xl border border-border text-xs md:grid-cols-12">
@@ -100,9 +101,9 @@ export default function ResumeSkeleton() {
                   <Line>{resume.profile}</Line>
                 </p>
               </ResumeSection>
-              <ResumeSection title="Academic projects">
+              <ResumeSection title="Project Experience">
                 <div className="space-y-4 border-l border-border pl-4">
-                  {resume.academicProjects.map((project) => (
+                  {resume.projects.map((project) => (
                     <div className="relative" key={project.title}>
                       <Skeleton className="absolute top-1.5 -left-5 size-2 rounded-full" />
                       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -121,8 +122,13 @@ export default function ResumeSkeleton() {
                   ))}
                 </div>
               </ResumeSection>
-              <ResumeSection title="Involvement &amp; Activities">
-                <Items items={resume.involvement} />
+              <ResumeSection title="Certifications &amp; Training">
+                {resume.training.map(({ title, details }) => (
+                  <div key={title} className="mb-1 pl-4 text-xs">
+                    <p className="font-bold"><Line>{title}</Line></p>
+                    <p><Line>{details}</Line></p>
+                  </div>
+                ))}
               </ResumeSection>
             </div>
           </article>

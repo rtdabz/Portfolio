@@ -83,12 +83,14 @@ export function Shell({ children }: { children: ReactNode }) {
   const menu = (
     <>
       <Link className="identity" href="/" onClick={close}>
-        <SkeletonImage
-          src="/images/richie-hero-photo.png"
-          width={80}
-          height={80}
-          alt=""
-        />
+        <span className="identity-portrait">
+          <SkeletonImage
+            src="/images/richie-portrait.webp"
+            width={80}
+            height={80}
+            alt=""
+          />
+        </span>
         <strong>{siteConfig.name}</strong>
         <span>BSIT Student &amp; Developer</span>
         <small>

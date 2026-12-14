@@ -1,4 +1,4 @@
-import { feedbackInvitation } from "./content";
+import { FridayTestimonial } from "./FridayTestimonial";
 import Link from "next/link";
 import { MessagesSquare } from "lucide-react";
 export const metadata = { title: "Testimonials" };
@@ -8,8 +8,8 @@ export default function TestimonialsPage() {
       <h1 className="sr-only">Testimonials</h1>
       <section className="tile max-w-xl">
         <MessagesSquare />
-        <h2>Feedback from collaborators</h2>
-        <p>{feedbackInvitation}</p>
+        <h2 className="mb-4">Feedback on FRIDAY</h2>
+        <FridayTestimonial />
         <div className="actions flex-wrap">
           <Link className="primary" href="/contact">
             Share feedback

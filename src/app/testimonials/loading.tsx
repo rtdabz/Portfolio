@@ -1,4 +1,4 @@
-import { feedbackInvitation } from "./content";
+import { FridayTestimonial } from "./FridayTestimonial";
 import {
   PageSkeleton,
   Skeleton,
@@ -9,12 +9,10 @@ export default function TestimonialsSkeleton() {
     <PageSkeleton label="testimonials">
       <section className="tile max-w-xl">
         <Skeleton className="mb-4 size-6" />
-        <h2>
-          <Line>Feedback from collaborators</Line>
+        <h2 className="mb-4">
+          <Line>Feedback on FRIDAY</Line>
         </h2>
-        <p>
-          <Line>{feedbackInvitation}</Line>
-        </p>
+        <FridayTestimonial loading />
         <div className="actions flex-wrap">
           <span className="skeleton">Share feedback</span>
           <span className="skeleton">Explore my journey →</span>

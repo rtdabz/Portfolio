@@ -16,7 +16,7 @@ export function ResumeView() {
     <div className="flex-1 py-8 sm:py-12 lg:py-14 print:p-0">
       <Container className="max-w-[920px] print:max-w-none print:px-0">
         {/* Top Action Bar */}
-        <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-border bg-surface/85 px-4 py-3.5 [box-shadow:var(--shadow-surface-header)] sm:flex-row sm:items-center sm:justify-between sm:px-5 print:hidden">
+        <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-border bg-surface/85 px-4 py-3.5 [box-shadow:var(--shadow-surface-header)] md:flex-row md:items-center md:justify-between sm:px-5 print:hidden">
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/"
@@ -30,7 +30,7 @@ export function ResumeView() {
             </Link>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
             <button
               type="button"
               onClick={handlePrint}
@@ -46,13 +46,24 @@ export function ResumeView() {
             <a
               href={RESUME_DATA.pdfHref}
               download={RESUME_DATA.downloadName}
+              aria-label="Download standard resume PDF"
               className={buttonVariants({
                 variant: "primary",
                 size: "sm",
               })}
             >
               <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Download PDF</span>
+              <span>Standard PDF</span>
+            </a>
+
+            <a
+              href={RESUME_DATA.atsPdfHref}
+              download
+              aria-label="Download ATS-friendly resume PDF"
+              className={buttonVariants({ variant: "secondary", size: "sm" })}
+            >
+              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>ATS-friendly PDF</span>
             </a>
           </div>
         </div>
@@ -207,17 +218,17 @@ export function ResumeView() {
                   </p>
                 </section>
 
-                {/* Academic Projects */}
+                {/* Project Experience */}
                 <section aria-labelledby="resume-projects-heading">
                   <h2
                     id="resume-projects-heading"
                     className="mb-3.5 border-b border-[#cbd5e1] pb-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#153953] sm:text-[0.8125rem]"
                   >
-                    Academic Projects
+                    Project Experience
                   </h2>
 
                   <div className="relative space-y-4 pl-4 before:pointer-events-none before:absolute before:top-2 before:bottom-2 before:left-[3px] before:w-[1.5px] before:bg-[#475569]">
-                    {RESUME_DATA.academicProjects.map((project) => (
+                    {RESUME_DATA.projects.map((project) => (
                       <div key={project.title} className="relative">
                         <span
                           aria-hidden="true"
@@ -248,17 +259,20 @@ export function ResumeView() {
                 </section>
 
                 {/* Involvement & Activities */}
-                <section aria-labelledby="resume-involvement-heading">
+                <section aria-labelledby="resume-training-heading">
                   <h2
-                    id="resume-involvement-heading"
+                    id="resume-training-heading"
                     className="mb-2.5 border-b border-[#cbd5e1] pb-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#153953] sm:text-[0.8125rem]"
                   >
-                    Involvement &amp; Activities
+                    Certifications &amp; Training
                   </h2>
 
                   <ul className="list-disc space-y-1 pl-4 text-xs leading-[1.55] text-[#334155]">
-                    {RESUME_DATA.involvement.map((item) => (
-                      <li key={item}>{item}</li>
+                    {RESUME_DATA.training.map(({ title, details }) => (
+                      <li key={title} className="break-inside-avoid">
+                        <strong>{title}</strong>
+                        <p>{details}</p>
+                      </li>
                     ))}
                   </ul>
                 </section>

@@ -277,22 +277,6 @@
   padding: 50px 13px 13px;
   background: linear-gradient(transparent, var(--color-media-overlay));
 }
-.feedback > div {
-  margin: auto 0;
-  display: grid;
-  gap: 10px;
-  justify-items: center;
-  text-align: center;
-  padding: 6px;
-}
-.feedback > div > svg {
-  color: var(--color-accent);
-  background: var(--color-accent-tint);
-  width: 52px;
-  height: 52px;
-  padding: 13px;
-  border-radius: 50%;
-}
 .feedback .overview-link {
   margin-top: 4px;
 }

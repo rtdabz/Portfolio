@@ -8,7 +8,6 @@ import {
   Route,
   UserRound,
   BriefcaseBusiness,
-  Quote,
   type LucideIcon,
 } from "lucide-react";
 import { FeaturedWork } from "@/components/dashboard/FeaturedWork";
@@ -20,6 +19,7 @@ import { JOURNEY_MILESTONES } from "@/data/experience";
 import { overviewIntro, overviewTools } from "@/components/dashboard/overview";
 import { ABOUT_SUMMARY } from "@/data/about";
 import { siteConfig } from "@/data/site";
+import { FridayTestimonial } from "../testimonials/FridayTestimonial";
 import "../overview.css";
 
 function SectionLink({
@@ -108,14 +108,10 @@ export default function HomePage() {
             icon={MessagesSquare}
             href="/testimonials"
           />
-          <div>
-            <Quote size={28} />
-            <h3>Worked with me?</h3>
-            <p>I’d love to hear about your experience.</p>
-            <Link className="overview-link" href="/contact">
-              Share feedback <ArrowUpRight size={15} />
-            </Link>
-          </div>
+          <FridayTestimonial />
+          <Link className="overview-link" href="/contact">
+            Share feedback <ArrowUpRight size={15} />
+          </Link>
         </section>
         <section className="tile overview-services">
           <SectionLink
