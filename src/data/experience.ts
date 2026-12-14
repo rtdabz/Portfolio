@@ -1,4 +1,4 @@
-import { PROJECTS } from "@/data/projects";
+import { enebillExperience, PROJECTS } from "@/data/projects";
 import type {
   ContributionEntry,
   JourneyMilestone,
@@ -38,13 +38,13 @@ function getProjectScreenshot(slug: string): ProjectImageItem | null {
 
 export const EXPERIENCE_HEADER: ExperienceHeaderData = {
   eyebrow: "MY JOURNEY",
-  heading: "Projects, client work, and technical practice.",
+  heading: "Projects, QA work, and technical practice.",
   description:
-    "My contributions to academic and personal software projects, a short-term client engagement, and the IT skills I continue to practice.",
+    "My contributions to academic and personal software projects, a short-term QA project, and the IT skills I continue to practice.",
 };
 
 export const EXPERIENCE_SECTION_LABELS = {
-  clientHeading: "Client Engagement",
+  clientHeading: enebillExperience.context,
   contributionsHeading: "Academic & Personal Projects",
 } as const;
 
@@ -52,20 +52,15 @@ export const CLIENT_EXPERIENCES: readonly ClientExperienceEntry[] = [
   {
     id: "enebill",
     project: "ENEbill",
-    context: "Client Engagement",
-    role: "Software Testing, Debugging & UI Refinement",
+    context: enebillExperience.context,
+    role: enebillExperience.role,
     client: "Australia-based Client",
-    duration: "6-day engagement",
+    duration: enebillExperience.duration,
     environment: "Replit",
     summary:
-      "Tested ENEbill features, debugged issues, and refined UI components during a six-day engagement. I worked with the supervising developer to verify reported issues and agree on fixes.",
+      "I tested features on the ENEbill billing platform, reported bugs to the developer, and helped with minor UI refinements.",
     contributionsHeading: "Key Contributions",
-    contributions: [
-      "Functional testing and bug identification",
-      "Debugging and issue resolution",
-      "UI refinement and consistency improvements",
-      "Technical coordination and issue validation",
-    ],
+    contributions: enebillExperience.responsibilities,
     screenshot: {
       src: "/images/enebill.jpg",
       alt: "ENEbill embedded network billing platform landing page and system overview preview",
@@ -150,7 +145,7 @@ export const JOURNEY_MILESTONES: readonly JourneyMilestone[] = [
       category: entry.context,
       role: entry.role,
       date: entry.duration,
-      status: "Client Project",
+      status: entry.context,
       description: entry.summary,
       contributionsHeading: entry.contributionsHeading,
       contributions: entry.contributions,

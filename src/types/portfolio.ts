@@ -44,7 +44,7 @@ export interface SocialLink {
 export type ProjectCategory =
   | "Web Application"
   | "Desktop Application"
-  | "Client Engagement"
+  | "Short-Term Project Experience"
   | "Console Application"
   | "AI / Personal Project"
   | "Academic Task Management"
@@ -75,6 +75,7 @@ export interface ProjectImageItem {
 
 export interface ProjectItem {
   dashboardSummary?: string;
+  responsibilities?: readonly string[];
   selectedSummary?: string;
   slug: string;
   title: string;

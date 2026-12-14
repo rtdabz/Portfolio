@@ -113,9 +113,20 @@ export function ProjectCard({
           )}
         </div>
 
-        <p className="mb-4 text-sm leading-relaxed text-text-secondary">
-          {project.description}
-        </p>
+        {project.responsibilities ? (
+          <div className="mb-4 text-sm leading-relaxed text-text-secondary">
+            <p className="mb-2 font-semibold text-text-primary">{project.contribution}</p>
+            <ul className="list-disc space-y-1 pl-5 marker:text-accent-secondary">
+              {project.responsibilities.map((task) => (
+                <li key={task}>{task}</li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <p className="mb-4 text-sm leading-relaxed text-text-secondary">
+            {project.description}
+          </p>
+        )}
 
         {/* Tech Stack, Contribution & Bottom-Anchored Actions */}
         <div className="mt-auto border-t border-border/80 pt-4">
@@ -134,7 +145,7 @@ export function ProjectCard({
           </ul>
 
           <div className="flex flex-col gap-3 pt-4">
-            {project.contribution && (
+            {project.contribution && !project.responsibilities && (
               <p className="text-xs leading-relaxed sm:text-[0.8125rem]">
                 <span className="font-medium text-text-muted">Contribution: </span>
                 <span className="font-medium text-text-primary/95">

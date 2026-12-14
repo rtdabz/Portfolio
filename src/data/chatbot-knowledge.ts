@@ -128,7 +128,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
     priority: 3,
     exactPhrases: ["his experience", "client work", "work history"],
     keywords: [{ term: "experience", weight: 10 }, { term: "clients", weight: 8 }],
-    response: "Richie spent six days testing ENEbill, investigating bugs and refining the interface with a supervising developer for an Australia-based client. His project work also includes offline retail software and a team capstone on academic scheduling.",
+    response: "Richie supported ENEbill for six days as a Software QA & UI Testing Assistant. He tested features, reported bugs, and helped with minor UI refinements. His project work also includes offline retail software and a team capstone on academic scheduling.",
     followUps: ["Tell me about ENEbill.", "Tell me about TCCSched."],
   },
   {

@@ -1,5 +1,16 @@
 import type { ProjectImageItem, ProjectItem } from "@/types/portfolio";
 
+export const enebillExperience = {
+  role: "Software QA & UI Testing Assistant",
+  context: "Short-Term Project Experience",
+  duration: "6 Days",
+  responsibilities: [
+    "Tested application features and identified software bugs.",
+    "Reported issues requiring correction.",
+    "Assisted with minor UI refinements and improvements.",
+  ],
+} as const;
+
 export interface ProjectsSectionHeaderData {
   eyebrow: string;
   heading: string;
@@ -17,7 +28,7 @@ export const PROJECTS_ARCHIVE_HEADER: ProjectsSectionHeaderData = {
   eyebrow: "ALL PROJECTS",
   heading: "All projects",
   description:
-    "Explore my web and desktop applications, client work, and earlier prototypes.",
+    "Explore my web and desktop applications, short-term QA work, and earlier prototypes.",
 };
 
 export const PROJECTS_NAVIGATION = {
@@ -154,17 +165,16 @@ export const PROJECTS: readonly ProjectItem[] = [
   },
   {
     slug: "enebill",
-    dashboardSummary: "I tested billing workflows and refined the interface.",
+    dashboardSummary: "I tested features, reported bugs, and helped with minor UI refinements.",
     title: "ENEbill",
-    fullName: "Embedded Network Billing System (6-Day Engagement)",
-    description:
-      "Short-term six-day client engagement testing billing workflows, investigating bugs, and refining UI components under the supervising developer for an Australia-based embedded network billing platform.",
+    fullName: `${enebillExperience.context} · ${enebillExperience.duration}`,
+    description: enebillExperience.responsibilities.join(" "),
+    responsibilities: enebillExperience.responsibilities,
     technologies: ["React", "TypeScript", "Replit"],
-    category: "Client Engagement",
-    tag: "6-Day QA & UI",
+    category: enebillExperience.context,
+    tag: "QA & UI Testing",
     status: "Completed",
-    contribution:
-      "QA Testing, Billing Workflow Verification, Bug Investigation & UI Refinement (under supervising developer)",
+    contribution: enebillExperience.role,
     visualTheme: "records-system",
     featured: true,
     image: {

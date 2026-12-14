@@ -47,9 +47,20 @@ export function ProjectCardSkeleton({ project }: { project: ProjectItem }) {
             </p>
           )}
         </div>
-        <p className="mb-4 text-sm leading-relaxed">
-          <Line>{project.description}</Line>
-        </p>
+        {project.responsibilities ? (
+          <div className="mb-4 text-sm leading-relaxed text-text-secondary">
+            <p className="mb-2 font-semibold text-text-primary"><Line>{project.contribution}</Line></p>
+            <ul className="list-disc space-y-1 pl-5 marker:text-accent-secondary">
+              {project.responsibilities.map((task) => (
+                <li key={task}><Line>{task}</Line></li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <p className="mb-4 text-sm leading-relaxed">
+            <Line>{project.description}</Line>
+          </p>
+        )}
         <div className="mt-auto border-t border-border/80 pt-4">
           <ul className="flex flex-wrap gap-1.5">
             {project.technologies.map((tech) => (
@@ -62,7 +73,7 @@ export function ProjectCardSkeleton({ project }: { project: ProjectItem }) {
             ))}
           </ul>
           <div className="flex flex-col gap-3 pt-4">
-            {project.contribution && (
+            {project.contribution && !project.responsibilities && (
               <p className="text-xs leading-relaxed font-medium sm:text-[0.8125rem]">
                 <Line>Contribution: {project.contribution}</Line>
               </p>
