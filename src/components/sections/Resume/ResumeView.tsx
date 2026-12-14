@@ -2,11 +2,77 @@
 
 import { SkeletonImage } from "@/components/ui/SkeletonImage";
 import Link from "next/link";
-import { ArrowLeft, Download, Mail, MapPin, Phone, Printer } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ArrowLeft, ChevronDown, Download, Mail, MapPin, Phone, Printer } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { buttonVariants } from "@/components/ui/button";
 import { ABOUT_CONTENT } from "@/data/about";
 import { RESUME_DATA } from "@/data/resume";
+
+function AtsDownloads() {
+  const dropdown = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const closeOutside = (event: Event) => {
+      const menu = dropdown.current;
+      if (menu?.open && !menu.contains(event.target as Node)) {
+        menu.open = false;
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+    };
+  }, []);
+
+  const close = () => {
+    const menu = dropdown.current;
+    if (menu) {
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    }
+  };
+
+  return (
+    <details
+      ref={dropdown}
+      className="group relative"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && event.currentTarget.open) close();
+      }}
+    >
+      <summary
+        className={buttonVariants({
+          variant: "secondary",
+          size: "sm",
+          fullWidth: true,
+          className: "list-none [&::-webkit-details-marker]:hidden",
+        })}
+      >
+        <Download className="size-3.5" aria-hidden="true" />
+        ATS-friendly PDF
+        <ChevronDown className="size-4 group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="absolute right-0 top-full z-20 mt-2 w-full min-w-max rounded-xl border border-border bg-surface p-1 shadow-lg">
+        {RESUME_DATA.atsDownloads.map(({ href, label }) => (
+          <a
+            key={href}
+            href={href}
+            download
+            onClick={close}
+            className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary hover:bg-surface-elevated focus-ring"
+          >
+            <Download className="size-3.5 text-accent-secondary" aria-hidden="true" />
+            {label}
+          </a>
+        ))}
+      </div>
+    </details>
+  );
+}
 
 export function ResumeView() {
   const handlePrint = () => {
@@ -57,18 +123,7 @@ export function ResumeView() {
               <span>Standard PDF</span>
             </a>
 
-            {RESUME_DATA.atsDownloads.map(({ href, label }) => (
-              <a
-                key={href}
-                href={href}
-                download
-                aria-label={`Download ${label}`}
-                className={buttonVariants({ variant: "secondary", size: "sm" })}
-              >
-                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{label}</span>
-              </a>
-            ))}
+            <AtsDownloads />
           </div>
         </div>
 
