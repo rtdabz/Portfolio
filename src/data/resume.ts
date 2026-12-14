@@ -8,7 +8,7 @@ export interface ResumeProjectEntry {
 export interface ResumeData {
   pdfHref: string;
   downloadName: string;
-  atsPdfHref: string;
+  atsDownloads: readonly { href: string; label: string }[];
   photo: {
     src: string;
     alt: string;
@@ -37,7 +37,10 @@ export const automotiveCredential = {
 export const RESUME_DATA: ResumeData = {
   pdfHref: "/resume/Richie-Dadubo-Resume.pdf",
   downloadName: "Richie-Dadubo-Resume.pdf",
-  atsPdfHref: "/resume/Richie-Dadubo-Resume-ATS.pdf",
+  atsDownloads: [
+    { href: "/resume/Richie-Dadubo-Resume-ATS.pdf", label: "ATS-friendly PDF" },
+    { href: "/resume/RICHIE_TAMPOY_DADUBO_ATS.pdf", label: "ATS-friendly PDF v2" },
+  ],
   photo: {
     src: "/images/richie-portrait.webp",
     alt: "Richie Tampoy Dadubo portrait",

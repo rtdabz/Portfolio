@@ -57,15 +57,18 @@ export function ResumeView() {
               <span>Standard PDF</span>
             </a>
 
-            <a
-              href={RESUME_DATA.atsPdfHref}
-              download
-              aria-label="Download ATS-friendly resume PDF"
-              className={buttonVariants({ variant: "secondary", size: "sm" })}
-            >
-              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>ATS-friendly PDF</span>
-            </a>
+            {RESUME_DATA.atsDownloads.map(({ href, label }) => (
+              <a
+                key={href}
+                href={href}
+                download
+                aria-label={`Download ${label}`}
+                className={buttonVariants({ variant: "secondary", size: "sm" })}
+              >
+                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{label}</span>
+              </a>
+            ))}
           </div>
         </div>
 
