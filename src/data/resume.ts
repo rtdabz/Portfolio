@@ -38,8 +38,8 @@ export const RESUME_DATA: ResumeData = {
   pdfHref: "/resume/Richie-Dadubo-Resume.pdf",
   downloadName: "Richie-Dadubo-Resume.pdf",
   atsDownloads: [
-    { href: "/resume/Richie-Dadubo-Resume-ATS.pdf", label: "Version 1 (original)" },
-    { href: "/resume/RICHIE_TAMPOY_DADUBO_ATS.pdf", label: "Version 2" },
+    { href: "/resume/RICHIE_TAMPOY_DADUBO_ATS.pdf", label: "v1 (w/Photo)" },
+    { href: "/resume/Richie-Dadubo-Resume-ATS.pdf", label: "v2 (w/o Photo)" },
   ],
   photo: {
     src: "/images/richie-portrait.webp",
