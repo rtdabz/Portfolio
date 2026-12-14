@@ -12,9 +12,9 @@ export const INQUIRY_TYPE_OPTIONS: readonly InquiryTypeOption[] = [
 ] as const;
 
 export const CHATBOT_IDENTITY = {
-  name: "Richie's Assistant",
-  subtitle: "Portfolio guide",
-  launcherTooltip: "Chat with Richie's Assistant",
+  name: "Richie's Digital Assistant",
+  subtitle: "Projects & Portfolio Guide",
+  launcherTooltip: "Chat with Richie's Digital Assistant",
   inputPlaceholder: "Ask about Richie…",
 } as const;
 

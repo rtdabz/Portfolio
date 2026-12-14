@@ -91,7 +91,7 @@ export function AssistantWorkspace() {
           </div>
           <div>
             <h1 id="guide-name" className="text-sm font-semibold">{CHATBOT_IDENTITY.name}</h1>
-            <p className="mt-0.5 text-xs text-text-muted">Portfolio Guide · Rule-based</p>
+            <p className="mt-0.5 text-xs text-text-muted">{CHATBOT_IDENTITY.subtitle}</p>
           </div>
           <button type="button" aria-label="Clear conversation" title="Clear conversation"
             disabled={!hydrated || submitting}
