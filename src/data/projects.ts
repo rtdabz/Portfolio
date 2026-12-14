@@ -102,7 +102,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     dashboardSummary: "I built an offline sales and inventory dashboard.",
     selectedSummary:
       "I built a desktop dashboard that shows daily sales and low-stock alerts, with local SQLite storage for use offline.",
-    title: "Rice & Feeds POS",
+    title: "Retail POS",
     fullName: "Offline-First Desktop POS & Inventory System",
     description:
       "An offline-first desktop point-of-sale and inventory application built for rice and feed retailers, supporting daily cashier workflows, stock tracking, and local database storage.",
@@ -116,7 +116,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     featured: true,
     image: {
       src: "/images/rice-and-feeds-pos.png",
-      alt: "GrainFlow Rice & Feeds POS desktop overview showing sales metrics, revenue chart, and inventory status",
+      alt: "Retail POS desktop overview showing sales metrics, revenue chart, and inventory status",
       fit: "contain",
       width: 1018,
       height: 521,

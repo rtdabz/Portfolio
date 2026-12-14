@@ -12,13 +12,13 @@ export interface CaseStudyChallenge {
 
 export const RICE_FEEDS_CASE_STUDY = {
   slug: "rice-and-feeds-pos",
-  title: "Rice & Feeds POS",
+  title: "Retail POS",
   subtitle: "Offline-First Desktop Point-of-Sale & Inventory Management System",
   status: "In Development",
   role: "Full-Stack Developer & UI/UX Designer",
   category: "Desktop Application",
   overview:
-    "Rice & Feeds POS (GrainFlow) is an offline-first desktop application designed for rice and animal feed retailers that handle daily sack-based, fractional-weight, and bulk transactions without relying on a constant internet connection.",
+    "Retail POS is an offline-first desktop application designed for rice and animal feed retailers that handle daily sack-based, fractional-weight, and bulk transactions without relying on a constant internet connection.",
   problem:
     "Small retail and wholesale grain stores often track sales and remaining sack inventory manually on paper or disconnected spreadsheets, making daily revenue reconciliation, fast checkout, and low-stock monitoring error-prone — especially in locations with intermittent connectivity.",
   architecture: {
@@ -71,7 +71,7 @@ export const RICE_FEEDS_CASE_STUDY = {
     "Below are three key workflow focal areas from the verified desktop interface capture. Additional multi-screen cashier checkout captures are intentionally omitted until those views are finalized.",
   screenshot: {
     src: "/images/rice-and-feeds-pos.png",
-    alt: "GrainFlow Rice & Feeds POS desktop interface showing sales KPIs, revenue chart, and inventory status",
+    alt: "Retail POS desktop interface showing sales KPIs, revenue chart, and inventory status",
     width: 1018,
     height: 521,
   },

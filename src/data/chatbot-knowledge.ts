@@ -298,7 +298,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       { term: "api", weight: 6 },
     ],
     response:
-      "For Backend & Database work within Full-Stack Development, Richie uses PHP, Laravel, MySQL, SQLite, and REST API Integration.\n\nHe applies these skills in projects like WICARS (Backend Development with Laravel, PHP, and MySQL) and Rice & Feeds POS (Laravel and SQLite).",
+      "For Backend & Database work within Full-Stack Development, Richie uses PHP, Laravel, MySQL, SQLite, and REST API Integration.\n\nHe applies these skills in projects like WICARS (Backend Development with Laravel, PHP, and MySQL) and Retail POS (Laravel and SQLite).",
     followUps: [
       "Tell me about WICARS.",
       "What frontend technologies does Richie use?",
@@ -356,7 +356,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
       ".\n\nAsk me about any of them by name for details and technologies.",
     followUps: [
       "Tell me about WICARS.",
-      "Tell me about Rice & Feeds POS.",
+      "Tell me about Retail POS.",
       "Tell me about FRIDAY.",
     ],
   },

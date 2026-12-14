@@ -79,7 +79,7 @@ export const CLIENT_EXPERIENCES: readonly ClientExperienceEntry[] = [
 export const CONTRIBUTION_ENTRIES: readonly ContributionEntry[] = [
   {
     id: "rice-and-feeds-pos",
-    title: "Rice & Feeds POS",
+    title: "Retail POS",
     projectName:
       "Offline-First Desktop Point-of-Sale & Inventory Management System",
     context: "Desktop Application Project",
