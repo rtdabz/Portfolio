@@ -34,6 +34,11 @@ export interface ResumeData {
   involvement: readonly string[];
 }
 
+export const automotiveCredential = {
+  title: "Automotive Servicing NC I",
+  details: "TESDA · August 27, 2023",
+};
+
 export const RESUME_DATA: ResumeData = {
   pdfHref: "/resume/Richie-Dadubo-Resume.pdf",
   downloadName: "Richie-Dadubo-Resume.pdf",
@@ -106,6 +111,7 @@ export const RESUME_DATA: ResumeData = {
       title: "Cyber Security: Protection of Computer Systems and Data from Digital Threats",
       details: "Online Webinar · April 29, 2026",
     },
+    automotiveCredential,
   ],
   involvement: [
     "Attended academic webinars as part of coursework and professional development.",

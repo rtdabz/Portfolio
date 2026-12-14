@@ -1,8 +1,8 @@
-import { automotiveCredential, educationSummary } from "./content";
+import { educationSummary } from "./content";
 import Link from "next/link";
 import { AboutIntroduction } from "@/components/sections/About/AboutIntroduction";
 import { ABOUT_CONTENT } from "@/data/about";
-import { RESUME_DATA } from "@/data/resume";
+import { automotiveCredential, RESUME_DATA } from "@/data/resume";
 export const metadata = { title: "Credentials" };
 export default function CredentialsPage() {
   return (
@@ -11,8 +11,8 @@ export default function CredentialsPage() {
       <AboutIntroduction
         content={{
           ...ABOUT_CONTENT,
-          eyebrow: "Education",
-          heading: { lead: "My", highlight: "BSIT studies" },
+          eyebrow: "Credentials",
+          heading: { lead: "My", highlight: "education" },
           paragraphs: [educationSummary],
         }}
         headingId="education-heading"
@@ -29,7 +29,7 @@ export default function CredentialsPage() {
       </div>
       <section className="tile mt-6">
         <h2>{automotiveCredential.title}</h2>
-        <p>{automotiveCredential.description}</p>
+        <p>{automotiveCredential.details}</p>
       </section>
     </main>
   );

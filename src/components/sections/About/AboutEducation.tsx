@@ -19,7 +19,7 @@ export function AboutEducation({ education, variants }: AboutEducationProps) {
 
   return (
     <motion.article
-      aria-label="Education"
+      aria-label={education.institution}
       variants={variants}
       whileHover={
         prefersReducedMotion
@@ -41,8 +41,9 @@ export function AboutEducation({ education, variants }: AboutEducationProps) {
             {education.institution}
           </h3>
           <p className="text-sm font-medium text-accent-secondary">
-            {education.degree}
+            {education.program}
           </p>
+          <p className="text-xs text-text-secondary">{education.period}</p>
         </div>
       </div>
     </motion.article>

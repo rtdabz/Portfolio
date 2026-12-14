@@ -1,4 +1,4 @@
-import { ABOUT_CONTENT } from "@/data/about";
+import { college } from "@/data/about";
 import type { ProjectItem } from "@/types/portfolio";
 
 export const overviewTools = [
@@ -11,7 +11,7 @@ export const overviewTools = [
   "Git",
 ];
 
-export const overviewIntro = `Software developer and UI/UX designer studying BSIT at ${ABOUT_CONTENT.education.institution}. I build web and desktop apps with AI tools and practice networking and system administration.`;
+export const overviewIntro = `Software developer and UI/UX designer studying BSIT at ${college.institution}. I build web and desktop apps with AI tools and practice networking and system administration.`;
 
 export function featuredPage(projects: ProjectItem[], page = 0) {
   const pinned = projects.find(

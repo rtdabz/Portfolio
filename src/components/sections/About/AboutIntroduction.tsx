@@ -147,8 +147,14 @@ export function AboutIntroduction({
           </motion.div>
         )}
 
-        <div className="pt-1">
-          <AboutEducation education={education} variants={itemVariants} />
+        <div className="space-y-3 pt-1">
+          {education.map((school) => (
+            <AboutEducation
+              key={school.institution}
+              education={school}
+              variants={itemVariants}
+            />
+          ))}
         </div>
       </motion.div>
     </div>
