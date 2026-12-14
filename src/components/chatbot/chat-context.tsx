@@ -135,7 +135,7 @@ function createInitialMessages(): ChatMessageData[] {
     {
       id: "assistant-welcome",
       sender: "assistant",
-      content: WELCOME_MESSAGE,
+      content: `${WELCOME_MESSAGE.greeting} ${WELCOME_MESSAGE.highlight}\n\n${WELCOME_MESSAGE.description}`,
     },
   ];
 }

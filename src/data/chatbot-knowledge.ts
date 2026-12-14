@@ -26,8 +26,12 @@ export const LAUNCHER_WELCOME_MESSAGES: readonly string[] = [
   "I'm here to help. Ask me anything!",
 ] as const;
 
-export const WELCOME_MESSAGE =
-  "Hi there! What would you like to know about Richie?";
+export const WELCOME_MESSAGE = {
+  greeting: "Hi there!",
+  highlight: "Nice to meet you.",
+  description:
+    "I'm Richie's AI Assistant. I can help you discover his work, explore his projects, and learn more about his journey in technology.",
+} as const;
 
 export const UNKNOWN_FALLBACK_MESSAGE =
   "I'm not sure about that yet. I can help you explore Richie's background, projects, technical skills, or contact information. Which would you like to know?";

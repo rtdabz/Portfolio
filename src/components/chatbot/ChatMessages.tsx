@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useRef } from "react";
 import { Calendar, Code2, FolderOpen, Mail, Network, PenTool, UserRound } from "lucide-react";
-import { APPOINTMENT_SCHEDULING, CHAT_TOPICS } from "@/data/chatbot-knowledge";
+import { APPOINTMENT_SCHEDULING, CHAT_TOPICS, WELCOME_MESSAGE } from "@/data/chatbot-knowledge";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { usePortfolioChat } from "@/components/chatbot/chat-context";
 import { ChatMessage } from "@/components/chatbot/ChatMessage";
@@ -115,10 +115,10 @@ export function ChatMessages({
         <div className="chat-welcome flex min-h-full flex-col justify-center gap-6">
           <div>
             <h3 className="max-w-[22ch] text-balance text-[1.375rem] font-semibold leading-tight tracking-[-0.03em] text-text-primary">
-              {messages[0].content}
+              {WELCOME_MESSAGE.greeting} {WELCOME_MESSAGE.highlight}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-text-muted">
-              Pick a topic or ask your own question.
+              {WELCOME_MESSAGE.description}
             </p>
           </div>
           <div role="group" aria-label="Explore topics" className="grid grid-cols-2 gap-2.5">

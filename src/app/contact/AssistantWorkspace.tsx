@@ -11,7 +11,7 @@ import { ChatMessages } from "@/components/chatbot/ChatMessages";
 import { ContactStepComposer } from "@/components/chatbot/ContactFlowControls";
 import { usePortfolioChat } from "@/components/chatbot/chat-context";
 import { ChannelIcon } from "@/components/sections/Contact/ContactLinks";
-import { CHATBOT_IDENTITY, PORTFOLIO_QUESTIONS } from "@/data/chatbot-knowledge";
+import { CHATBOT_IDENTITY, PORTFOLIO_QUESTIONS, WELCOME_MESSAGE } from "@/data/chatbot-knowledge";
 import { CONTACT_CHANNELS } from "@/data/contact";
 import "./workspace.css";
 
@@ -26,10 +26,10 @@ function Welcome() {
         <Sparkles size={30} strokeWidth={1.7} />
       </div>
       <h2 className="text-balance text-2xl font-bold tracking-tight sm:text-3xl">
-        Hey there! <span className="text-accent-secondary">Welcome to my portfolio.</span>
+        {WELCOME_MESSAGE.greeting} <span className="text-accent-secondary">{WELCOME_MESSAGE.highlight}</span>
       </h2>
       <p className="mt-3 max-w-[53ch] text-sm leading-relaxed text-text-secondary sm:text-[15px]">
-        I&apos;m Richie&apos;s virtual assistant. I can help you explore his projects, technical skills, services, and background.
+        {WELCOME_MESSAGE.description}
       </p>
       <p className="mt-5 mb-4 text-sm font-medium">What would you like to know?</p>
       <div role="group" aria-label="Suggested questions" className="grid w-full max-w-[740px] gap-2 sm:grid-cols-2 sm:gap-3">
