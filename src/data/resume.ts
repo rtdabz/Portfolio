@@ -21,11 +21,6 @@ export interface ResumeData {
     email: string;
     location: string;
   };
-  education: {
-    period: string;
-    institution: string;
-    degree: string;
-  };
   skills: readonly string[];
   languages: readonly string[];
   profile: string;
@@ -54,11 +49,6 @@ export const RESUME_DATA: ResumeData = {
     phone: "+63-985-189-3711",
     email: "daduborichie.13@gmail.com",
     location: "Cebole, Quezon, Bukidnon",
-  },
-  education: {
-    period: "2023 - Present",
-    institution: "TAGOLOAN COMMUNITY COLLEGE",
-    degree: "Bachelor of Science in Information Technology",
   },
   skills: [
     "Web & Desktop Development",

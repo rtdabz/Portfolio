@@ -4,6 +4,7 @@ import {
   SkeletonLine as Line,
 } from "@/components/ui/Skeleton";
 import { Container } from "@/components/layout/container";
+import { ABOUT_CONTENT } from "@/data/about";
 import { RESUME_DATA as resume } from "@/data/resume";
 
 function ResumeSection({
@@ -67,15 +68,19 @@ export default function ResumeSkeleton() {
                 </div>
               </ResumeSection>
               <ResumeSection title="Education">
-                <p className="font-bold">
-                  <Line>{resume.education.period}</Line>
-                </p>
-                <p className="mt-1 font-bold tracking-[0.03em]">
-                  <Line>{resume.education.institution}</Line>
-                </p>
-                <div className="mt-1.5">
-                  <Items items={[resume.education.degree]} />
-                </div>
+                {ABOUT_CONTENT.education.map((school) => (
+                  <div key={school.institution} className="mt-3 break-inside-avoid">
+                    <p className="font-bold">
+                      <Line>{school.period}</Line>
+                    </p>
+                    <p className="mt-1 font-bold tracking-[0.03em]">
+                      <Line>{school.institution}</Line>
+                    </p>
+                    <div className="mt-1.5">
+                      <Items items={[school.program]} />
+                    </div>
+                  </div>
+                ))}
               </ResumeSection>
               <ResumeSection title="Skills">
                 <Items items={resume.skills} />

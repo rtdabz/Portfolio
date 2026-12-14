@@ -4,7 +4,7 @@ import {
   Skeleton,
   SkeletonLine as Line,
 } from "@/components/ui/Skeleton";
-import { ABOUT_CONTENT } from "@/data/about";
+import { ABOUT_CONTENT, college } from "@/data/about";
 import { automotiveCredential, RESUME_DATA } from "@/data/resume";
 
 export default function CredentialsSkeleton() {
@@ -45,7 +45,7 @@ export default function CredentialsSkeleton() {
       </div>
       <div className="tile mt-6">
         <h2>
-          <Line>Academic involvement · {RESUME_DATA.education.period}</Line>
+          <Line>Academic involvement · {college.period}</Line>
         </h2>
         <p>
           <Line>{RESUME_DATA.involvement}</Line>

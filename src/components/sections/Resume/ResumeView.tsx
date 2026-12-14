@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Download, Mail, MapPin, Phone, Printer } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { buttonVariants } from "@/components/ui/button";
+import { ABOUT_CONTENT } from "@/data/about";
 import { RESUME_DATA } from "@/data/resume";
 
 export function ResumeView() {
@@ -142,15 +143,19 @@ export function ResumeView() {
                   >
                     Education
                   </h2>
-                  <p className="text-xs font-bold text-white">
-                    {RESUME_DATA.education.period}
-                  </p>
-                  <p className="mt-1 text-xs font-bold uppercase tracking-[0.03em] text-[#f1f5f9]">
-                    {RESUME_DATA.education.institution}
-                  </p>
-                  <ul className="mt-1.5 list-disc pl-4 text-xs leading-relaxed text-[#e2e8f0]">
-                    <li>{RESUME_DATA.education.degree}</li>
-                  </ul>
+                  {ABOUT_CONTENT.education.map((school) => (
+                    <div key={school.institution} className="mt-3 break-inside-avoid">
+                      <p className="text-xs font-bold text-white">
+                        {school.period}
+                      </p>
+                      <p className="mt-1 text-xs font-bold uppercase tracking-[0.03em] text-[#f1f5f9]">
+                        {school.institution}
+                      </p>
+                      <ul className="mt-1.5 list-disc pl-4 text-xs leading-relaxed text-[#e2e8f0]">
+                        <li>{school.program}</li>
+                      </ul>
+                    </div>
+                  ))}
                 </section>
 
                 {/* Skills */}
