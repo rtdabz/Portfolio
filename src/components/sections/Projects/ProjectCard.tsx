@@ -45,7 +45,7 @@ export function ProjectCard({
   const repoUrl = hasValidUrl(project.repoUrl) ? project.repoUrl.trim() : null;
   const redirectUrl = hasValidUrl(project.redirectUrl)
     ? project.redirectUrl.trim()
-    : null;
+    : liveUrl;
   const caseStudyHref = hasValidUrl(project.caseStudyHref)
     ? project.caseStudyHref.trim()
     : null;

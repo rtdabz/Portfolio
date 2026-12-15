@@ -49,7 +49,7 @@ export function FeaturedWork({ projects }: { projects: ProjectItem[] }) {
           <Link
             className="work-item"
             key={project.slug}
-            href={project.caseStudyHref ?? "/projects/" + project.slug}
+            href={project.caseStudyHref ?? project.liveUrl ?? "/projects/" + project.slug}
           >
             {project.image && (
               <SkeletonImage

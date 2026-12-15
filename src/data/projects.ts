@@ -105,7 +105,7 @@ export const PROJECTS: readonly ProjectItem[] = [
       width: 1440,
       height: 760,
     },
-    liveUrl: "https://discover-quezon-liard.vercel.app",
+    liveUrl: "https://quezon-bukidnon.vercel.app/",
     repoUrl: "https://github.com/rtdabz/Discover-Quezon",
   },
   {

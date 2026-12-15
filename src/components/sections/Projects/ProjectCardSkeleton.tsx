@@ -30,7 +30,7 @@ export function ProjectCardSkeleton({ project }: { project: ProjectItem }) {
         </div>
         <div className="mb-3">
           <h3 className="text-xl leading-snug font-semibold tracking-tight">
-            {project.redirectUrl ? (
+            {project.redirectUrl || project.liveUrl ? (
               <span className="inline-flex gap-1.5">
                 <span>
                   <Line>{project.title}</Line>
