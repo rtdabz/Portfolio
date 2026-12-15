@@ -110,19 +110,19 @@ export const PROJECTS: readonly ProjectItem[] = [
   },
   {
     slug: "rice-and-feeds-pos",
-    dashboardSummary: "I built an offline sales and inventory dashboard.",
+    dashboardSummary: "I built a desktop dashboard for tracking sales and inventory.",
     selectedSummary:
-      "I built a desktop dashboard that shows daily sales and low-stock alerts, with local SQLite storage for use offline.",
+      "The dashboard shows daily revenue, transaction counts, and low-stock alerts.",
     title: "Retail POS",
-    fullName: "Offline-First Desktop POS & Inventory System",
+    fullName: "Desktop POS & Inventory System",
     description:
-      "An offline-first desktop point-of-sale and inventory application built for rice and feed retailers, supporting daily cashier workflows, stock tracking, and local database storage.",
+      "A desktop point-of-sale and inventory system for rice and feed retailers. Cashiers can check daily sales, review revenue trends, and see which products need restocking.",
     technologies: ["React", "TypeScript", "Electron", "Laravel", "SQLite"],
     category: "Desktop Application",
     tag: "Featured Case Study",
     status: "In Development",
     contribution:
-      "React & TypeScript Desktop UI, Cashier/Inventory Workflows & Local SQLite/Laravel Integration",
+      "React & TypeScript Desktop UI, Cashier/Inventory Workflows & SQLite/Laravel Integration",
     visualTheme: "desktop-ledger",
     featured: true,
     image: {

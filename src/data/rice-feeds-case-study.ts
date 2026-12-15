@@ -13,17 +13,17 @@ export interface CaseStudyChallenge {
 export const RICE_FEEDS_CASE_STUDY = {
   slug: "rice-and-feeds-pos",
   title: "Retail POS",
-  subtitle: "Offline-First Desktop Point-of-Sale & Inventory Management System",
+  subtitle: "Desktop Point-of-Sale & Inventory Management System",
   status: "In Development",
   role: "Full-Stack Developer & UI/UX Designer",
   category: "Desktop Application",
   overview:
-    "Retail POS is an offline-first desktop application designed for rice and animal feed retailers that handle daily sack-based, fractional-weight, and bulk transactions without relying on a constant internet connection.",
+    "Retail POS is a desktop application for rice and animal feed retailers who sell by the sack, by weight, or in bulk.",
   problem:
-    "Small retail and wholesale grain stores often track sales and remaining sack inventory manually on paper or disconnected spreadsheets, making daily revenue reconciliation, fast checkout, and low-stock monitoring error-prone — especially in locations with intermittent connectivity.",
+    "When stores track sales and stock on paper or in separate spreadsheets, staff can struggle to reconcile daily revenue and spot products that need restocking.",
   architecture: {
     summary:
-      "Built as an Electron desktop shell hosting a React and TypeScript interface paired with Laravel and SQLite local persistence where implemented.",
+      "The Electron desktop app uses React and TypeScript for the interface and Laravel and SQLite for product and sales data.",
     layers: [
       {
         label: "Desktop UI Layer",
@@ -38,17 +38,17 @@ export const RICE_FEEDS_CASE_STUDY = {
           "Packages the web interface into a standalone local desktop application for store counters.",
       },
       {
-        label: "Local Data & Logic",
+        label: "Data & Logic",
         stack: "Laravel, SQLite",
         purpose:
-          "Structured product/inventory models, sales recording, and offline-first local database storage.",
+          "Manages product records, inventory levels, and sales transactions.",
       },
     ],
   },
   responsibilities: [
     "Designed the desktop layout and information hierarchy for store counter readability.",
     "Implemented the React and TypeScript interface covering overview metrics, revenue trend views, and inventory status panels.",
-    "Integrated local SQLite and Laravel data workflows for offline product and transaction handling where implemented.",
+    "Integrated Laravel and SQLite to manage product and transaction records.",
   ],
   features: [
     {
@@ -62,9 +62,9 @@ export const RICE_FEEDS_CASE_STUDY = {
         "Tracks available rice and feed inventory items and surfaces low-stock visibility before items run out.",
     },
     {
-      title: "Offline-First Local Storage",
+      title: "Revenue Trends",
       detail:
-        "Uses SQLite locally so store operations continue reliably even when internet connectivity drops.",
+        "A revenue chart helps store owners compare sales across days and identify busy periods.",
     },
   ],
   workflowSectionNote:
@@ -100,9 +100,9 @@ export const RICE_FEEDS_CASE_STUDY = {
   ] satisfies readonly CaseStudyAnnotation[],
   challenges: [
     {
-      challenge: "Keeping POS and inventory data usable without reliable internet",
+      challenge: "Helping cashiers spot low stock during a busy shift",
       approach:
-        "Structured the application around local SQLite persistence inside an offline-first Electron + Laravel setup so counter operations do not block on network availability.",
+        "Placed low-stock alerts alongside current inventory levels so cashiers can see which products need restocking without leaving the dashboard.",
     },
     {
       challenge: "Preventing dense retail numbers from overwhelming the counter UI",

@@ -76,14 +76,14 @@ export const CONTRIBUTION_ENTRIES: readonly ContributionEntry[] = [
     id: "rice-and-feeds-pos",
     title: "Retail POS",
     projectName:
-      "Offline-First Desktop Point-of-Sale & Inventory Management System",
+      "Desktop Point-of-Sale & Inventory Management System",
     context: "Desktop Application Project",
     contribution:
-      "React & TypeScript Desktop UI, Cashier/Inventory Workflows & Local SQLite Integration",
+      "React & TypeScript Desktop UI, Cashier/Inventory Workflows & SQLite Integration",
     status: "In Development",
     date: "Current Work",
     description:
-      "Building an offline-first desktop point-of-sale and inventory system for rice and feed retailers, handling daily cashier metrics, stock status, and local data workflows.",
+      "Building a desktop point-of-sale and inventory system that helps rice and feed retailers track daily sales, review transaction counts, and spot low stock.",
     technologies: [
       "React",
       "TypeScript",

@@ -69,7 +69,7 @@ export const PORTFOLIO_QUESTIONS = [
 
 const projectAliases: Record<string, string[]> = {
   "tcc-academic-scheduling": ["WICARS", "TCCSched", "TCC Sched", "academic scheduling", "capstone", "conflict detection", "scheduling recommendations"],
-  "rice-and-feeds-pos": ["rice and feeds", "rice feeds", "rice", "POS", "offline first", "inventory management"],
+  "rice-and-feeds-pos": ["rice and feeds", "rice feeds", "rice", "POS", "retail pos", "inventory management"],
   "barangay-information-system": ["barangay", "barangay system"],
   friday: ["voice assistant"],
 };
@@ -132,7 +132,7 @@ export const CHATBOT_KNOWLEDGE_BASE: readonly ChatbotKnowledgeEntry[] = [
     priority: 3,
     exactPhrases: ["his experience", "client work", "work history"],
     keywords: [{ term: "experience", weight: 10 }, { term: "clients", weight: 8 }],
-    response: "Richie supported ENEbill for six days as a Software QA & UI Testing Assistant. He tested features, reported bugs, and helped with minor UI refinements. His project work also includes offline retail software and a team capstone on academic scheduling.",
+    response: "Richie supported ENEbill for six days as a Software QA & UI Testing Assistant. He tested features, reported bugs, and helped with minor UI refinements. His project work also includes a desktop point-of-sale system and a team capstone on academic scheduling.",
     followUps: ["Tell me about ENEbill.", "Tell me about TCCSched."],
   },
   {

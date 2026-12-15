@@ -42,11 +42,11 @@ export const services: Service[] = [
     icon: Monitor,
     title: "Desktop Application Development",
     summary:
-      "Electron apps with local SQLite storage for offline sales and inventory workflows.",
+      "Electron apps for tracking retail sales and inventory.",
     scope: [
       "Design cashier screens for recording sales and checking stock.",
       "Build the desktop interface with React and TypeScript.",
-      "Store records locally so the workflow can continue offline.",
+      "Use SQLite to store product and transaction records.",
     ],
     project: "rice-and-feeds-pos",
   },
