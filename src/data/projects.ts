@@ -80,9 +80,8 @@ export const PROJECTS: readonly ProjectItem[] = [
       src: "/images/tcc-academic-scheduling.png",
       alt: "TCC Academic Scheduling web platform landing page and VPAA dashboard preview",
     },
-    liveUrl: null,
+    liveUrl: "https://tccsched.site/",
     repoUrl: null,
-    redirectUrl: "https://tccsched.site",
   },
   {
     slug: "discover-quezon",
