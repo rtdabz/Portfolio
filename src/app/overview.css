@@ -72,7 +72,7 @@
   .tool-item {
     padding-inline: 18px;
   }
-  .tool-strip:is(:hover, :focus-visible) .tool-group {
+  .tool-strip:focus-visible .tool-group {
     animation-play-state: paused;
   }
 }
