@@ -19,6 +19,7 @@ export interface ResumeData {
   contact: {
     phone: string;
     email: string;
+    website: string;
     location: string;
   };
   skills: readonly string[];
@@ -51,6 +52,7 @@ export const RESUME_DATA: ResumeData = {
   contact: {
     phone: "+63-985-189-3711",
     email: "daduborichie.13@gmail.com",
+    website: "rchddb.vercel.app",
     location: "Cebole, Quezon, Bukidnon",
   },
   skills: [

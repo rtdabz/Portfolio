@@ -3,7 +3,7 @@
 import { SkeletonImage } from "@/components/ui/SkeletonImage";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ArrowLeft, ChevronDown, Download, Mail, MapPin, Phone, Printer } from "lucide-react";
+import { ArrowLeft, ChevronDown, Download, Globe, Mail, MapPin, Phone, Printer } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { buttonVariants } from "@/components/ui/button";
 import { ABOUT_CONTENT } from "@/data/about";
@@ -181,6 +181,18 @@ export function ResumeView() {
                         className="break-all rounded-sm hover:text-white hover:underline focus-ring"
                       >
                         {RESUME_DATA.contact.email}
+                      </a>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <Globe
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white"
+                        aria-hidden="true"
+                      />
+                      <a
+                        href={`https://${RESUME_DATA.contact.website}`}
+                        className="rounded-sm hover:text-white hover:underline focus-ring"
+                      >
+                        {RESUME_DATA.contact.website}
                       </a>
                     </li>
                     <li className="flex items-start gap-2.5">
