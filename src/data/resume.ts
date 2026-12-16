@@ -1,4 +1,4 @@
-export interface ResumeProjectEntry {
+export interface ResumeExperienceEntry {
   title: string;
   badge: string;
   meta: string;
@@ -25,7 +25,8 @@ export interface ResumeData {
   skills: readonly string[];
   languages: readonly string[];
   profile: string;
-  projects: readonly ResumeProjectEntry[];
+  projects: readonly ResumeExperienceEntry[];
+  experience: readonly ResumeExperienceEntry[];
   training: readonly { title: string; details: string }[];
   involvement: readonly string[];
 }
@@ -48,7 +49,7 @@ export const RESUME_DATA: ResumeData = {
   },
   firstName: "RICHIE",
   restName: "TAMPOY DADUBO",
-  headline: "IT Student | IT Enthusiast",
+  headline: "BSIT Student | Software Development & IT",
   contact: {
     phone: "+63-985-189-3711",
     email: "daduborichie.13@gmail.com",
@@ -64,7 +65,7 @@ export const RESUME_DATA: ResumeData = {
   ],
   languages: ["English", "Tagalog", "Bisaya"],
   profile:
-    "An Information Technology student at Tagoloan Community College with an interest in software development and IT technologies. Enjoys learning new skills, building projects, and solving technical problems. Open to exploring different areas of IT while gaining knowledge and experience in a professional environment.",
+    "I am an Information Technology student at Tagoloan Community College who enjoys working with technology, developing applications, and solving technical problems. I am interested in learning different areas of IT and improving my skills through hands-on experience and personal projects. I am always open to learning new things, facing challenges, and gaining experience that will help me grow professionally.",
   projects: [
     {
       title: "TCCSched – Academic Scheduling System",
@@ -87,6 +88,17 @@ export const RESUME_DATA: ResumeData = {
       badge: "Personal Project",
       meta: "Next.js",
       bullets: ["A website showcasing local destinations, culture, and heritage."],
+    },
+  ],
+  experience: [
+    {
+      title: "ENEbill – Software Testing & Development Assistance",
+      badge: "Project-Based Experience",
+      meta: "6 Days",
+      bullets: [
+        "Assisted with application testing, troubleshooting, and bug identification.",
+        "Fixed minor issues and helped resolve complex bugs under developer guidance.",
+      ],
     },
   ],
   training: [

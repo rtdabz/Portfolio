@@ -7,7 +7,7 @@ import { ArrowLeft, ChevronDown, Download, Globe, Mail, MapPin, Phone, Printer }
 import { Container } from "@/components/layout/container";
 import { buttonVariants } from "@/components/ui/button";
 import { ABOUT_CONTENT } from "@/data/about";
-import { RESUME_DATA } from "@/data/resume";
+import { RESUME_DATA, type ResumeExperienceEntry } from "@/data/resume";
 
 function AtsDownloads() {
   const dropdown = useRef<HTMLDetailsElement>(null);
@@ -293,47 +293,17 @@ export function ResumeView() {
                   </p>
                 </section>
 
-                {/* Project Experience */}
-                <section aria-labelledby="resume-projects-heading">
-                  <h2
-                    id="resume-projects-heading"
-                    className="mb-3.5 border-b border-[#cbd5e1] pb-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#153953] sm:text-[0.8125rem]"
-                  >
-                    Project Experience
-                  </h2>
+                <ExperienceSection
+                  headingId="resume-projects-heading"
+                  title="Project Experience"
+                  entries={RESUME_DATA.projects}
+                />
+                <ExperienceSection
+                  headingId="resume-experience-heading"
+                  title="Relevant Experience"
+                  entries={RESUME_DATA.experience}
+                />
 
-                  <div className="relative space-y-4 pl-4 before:pointer-events-none before:absolute before:top-2 before:bottom-2 before:left-[3px] before:w-[1.5px] before:bg-[#475569]">
-                    {RESUME_DATA.projects.map((project) => (
-                      <div key={project.title} className="relative">
-                        <span
-                          aria-hidden="true"
-                          className="absolute top-1.5 -left-4 h-2 w-2 rounded-full bg-[#153953]"
-                        />
-
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                          <h3 className="text-[0.8125rem] font-bold text-[#1e293b] sm:text-sm">
-                            {project.title}
-                          </h3>
-                          <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.04em] text-[#475569]">
-                            {project.badge}
-                          </span>
-                        </div>
-
-                        <p className="mt-0.5 text-xs font-medium text-[#334155]">
-                          {project.meta}
-                        </p>
-
-                        <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-[1.55] text-[#334155]">
-                          {project.bullets.map((bullet) => (
-                            <li key={bullet}>{bullet}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-
-                {/* Involvement & Activities */}
                 <section aria-labelledby="resume-training-heading">
                   <h2
                     id="resume-training-heading"
@@ -357,5 +327,56 @@ export function ResumeView() {
         </article>
       </Container>
     </div>
+  );
+}
+
+function ExperienceSection({
+  headingId,
+  title,
+  entries,
+}: {
+  headingId: string;
+  title: string;
+  entries: readonly ResumeExperienceEntry[];
+}) {
+  return (
+    <section aria-labelledby={headingId}>
+      <h2
+        id={headingId}
+        className="mb-3.5 border-b border-[#cbd5e1] pb-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#153953] sm:text-[0.8125rem]"
+      >
+        {title}
+      </h2>
+
+      <div className="relative space-y-4 pl-4 before:pointer-events-none before:absolute before:top-2 before:bottom-2 before:left-[3px] before:w-[1.5px] before:bg-[#475569]">
+        {entries.map((entry) => (
+          <div key={entry.title} className="relative break-inside-avoid">
+            <span
+              aria-hidden="true"
+              className="absolute top-1.5 -left-4 h-2 w-2 rounded-full bg-[#153953]"
+            />
+
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <h3 className="text-[0.8125rem] font-bold text-[#1e293b] sm:text-sm">
+                {entry.title}
+              </h3>
+              <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.04em] text-[#475569]">
+                {entry.badge}
+              </span>
+            </div>
+
+            <p className="mt-0.5 text-xs font-medium text-[#334155]">
+              {entry.meta}
+            </p>
+
+            <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-[1.55] text-[#334155]">
+              {entry.bullets.map((bullet) => (
+                <li key={bullet}>{bullet}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
