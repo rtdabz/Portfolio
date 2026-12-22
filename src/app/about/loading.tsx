@@ -4,7 +4,7 @@ import {
   SkeletonLine as Line,
 } from "@/components/ui/Skeleton";
 import { ABOUT_CONTENT } from "@/data/about";
-import { interests, panel, footer } from "./story";
+import { interests, panel, storyHeader, portrait, footer } from "./story";
 function FooterSkeleton() {
   return (
     <footer className={footer}>
@@ -25,15 +25,20 @@ export default function AboutSkeleton() {
         <Skeleton className="h-4 w-28" />
       </div>
       <div className="grid gap-5 @min-[54rem]:grid-cols-[1.75fr_1fr]">
-        <article className={`${panel} sm:px-10 sm:pt-10`}>
-          <h1 className="flex items-center gap-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            <i className="skeleton size-7" />
-            <Line>My story</Line>
-          </h1>
+        <article className={`${panel} @container sm:px-10 sm:pt-10`}>
+          <header className={storyHeader}>
+            <Skeleton className={portrait} />
+            <div>
+              <h1 className="flex items-center gap-3 text-3xl font-bold tracking-tight sm:text-4xl">
+                <i className="skeleton size-7" />
+                <Line>My story</Line>
+              </h1>
+              <p className="mt-4 text-lg font-medium leading-relaxed @lg:text-xl">
+                <Line>{intro}</Line>
+              </p>
+            </div>
+          </header>
           <div className="max-w-[66ch] space-y-5 py-6 text-[0.9375rem] leading-7 sm:text-base sm:leading-7">
-            <p className="text-lg font-medium leading-relaxed sm:text-xl">
-              <Line>{intro}</Line>
-            </p>
             {story.map((text) => (
               <p key={text}>
                 <Line>{text}</Line>
