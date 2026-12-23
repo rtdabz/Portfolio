@@ -17,7 +17,7 @@ const PROJECTS_HEADING_ID = "projects-heading";
 
 export function Projects() {
   const flagship = PROJECTS.find((project) => project.slug === "tcc-academic-scheduling");
-  const supportingProjects = ["barangay-information-system", "rice-and-feeds-pos"]
+  const supportingProjects = ["friday", "rice-and-feeds-pos"]
     .map((slug) => PROJECTS.find((project) => project.slug === slug))
     .filter((project) => project !== undefined);
 

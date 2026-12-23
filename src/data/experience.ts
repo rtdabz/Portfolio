@@ -95,17 +95,17 @@ export const CONTRIBUTION_ENTRIES: readonly ContributionEntry[] = [
     highlighted: true,
   },
   {
-    id: "barangay-information-system",
-    title: "Barangay Information System",
-    projectName: "Community Information & Administrative Platform",
-    context: "Web Application Project",
-    contribution: "Next.js Interface, Dashboard Workflows & UI/UX Design",
+    id: "friday",
+    title: "FRIDAY",
+    projectName: "Personal AI Voice Assistant",
+    context: "Personal AI Project",
+    contribution: "Voice Interaction Prototyping & Interface Design",
     status: "In Development",
-    date: "Current Work",
+    date: "Previous Project",
     description:
-      "Designing and building a responsive Next.js community platform for barangay announcements, public advisories, and administrative workflows.",
-    technologies: ["Next.js", "React", "TypeScript"],
-    screenshot: getProjectScreenshot("barangay-information-system"),
+      "I prototyped voice commands with the Gemini Live API and designed interfaces for desktop and mobile.",
+    technologies: ["Next.js", "TypeScript", "Gemini Live API", "SQLite"],
+    screenshot: getProjectScreenshot("friday"),
     highlighted: false,
   },
   {
@@ -129,7 +129,6 @@ export const CONTRIBUTION_ENTRIES: readonly ContributionEntry[] = [
 const CONTRIBUTION_ICON_BY_ID: Record<string, JourneyMilestoneIconKey> = {
   "tcc-academic-scheduling": "scheduling",
   "rice-and-feeds-pos": "pos",
-  "barangay-information-system": "records",
   friday: "ai",
 };
 
